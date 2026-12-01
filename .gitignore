@@ -1,0 +1,19 @@
+# Personal settings (home location, tuning)
+config.json
+
+# Everything heard: packets, transcripts, audio clips, FCC lookups
+packets.jsonl
+transcripts.jsonl
+operators.json
+logs/
+
+# Regenerable cache (downloaded from OurAirports on first use)
+airports.json
+
+# Local machine notes
+CLAUDE.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc

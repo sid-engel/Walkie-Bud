@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkie-Bud</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --panel2:#f0f2f5; --fg:#1b1f24; --muted:#636c76; --line:#dfe3e8; --accent:#0a66c2; --fresh:#1a7f37; --stale:#9a6700; --danger:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --accent:#58a6ff; --fresh:#3fb950; --stale:#d29922; --danger:#f85149; } }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:13px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); display:grid; grid-template-columns:1fr 420px; grid-template-rows:100vh; }
+  #map { height:100%; }
+  #map.picking { cursor:crosshair; }
+  .lastheard { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:5px 10px;
+    font:12px/1.4 system-ui, sans-serif; box-shadow:0 1px 4px rgba(0,0,0,.25); max-width:260px;
+    transform-origin:top right; transition:transform .15s ease-out; }
+  .lastheard:hover { transform:scale(1.3); }
+  .lastheard b { font-size:14px; } .lastheard .meta { color:var(--muted); }
+  .lastheard i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--muted); }
+  .lastheard.fresh i { background:var(--fresh); } .lastheard.stale i { background:var(--stale); }
+  .lastheard.bad { border-color:var(--danger); } .lastheard.bad i { background:var(--danger); }
+  aside { display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--panel); min-height:0; }
+  header { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; }
+  #freq { margin-right:auto; font:600 15px/1 ui-monospace, monospace; padding:4px 8px; border-radius:6px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--fg); }
+  #status { color:var(--muted); font-size:12px; width:100%; }
+  #radioalarm { width:100%; padding:6px 10px; border-radius:6px; background:var(--danger); color:#fff; font-size:13px; font-weight:600; }
+  button, select, input[type=search] { font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  button { cursor:pointer; }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1; border:0; border-radius:0; background:none; color:var(--muted); padding:8px 4px; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--fg); border-color:var(--accent); background:none; }
+  .tools { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:6px; }
+  .tools .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .tools input[type=search] { flex:1; min-width:120px; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--muted); }
+  .chip.on { color:var(--fg); background:color-mix(in srgb, var(--c) 18%, transparent); border-color:color-mix(in srgb, var(--c) 60%, transparent); }
+  .pane { overflow:auto; flex:1; min-height:0; }
+  .row.live { cursor:default; background:color-mix(in srgb, var(--c) 8%, transparent); }
+  .livedot { color:var(--danger); font-size:11px; font-weight:600; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion: reduce) { .livedot { animation:none; } }
+  .row { padding:8px 12px; border-bottom:1px solid var(--line); cursor:pointer; border-left:3px solid var(--c, transparent); }
+  .row:hover { background:color-mix(in srgb, var(--accent) 6%, transparent); }
+  .row.dup { opacity:.55; }
+  .row.emergency { background:color-mix(in srgb, var(--danger) 14%, transparent); }
+  .top { display:flex; gap:6px; align-items:baseline; }
+  .call { font-weight:600; }
+  .badge { font-size:10px; text-transform:uppercase; letter-spacing:.04em; padding:0 5px; border-radius:4px; background:color-mix(in srgb, var(--c) 20%, transparent); color:var(--fg); }
+  .time { margin-left:auto; color:var(--muted); font-size:11px; white-space:nowrap; }
+  .sum { margin-top:2px; }
+  .meta { color:var(--muted); font-size:12px; }
+  .raw { font:11px/1.35 ui-monospace, monospace; word-break:break-all; color:var(--muted); margin-top:4px; display:none; }
+  .row.open .raw { display:block; }
+  .fresh { color:var(--fresh); } .stale { color:var(--stale); }
+  .wx { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px 10px; margin-top:4px; }
+  .wx b { display:block; font-size:16px; font-variant-numeric:tabular-nums; }
+  .wx span { color:var(--muted); font-size:11px; }
+  .empty { padding:16px 12px; color:var(--muted); }
+  .sym { font-size:18px; line-height:1; filter:drop-shadow(0 1px 1px #0006); }
+  .sym.old { opacity:.4; }
+  .infohead { padding:8px 12px; }
+  .infoh { margin:0; padding:10px 12px 4px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .inforow { cursor:default; } .inforow .top b { font-family:ui-monospace, monospace; }
+  .inforow .time button { padding:1px 8px; font-size:12px; }
+  .netrow { display:grid; grid-template-columns:68px 88px 1fr auto; gap:8px; align-items:center; padding:5px 12px; border-bottom:1px solid var(--line); font-size:13px; }
+  .netrow b, .netrow .f { font-family:ui-monospace, monospace; } .netrow button { padding:1px 8px; font-size:12px; }
+  .netrow.past { opacity:.45; } .netrow.live { background:color-mix(in srgb, var(--accent) 10%, transparent); }
+  .nets { margin-top:4px; font-size:12px; display:grid; gap:2px; }
+  .rptsym { opacity:.75; } .rptsym.on { opacity:1; filter:drop-shadow(0 0 4px var(--accent)); }
+  .rptlbl { font-weight:500; color:var(--muted); }
+  .rpt { margin-top:8px; padding-top:6px; border-top:1px solid var(--line); } .rpt.on b { color:var(--accent); }
+  .rpt button { margin-top:4px; }
+  .lbl { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:0 4px; font:600 11px system-ui; white-space:nowrap; box-shadow:0 1px 2px #0003; }
+  .leaflet-popup-content { font:13px/1.45 system-ui; min-width:220px; }
+  .hillshade { mix-blend-mode:multiply; }
+  .plane svg { display:block; filter:drop-shadow(0 1px 1px #0008); }
+  .planelbl { font-weight:500; font-size:10px; padding:0 3px; opacity:.85; }
+  .plane .planelbl { position:absolute; left:23px; top:3px; pointer-events:none; }
+  #map.far .planelbl { display:none; }
+  .prog { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:5px 0 2px; }
+  .prog i { display:block; height:100%; background:var(--accent); }
+  .route { margin:4px 0; padding:4px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .aptlbl { font-weight:600; font-size:10px; padding:0 3px; }
+  .planekey { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:4px 8px; font:11px/1.6 system-ui; box-shadow:0 1px 4px #0004; }
+  .planekey i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .compass { width:64px; height:64px; background:var(--panel); border:1px solid var(--line); border-radius:50%; box-shadow:0 1px 4px #0004; }
+  .compass text { font:700 11px system-ui; fill:var(--muted); text-anchor:middle; dominant-baseline:central; }
+  .compass text.n { fill:var(--danger); }
+  #targets { display:none; }
+  #targets.show { display:flex; }
+  #freq { cursor:pointer; border:1px solid transparent; min-width:0; max-width:100%; }
+  #freq option, #freq optgroup { font:13px system-ui; background:var(--panel); color:var(--fg); }
+  #customfreq { display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:4px; }
+  #cfreqnote { flex-basis:100%; }
+  header a { color:var(--accent); text-decoration:none; white-space:nowrap; }
+  #customfreq input { font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:4px 8px; width:120px; }
+  #tune { width:100%; font-size:12px; }
+  .sqlbox { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .sqlbox input { width:90px; accent-color:var(--accent); }
+  .sqlbox input[type=number] { width:52px; font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 4px; }
+  .sqlbox.off { opacity:.45; }
+  .sqlbox b { min-width:22px; color:var(--fg); font-variant-numeric:tabular-nums; }
+  #sqlinfo { width:100%; display:flex; align-items:center; gap:8px; }
+  .sqlbar { position:relative; flex:0 0 120px; height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .sqlbar i { position:absolute; inset:0 auto 0 0; background:var(--muted); }
+  .sqlbar i.open { background:var(--fresh); }
+  .sqlbar u { position:absolute; top:0; bottom:0; width:2px; background:var(--fg); }
+  .dec { font-size:11px; } .dec.ok { color:var(--fresh); } .dec.bad { color:var(--danger); }
+  /* Phones: map on top, then the panel as ordinary page content that scrolls with the page. As two fixed-height
+     halves, the controls filled the bottom half and left no room for the lists. */
+  @media (max-width:820px) {
+    body { display:block; }
+    #map { height:45vh; height:45svh; }
+    aside { border-left:0; border-top:1px solid var(--line); min-width:0; }
+    .pane { overflow:visible; flex:none; }
+    .tabs { overflow-x:auto; scrollbar-width:none; }
+    .tabs button { flex:none; padding:8px 10px; }
+    /* iPhones zoom in on any text box or dropdown under 16px when it's tapped, and stay zoomed */
+    select, input[type=search], input[type=text], input[type=number], textarea { font-size:16px; }
+    /* A dropdown is as wide as its longest option ("128.450 MHz · Denver Departure south (and Buckley) (21)" was
+       454px on a 375px iPhone 13 mini), and anything wider than the screen makes the iPhone zoom the page out */
+    select { max-width:100%; min-width:0; }
+    #ffreq { flex:1 1 100%; }
+    aside { overflow-x:clip; }
+    /* The squelch meter repaints twice a second with text of varying length; at phone width that flipped between
+       1 and 3 lines and shook the whole page below it. Fixed at 3 lines (longer text is cut with …). */
+    #sqlinfo:not(:empty) { height:calc(3 * 1.45em); align-items:flex-start; overflow:hidden; }
+    #sqlinfo .sqlbar { margin-top:.45em; flex-basis:70px; }
+    .sqltext { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; min-width:0; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <header>
+    <h1>📻 Walkie-Bud</h1>
+    <select id="freq" title="What the radio is tuned to. Pick a channel, then tune the radio to match"></select>
+    <button id="run" title="Stop or start all decoders">⏸ Stop</button>
+    <button id="loop" title="Radio audio on the laptop speaker">🔊 Speaker</button>
+    <button id="listen" title="Play the radio audio here, on this device">🎧 Listen</button>
+    <button id="fx" hidden title="Turn the squelch and hiss softening on or off together; the slider settings are kept">🎛 Effects</button>
+    <label class="sqlbox" id="sqlbox" hidden title="Software squelch for the speaker: mutes the hiss between transmissions. Higher = only stronger signals open it. Leave the radio's own squelch off."><span>Squelch</span><input type="range" id="sql" min="0" max="10" step="1"><b id="sqlval"></b></label>
+    <label class="sqlbox" id="hissbox" hidden title="Softens the hiss you do hear: takes out the static's own sound and dulls its harsh treble. Higher = softer, but voices get duller too. 0 = off."><span>Hiss</span><input type="range" id="hiss" min="0" max="10" step="1"><b id="hissval"></b></label>
+    <label class="sqlbox" id="inbox" hidden title="Capture volume of the radio jack (the laptop's input). Every decoder and the speaker hear this: raise it for quiet stations, lower it if the line below warns of clipping. Default 24% (the tick mark); double-click the slider to go back to it."><span>Input</span><input type="range" id="invol" min="0" max="100" step="1" list="inticks"><datalist id="inticks"><option value="24"></option></datalist><input type="number" id="innum" min="0" max="100" step="1" title="Type a capture volume % and press Enter"><b id="inval"></b></label>
+    <label class="sqlbox" id="boostbox" hidden title="Turns the speaker up: 3 dB a step, up to +30 dB at 10. Loud peaks are rounded off rather than clipped. Works with the effects on or off."><span>Boost</span><input type="range" id="boost" min="0" max="10" step="1"><b id="boostval"></b></label>
+    <button id="planes" title="Live aircraft (ADS-B from the internet). Turns on by itself when tuned to airband">✈ Planes</button>
+    <button id="alarm" title="Alarm on the laptop speaker when the radio seems disconnected (zero input from the jack): loud beeps after 5 seconds, then a continuous siren at full volume from 10 seconds until the input is back">🚨 Alarm</button>
+    <button id="home" title="Set home location for distances">🏠 Home</button>
+    <button id="clear" title="Delete all collected packets, stations, trails and the voice log">🗑 Clear</button>
+    <a href="/voice" title="Voice transmissions transcribed to text">💬 Voice log</a>
+    <label class="sqlbox" title="Only show what was heard in the last this many days, on the map, feed and lists. Blank = everything logged"><span>Days</span><input type="number" id="days" min="0" step="1" placeholder="all"></label>
+    <div id="sqlinfo" class="meta"></div>
+    <div id="tune" class="meta"></div>
+    <div id="status">connecting…</div>
+    <div id="radioalarm" hidden></div>
+  </header>
+  <div class="tools" id="targets">
+    <form id="customfreq"><span class="meta">Tuned to:</span><input id="cfreq" inputmode="decimal" placeholder="146.940" autocomplete="off"><span class="meta">MHz</span><button>Set</button>
+      <div class="meta" id="cfreqnote">Repeaters send their callsign in Morse every 10 minutes; the Morse decoder logs it with this frequency.</div></form></div>
+  <div class="tabs">
+    <button class="on" data-p="feed">Feed</button>
+    <button data-p="stations">Stations</button>
+    <button data-p="messages">Messages</button>
+    <button data-p="weather">Weather</button>
+    <button data-p="nets">Nets</button>
+  </div>
+  <div class="tools" id="tools">
+    <div class="line"><input type="search" id="q" placeholder="Search callsign or text…">
+      <select id="fsort" hidden title="Order of the feed"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="freq">Frequency</option><option value="cat">Type</option><option value="name">Callsign / name</option></select>
+      <select id="ffreq" hidden title="Show only what was heard on one frequency"></select>
+      <select id="sort" hidden><option value="last">Last heard</option><option value="call">Callsign</option><option value="dist">Distance</option><option value="count">Packets</option><option value="cat">Type</option></select>
+      <label class="meta" id="duplbl"><input type="checkbox" id="dups"> repeats</label></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="pane" id="feed"></div>
+  <div class="pane" id="stations" hidden></div>
+  <div class="pane" id="messages" hidden></div>
+  <div class="pane" id="weather" hidden></div>
+  <div class="pane" id="nets" hidden></div>
+</aside>
+<script>
+// ---------- categories ----------
+const CATS = {
+  emergency:      { label:'Emergency',  icon:'🚨', c:'#e5534b' },
+  mobile:         { label:'Mobile',     icon:'🚗', c:'#2f81f7' },
+  fixed:          { label:'Fixed',      icon:'🏠', c:'#1b9e77' },
+  weather:        { label:'Weather',    icon:'🌦️', c:'#39c5cf' },
+  infrastructure: { label:'Digi/Igate', icon:'📡', c:'#a371f7' },
+  object:         { label:'Object',     icon:'📌', c:'#f0883e' },
+  message:        { label:'Message',    icon:'✉️', c:'#3fb950' },
+  alert:          { label:'NWS alert',  icon:'⚠️', c:'#d29922' },
+  bulletin:       { label:'Bulletin',   icon:'📢', c:'#e3b341' },
+  status:         { label:'Status',     icon:'💬', c:'#8b949e' },
+  telemetry:      { label:'Telemetry',  icon:'📈', c:'#6e7bf2' },
+  eas:            { label:'EAS alert',  icon:'📣', c:'#f85149' },
+  train:          { label:'Train EOT',  icon:'🚂', c:'#bf8700' },
+  morse:          { label:'Morse',      icon:'🔤', c:'#d2a8ff' },
+  voice:          { label:'Voice',      icon:'🗣️', c:'#db61a2' },
+  packet:         { label:'Packet',     icon:'💾', c:'#57606a' },
+  ack:            { label:'Ack',        icon:'✔️', c:'#8b949e' },
+  other:          { label:'Other',      icon:'❔', c:'#8b949e' },
+};
+const SYM = { '>':'🚗','k':'🛻','u':'🚚','v':'🚐','j':'🚙','U':'🚌','b':'🚲','<':'🏍️','[':'🚶','_':'🌦️','#':'📡','&':'📶','-':'🏠',
+  'O':'🎈','^':'✈️',"'":'🛩️','X':'🚁','s':'🚢','Y':'⛵','a':'🚑','f':'🚒','P':'🚓','!':'🚓','r':'📻','y':'🏠','R':'🚐','=':'🚆','l':'💻',
+  'n':'🔺','h':'🏥','+':'⛑️','o':'🏢','E':'👁️','W':'🌀','\\':'🔺','e':'🐎','A':'🩹',';':'⛺','.':'❌' };
+const icon = s => (s.symbol && SYM[s.symbol]) || CATS[s.cat]?.icon || '📍';
+
+// ---------- small utils ----------
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = ts => { const s = Date.now()/1000 - ts; return s < 60 ? `${s|0}s ago` : s < 3600 ? `${s/60|0}m ago` : s < 86400 ? `${(s/3600).toFixed(1)}h ago` : `${(s/86400).toFixed(1)}d ago`; };
+const clock = ts => new Date(ts*1000).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const COMPASS = ['north','north-east','east','south-east','south','south-west','west','north-west'];
+const SHORT = ['N','NE','E','SE','S','SW','W','NW'];
+const dir = (deg, short) => deg == null ? '' : (short ? SHORT : COMPASS)[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+const mph = kmh => Math.round(kmh / 1.609);
+const ft = m => Math.round(m * 3.281);
+const fmtF = c => `${Math.round(c * 9/5 + 32)}°F`;
+const msToMph = ms => Math.round(ms * 2.237);
+
+let home = store.get('aprs.home', null);
+function distTo(lat, lon) {
+  if (!home || lat == null) return null;
+  const R = 3958.8, r = Math.PI/180, dLat = (lat - home[0])*r, dLon = (lon - home[1])*r;
+  const a = Math.sin(dLat/2)**2 + Math.cos(home[0]*r)*Math.cos(lat*r)*Math.sin(dLon/2)**2;
+  const mi = 2*R*Math.asin(Math.sqrt(a));
+  const y = Math.sin(dLon)*Math.cos(lat*r), x = Math.cos(home[0]*r)*Math.sin(lat*r) - Math.sin(home[0]*r)*Math.cos(lat*r)*Math.cos(dLon);
+  return { mi, brg: (Math.atan2(y, x)/r + 360) % 360 };
+}
+const distText = (p, short) => { const d = distTo(p.lat, p.lon); if (!d) return ''; const m = d.mi < 10 ? d.mi.toFixed(1) : Math.round(d.mi);
+  return short ? `${m} mi ${dir(d.brg, true)}` : `${m} miles ${dir(d.brg)} of you`; };
+
+// ---------- telemetry ----------
+function telemetryText(p, st) {
+  const t = p.telemetry;
+  if (!t) {
+    if (p.tparm) return `defined telemetry channels: ${p.tparm.filter(Boolean).join(', ')}`;
+    if (p.tunit) return `defined telemetry units: ${p.tunit.filter(Boolean).join(', ')}`;
+    if (p.teqns) return 'defined telemetry scaling';
+    return 'telemetry setup';
+  }
+  const names = st?.tparm || [], units = st?.tunit || [], eq = st?.teqns || [];
+  const named = names.some(Boolean);
+  const parts = t.vals.map((v, i) => {
+    if (v == null || (named && !names[i])) return null;
+    const [a, b, c] = eq[i] || [0, 1, 0];
+    const val = a*v*v + b*v + c;
+    return `${names[i] || 'ch' + (i+1)} ${+val.toFixed(2)}${units[i] ? ' ' + units[i] : ''}`;
+  }).filter(Boolean);
+  return `telemetry #${t.seq}: ${parts.join(', ')}${t.bits ? ` · bits ${t.bits}` : ''}`;
+}
+
+// ---------- weather ----------
+function wxParts(w) {
+  if (!w) return [];
+  const out = [];
+  if (w.temperature != null) out.push(['Temp', fmtF(w.temperature), `${Math.round(w.temperature)}°C`]);
+  if (w.wind_speed != null) out.push(['Wind', `${dir(w.wind_direction, true)} ${msToMph(w.wind_speed)} mph`, w.wind_gust != null ? `gust ${msToMph(w.wind_gust)}` : '']);
+  if (w.humidity != null) out.push(['Humidity', `${w.humidity}%`, '']);
+  if (w.pressure != null) out.push(['Pressure', `${(w.pressure * 0.02953).toFixed(2)}″`, `${w.pressure.toFixed(1)} mb`]);
+  const rain = w.rain_since_midnight ?? w.rain_24h;
+  if (rain != null) out.push(['Rain today', `${(rain / 25.4).toFixed(2)}″`, w.rain_1h ? `${(w.rain_1h/25.4).toFixed(2)}″ last hr` : '']);
+  if (w.luminosity != null) out.push(['Sun', `${w.luminosity} W/m²`, '']);
+  return out;
+}
+function wxSentence(w) {
+  const bits = [];
+  if (w.temperature != null) bits.push(fmtF(w.temperature));
+  if (w.wind_speed != null) bits.push(msToMph(w.wind_speed) < 1 ? 'calm' : `wind ${dir(w.wind_direction, true)} ${msToMph(w.wind_speed)} mph${w.wind_gust ? ` gusting ${msToMph(w.wind_gust)}` : ''}`);
+  if (w.humidity != null) bits.push(`humidity ${w.humidity}%`);
+  if (w.pressure != null) bits.push(`pressure ${(w.pressure*0.02953).toFixed(2)} inches`);
+  const rain = w.rain_since_midnight ?? w.rain_24h;
+  if (rain) bits.push(`${(rain/25.4).toFixed(2)} inches of rain today`);
+  return bits.join(', ');
+}
+
+// ---------- targets: what the radio is tuned to ----------
+// Grouped by what decodes them. Local entries are Denver-area channels from W0CRA, the Denver Radio Club
+// and RadioReference; check RepeaterBook if one goes quiet.
+const TARGETS = {
+  aprs: { group:'Data', name:'APRS', freq:'144.390 MHz', dec:'direwolf',
+    what:'Positions, weather stations, messages and objects from hams. Busiest channel, nearly 24/7.', tune:'SQL 0, volume so static reads about 50.' },
+  iss:  { group:'Data', name:'ISS digipeater', freq:'145.825 MHz', dec:'direwolf',
+    what:'APRS relayed through the space station, only during a pass (about 10 minutes, a few times a day).', tune:'SQL 0. Take the radio to a window or outside for the pass.' },
+  bbs:  { group:'Data', name:'Packet BBS / Winlink', freq:'145.010 MHz', dec:'direwolf',
+    what:'Connected-mode packet: BBS, Winlink and node traffic. Light in Denver; also try 145.050 and 145.070.', tune:'SQL 0.' },
+  noaa: { group:'Data', name:'NOAA Weather Radio (Denver)', freq:'162.550 MHz', dec:['direwolf', 'voice'],
+    what:'Voice forecast plays nonstop (transcribed in the voice log). The decoder catches the digital alert bursts: watches, warnings and the weekly test (usually Wednesday).', tune:'Wide FM, SQL 0. The signal is strong; turn the volume down if Direwolf reports levels over 90.' },
+  rail: { group:'Data', name:'Railroad end-of-train', freq:'457.9375 MHz', dec:'eot',
+    what:'Brake-pipe pressure, motion and battery from the box on the last car of a passing train, about once a minute.', tune:'Narrow FM, SQL 0. Needs to be within a few miles of the tracks.' },
+  w0cra460: { group:'Repeaters: voice + Morse ID', name:'W0CRA Eldorado Mtn', freq:'145.460 MHz', dec:['voice', 'morse'],
+    what:'Colorado Repeater Association; their pick for Denver and northeast Colorado coverage. Linked to 147.225 and 145.160.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  colcon: { group:'Repeaters: voice + Morse ID', name:'Colorado Connection', freq:'145.310 MHz', dec:['voice', 'morse'],
+    what:'Statewide linked repeater system (Denver/Boulder metro site). Central Colorado Traffic Net nightly 7:30 PM; Colorado YL Net Wednesdays 8:00 PM; statewide ARES net Sundays 8:30 AM.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  drl880: { group:'Repeaters: voice + Morse ID', name:'DRL / District 22 ARES', freq:'146.880 MHz', dec:['voice', 'morse'],
+    what:'Arapahoe County repeater. District 22 ARES net Wednesdays 7:00 PM; Denver Radio League Fun Net Wednesdays 7:30 PM.', tune:'SQL 1-3 for voice. No tone needed to listen.' },
+  ara150: { group:'Repeaters: voice + Morse ID', name:'Aurora Repeater Association', freq:'147.150 MHz', dec:['voice', 'morse'],
+    what:'Aurora club repeater (linked to 224.740 and 448.850 for its net). Club net Wednesdays 8:00 PM.', tune:'SQL 1-3 for voice. No tone needed to listen.' },
+  w0tx:  { group:'Repeaters: voice + Morse ID', name:'W0TX Denver Radio Club', freq:'147.330 MHz', dec:['voice', 'morse'],
+    what:'Denver Radio Club, Green Mountain. Covers the metro area.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  w0cra225: { group:'Repeaters: voice + Morse ID', name:'W0CRA Westcreek', freq:'147.225 MHz', dec:['voice', 'morse'],
+    what:'Colorado Repeater Association, southwest of Castle Rock. Southeast metro and Douglas County; same audio as 145.460.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  k0ml:  { group:'Repeaters: voice + Morse ID', name:'K0ML Northglenn', freq:'147.045 MHz', dec:['voice', 'morse'],
+    what:'North metro repeater.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  w0cra425: { group:'Repeaters: voice + Morse ID', name:'W0CRA 70 cm', freq:'448.425 MHz', dec:['voice', 'morse'],
+    what:'One of the busiest UHF repeaters in the Denver area (15 to 20 hours a week). Linked to Simla 147.105.', tune:'SQL 3 for voice. No tone needed to listen.' },
+  updenrd: { group:'Railroad voice', name:'UP Denver road', freq:'161.550 MHz', dec:'voice',
+    what:'Union Pacific Denver-area mainlines: crews, dispatchers and automated defect-detector readouts.', tune:'Narrow FM, SQL 3. Quiet between trains.' },
+  bnsf:  { group:'Railroad voice', name:'BNSF Front Range', freq:'160.695 MHz', dec:'voice',
+    what:'BNSF Front Range Sub, Denver Union Station to Utah Junction.', tune:'Narrow FM, SQL 3. Quiet between trains.' },
+  moffat: { group:'Railroad voice', name:'UP Moffat Sub / BNSF 66', freq:'161.100 MHz', dec:'voice',
+    what:'Moffat Sub (Denver west to the Moffat Tunnel), shared with BNSF dispatcher 66 on the joint line north of Mineral.', tune:'Narrow FM, SQL 3. Quiet between trains.' },
+  denatisa: { group:'Aviation (AM airband)', name:'DEN arrival ATIS', freq:'125.600 MHz', dec:'voice',
+    what:'Recorded loop: Denver International weather, runways in use, NOTAMs. Always on, so it is the easiest airband test.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denatisd: { group:'Aviation (AM airband)', name:'DEN departure ATIS', freq:'134.025 MHz', dec:'voice',
+    what:'Recorded loop for departing traffic at Denver International.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denclr: { group:'Aviation (AM airband)', name:'DEN clearance delivery', freq:'118.750 MHz', dec:'voice',
+    what:'IFR clearances read to departing airliners.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dengndE: { group:'Aviation (AM airband)', name:'DEN ground (east)', freq:'121.850 MHz', dec:'voice',
+    what:'Taxi instructions, east side of Denver International.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dengndW: { group:'Aviation (AM airband)', name:'DEN ground (west)', freq:'121.350 MHz', dec:'voice',
+    what:'Taxi instructions, west side of Denver International.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dentwr1: { group:'Aviation (AM airband)', name:'DEN tower 17R/35L', freq:'124.300 MHz', dec:'voice',
+    what:'Takeoff and landing clearances.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dentwr2: { group:'Aviation (AM airband)', name:'DEN tower 08/26, 17L/35R', freq:'132.350 MHz', dec:'voice',
+    what:'Takeoff and landing clearances.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dentwr3: { group:'Aviation (AM airband)', name:'DEN tower 16/34', freq:'135.300 MHz', dec:'voice',
+    what:'Takeoff and landing clearances.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denappN: { group:'Aviation (AM airband)', name:'Denver Approach (north)', freq:'119.300 MHz', dec:'voice',
+    what:'Arrivals and departures around Denver International.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denappS: { group:'Aviation (AM airband)', name:'Denver Approach (south)', freq:'120.350 MHz', dec:'voice',
+    what:'Arrivals and departures around Denver International.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  apatwr: { group:'Aviation (AM airband)', name:'Centennial (APA) tower', freq:'118.900 MHz', dec:'voice',
+    what:'Busy general-aviation airport just south of Aurora.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  apaatis: { group:'Aviation (AM airband)', name:'Centennial (APA) ATIS', freq:'120.300 MHz', dec:'voice',
+    what:'Recorded loop for Centennial Airport.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  apagnd: { group:'Aviation (AM airband)', name:'Centennial (APA) ground', freq:'121.800 MHz', dec:'voice',
+    what:'Taxi instructions at Centennial.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  apaapp: { group:'Aviation (AM airband)', name:'Denver Approach (Centennial)', freq:'132.750 MHz', dec:'voice',
+    what:'Approach and departure for Centennial traffic.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denfin1: { group:'Aviation (AM airband)', name:'Denver Final 1', freq:'123.850 MHz', dec:'voice',
+    what:'TRACON final controller FR-1: lines arrivals up on the last 10-20 miles to DEN. In north flow the final approaches pass a few miles east of Aurora, so these are the busiest DEN channels on the east side of the metro. Which of the three finals is staffed depends on the runways in use.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denfin2: { group:'Aviation (AM airband)', name:'Denver Final 2', freq:'120.800 MHz', dec:'voice',
+    what:'TRACON final controller FR-2: arrivals on the last 10-20 miles to DEN.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denfin3: { group:'Aviation (AM airband)', name:'Denver Final 3', freq:'125.750 MHz', dec:'voice',
+    what:'TRACON final controller FR-3: arrivals on the last 10-20 miles to DEN.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denappAR3: { group:'Aviation (AM airband)', name:'Denver Approach AR-3', freq:'124.950 MHz', dec:'voice',
+    what:'TRACON arrival sector AR-3.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denappS2: { group:'Aviation (AM airband)', name:'Denver Approach south (secondary)', freq:'126.550 MHz', dec:'voice',
+    what:'Secondary south approach sector, used when traffic is heavy.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dendepW: { group:'Aviation (AM airband)', name:'Denver Departure west', freq:'126.100 MHz', dec:'voice',
+    what:'TRACON sector DR-1: departures climbing out westbound over the mountains.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dendepN: { group:'Aviation (AM airband)', name:'Denver Departure north', freq:'127.050 MHz', dec:'voice',
+    what:'TRACON sector DR-2: northbound departures.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  dendepE: { group:'Aviation (AM airband)', name:'Denver Departure east', freq:'128.250 MHz', dec:'voice',
+    what:'TRACON sector DR-5: eastbound departures.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  bkfatis: { group:'Aviation (AM airband)', name:'Buckley SFB ATIS', freq:'119.675 MHz', dec:'voice',
+    what:'Recorded loop for Buckley Space Force Base, a few miles from you: weather and runway. Military field (Colorado Air National Guard F-16s).', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  bkftwr: { group:'Aviation (AM airband)', name:'Buckley SFB tower', freq:'121.000 MHz', dec:'voice',
+    what:'Takeoff and landing clearances at Buckley. Military jets talk on the UHF twin (291.675), which the radio can\'t hear, so expect mostly civil and transient traffic. Staffed about 6:30 AM-10:30 PM Tue-Sat and 8 AM-4 PM Sun-Mon in winter (an hour later in summer).', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  bkfgnd: { group:'Aviation (AM airband)', name:'Buckley SFB ground', freq:'121.600 MHz', dec:'voice',
+    what:'Taxi instructions at Buckley. Staffed about 6:30 AM-10:30 PM Tue-Sat and 8 AM-4 PM Sun-Mon in winter (an hour later in summer).', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  denappB: { group:'Aviation (AM airband)', name:'Denver Departure south (and Buckley)', freq:'128.450 MHz', dec:'voice',
+    what:'TRACON sector DR-4: airliners climbing out of DEN to the south, over Aurora when DEN departs south; also Buckley traffic.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+  guard: { group:'Aviation (AM airband)', name:'Guard (emergency)', freq:'121.500 MHz', dec:'voice',
+    what:'International aircraft emergency frequency. Usually silent; occasional test calls and ELT tones.', tune:'AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground.' },
+};
+// Repeater sites, from OpenStreetMap: the peaks are exact; town and hamlet ones are approximate because the
+// clubs only name the place. Repeaters sharing a site share a map pin.
+const SITES = {
+  w0cra460: { at:[39.9142, -105.2947], where:'Eldorado Mountain' },
+  w0tx:     { at:[39.7010, -105.1778], where:'Green Mountain, Lakewood' },
+  w0cra225: { at:[39.1525, -105.1636], where:'Westcreek (approximate)' },
+  w0cra425: { at:[39.1525, -105.1636], where:'Westcreek (approximate)' },
+  k0ml:     { at:[39.9101, -104.9876], where:'Northglenn (approximate)' },
+  colcon:   { at:[39.7027, -104.7560], where:'Buckley Space Force Base area (approximate; not published)' },
+  ara150:   { at:[39.7772, -105.3286], where:'Guy Hill, west of Golden' },
+};
+// Airband ground stations (🗼): the DEN tower from structurae.net / skydb.net (they agree), the APA and Buckley
+// towers and the Denver TRACON from OpenStreetMap; Buckley frequencies and hours from AirNav (KBKF); TRACON sectors
+// (finals, departures) from RadioReference's Denver TRACON list (radioreference.com/db/subcat/57406). ATIS, clearance
+// and ground may transmit from other antennas on the field; approach controllers sit at the TRACON but key remote
+// transmitter sites whose locations aren't published.
+const DEN_TWR = { at:[39.8624, -104.6737], where:'Denver International control tower (antennas on the field, approximate)', icon:'🗼', label:'DEN tower' };
+const APA_TWR = { at:[39.5752, -104.8449], where:'Centennial Airport control tower (antennas on the field, approximate)', icon:'🗼', label:'APA tower' };
+const BKF_TWR = { at:[39.7018, -104.7588], where:'Buckley Space Force Base control tower (antennas on the field, approximate)', icon:'🗼', label:'Buckley tower' };
+const TRACON = { at:[39.8223, -104.6762], where:'Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)', icon:'🗼', label:'Denver Approach' };
+for (const k of ['denatisa', 'denatisd', 'denclr', 'dengndE', 'dengndW', 'dentwr1', 'dentwr2', 'dentwr3']) SITES[k] = DEN_TWR;
+for (const k of ['apatwr', 'apaatis', 'apagnd']) SITES[k] = APA_TWR;
+for (const k of ['bkfatis', 'bkftwr', 'bkfgnd']) SITES[k] = BKF_TWR;
+for (const k of ['denappN', 'denappS', 'apaapp', 'denappB', 'denfin1', 'denfin2', 'denfin3', 'denappAR3', 'denappS2', 'dendepW', 'dendepN', 'dendepE']) SITES[k] = TRACON;
+// APRS digipeaters that relay to us on 144.390, pinned at the position each one beacons. W0NED: its own beacon,
+// 4002.11N 10532.43W, 9,948 ft; a strong relay for the Denver metro.
+const DIGIS = [
+  { call:'W0NED', at:[40.0352, -105.5405], where:'W0NED digipeater and iGate, mountains west of Boulder near Nederland, 9,948 ft' },
+];
+// Nets, from the Denver Radio Club metro-wide list (eoss.org/drl/net_metrowide_list) and the Denver Radio League
+// (146.640, 146.880 Fun Net). Times are Mountain Time. Left out: what the MINI-5 can't hear (6 m, 144.220 SSB).
+const MT = 'America/Denver', DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const NETS = [
+  ['daily', '06:30', '146.940', 'Colorado Weather Net'],
+  ['daily', '19:30', '145.310', 'Central Colorado Traffic Net'],
+  ['daily', '20:00', '145.115', 'Northern Colorado Traffic Net'],
+  ['daily', '20:00', '146.970', 'Southern Colorado Traffic Net'],
+  ['Sun', '08:30', '145.310', 'Statewide ARES Net'],
+  ['Sun', '08:30', '145.115', 'Quarter Century Wireless Assoc. (chapter 143)'],
+  ['Sun', '09:00', '147.225', 'Colorado Repeater Association'],
+  ['Sun', '09:30', '146.670', 'QCWA chapter 58 / Castle Rock Repeater Group'],
+  ['Sun', '09:30', '146.640', 'ACARES Net (Colorado ARES R1-D2)'],
+  ['Sun', '19:00', '147.225', 'APRS Net'],
+  ['Sun', '19:00', '146.700', 'BARC Jr. Hams Net'],
+  ['Sun', '19:00', '145.280', 'Intermountain Repeater Group'],
+  ['Sun', '19:00', '146.985', 'Radops (Shriners)'],
+  ['Sun', '19:00', '146.640', 'OMEGA Net'],
+  ['Sun', '20:00', '145.490', 'District 13 ARES, Denver County'],
+  ['Sun', '20:00', '147.225', 'Rocky Mountain Monitoring Net (scanners and frequencies)'],
+  ['Sun', '20:30', '145.490', 'Denver Radio Club'],
+  ['Sun', '20:30', '146.970', 'Pikes Peak FM Association'],
+  ['Mon', '20:00', '147.225', 'Colorado QRP Club'],
+  ['Mon', '20:00', '146.760', 'District 11 ARES, Boulder County'],
+  ['Mon', '20:00', '145.430', 'District 27 ARES, Adams County'],
+  ['Mon', '20:30', '145.310', 'Colorado Connection YL Net'],
+  ['Mon', '20:30', '146.940', 'Rocky Mountain Radio League'],
+  ['Tue', '19:00', '146.940', 'Astronomy Net'],
+  ['Tue', '19:00', '146.970', 'District 14 ARES, El Paso and Teller'],
+  ['Tue', '19:00', '146.820', 'Mountain Amateur Radio Club'],
+  ['Tue', '19:30', '146.820', 'Park County Radio Club'],
+  ['Tue', '20:00', '147.225', 'Edge of Space Sciences (high-altitude balloons)'],
+  ['Tue', '20:00', '146.940', 'Colorado Special Events Net'],
+  ['Wed', '19:00', '146.985', 'Masonic Net'],
+  ['Wed', '19:00', '146.880', 'District 22 ARES, Arapahoe County'],
+  ['Wed', '19:30', '146.880', 'Denver Radio League Fun Net'],
+  ['Wed', '19:30', '146.895', 'Park County Radio Club'],
+  ['Wed', '20:00', '147.225', 'AMSAT (amateur satellites)'],
+  ['Wed', '20:00', '147.150', 'Aurora Repeater Association'],
+  ['Wed', '20:00', '145.310', 'Colorado YL Net'],
+  ['Wed', '21:00', '146.850', 'District 10 ARES, Northern Colorado'],
+  ['Thu', '19:30', '146.670', 'District 23 ARES, Jefferson County'],
+  ['Thu', '20:00', '145.310', 'Colorado Connection Net (covers most of Colorado)'],
+  ['Thu', '20:00', '147.225', 'District 24 ARES, Douglas and Elbert'],
+  ['Thu', '20:30', '145.490', 'Salvation Army SATERN Net'],
+  ['Fri', '20:00', '145.490', 'Nostalgia Net, antique radios (fall and winter)'],
+  ['Sat', '20:00', '145.430', 'Colorado YL Inc'],
+].map(([day, time, mhz, name]) => ({ day, time, freq: `${mhz} MHz`, name }));
+
+function mtNow() {  // weekday and minutes since midnight in Mountain Time, whatever the browser's time zone
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: MT, weekday:'short', hour:'numeric',
+    minute:'numeric', hourCycle:'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: DAYS.indexOf(p.weekday), min: +p.hour * 60 + +p.minute };
+}
+const mt12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} MT`; };
+let target = null, decoders = {}, serverFreq = null, running = true;
+const DEC_NAMES = { direwolf:'Direwolf', eot:'train decoder', morse:'Morse decoder', voice:'voice transcriber' };
+function decText(k) {
+  if (Array.isArray(k)) return k.map(decText).join(' ');
+  const v = decoders[k];
+  if (!running && v != null) return `<span class="dec bad">${DEC_NAMES[k]} ⏸ stopped</span>`;
+  return v == null ? `<span class="dec bad">${DEC_NAMES[k]} unavailable</span>` :
+    `<span class="dec ${v ? 'ok' : 'bad'}">${DEC_NAMES[k]} ${v ? '✓ listening' : '✗ not connected'}</span>`;
+}
+function buildFreqs() {
+  const groups = {};
+  for (const [k, v] of Object.entries(TARGETS))
+    (groups[v.group] ||= []).push(`<option value="${k}" title="${esc(v.what)}">${esc(v.freq)} · ${esc(v.name)}</option>`);
+  $('freq').innerHTML = Object.entries(groups).map(([g, o]) => `<optgroup label="${esc(g)}">${o.join('')}</optgroup>`).join('') +
+    '<optgroup label="Other"><option value="custom" id="customopt"></option><option value="new">Type a frequency…</option></optgroup>';
+}
+function paintTarget() {
+  const t = TARGETS[target];
+  paintRepeaters(); paintPlanes();
+  $('customopt').textContent = `${serverFreq || '144.390 MHz'} · custom`;
+  $('customopt').hidden = !!t;
+  if (document.activeElement !== $('freq')) $('freq').value = t ? target : 'custom';
+  $('tune').innerHTML = t ? `${esc(t.what)} ${esc(t.tune)} · ${decText(t.dec)}` : `SQL 0. Every decoder listens · ${decText(['morse', 'voice'])}`;
+  $('cfreqnote').innerHTML = `Repeaters send their callsign in Morse every 10 minutes; Morse IDs and voice transcripts are logged with this frequency. ${decText(['morse', 'voice'])}`;
+}
+
+// ---------- EAS / railroad / packet ----------
+const untilText = ts => new Date(ts*1000).toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' });
+function easText(e) {
+  if (!e) return 'EAS alert';
+  if (e.end) return 'End of alert message.';
+  const areas = e.areas.length > 4 ? `${e.areas.slice(0, 4).join(', ')} and ${e.areas.length - 4} more` : e.areas.join(', ');
+  return `${e.test ? 'Test: ' : ''}${e.org_name} issued a ${e.event_name} for ${areas}, until ${untilText(e.expires)}.`;
+}
+function eotText(e) {
+  if (!e) return 'end-of-train packet';
+  const bits = [`brake pipe ${e.pressure} psi`, e.motion ? 'moving' : 'stopped', `battery ${e.battery.toLowerCase()} (${e.battery_pct}%)`];
+  if (e.arm !== 'Normal') bits.push(e.arm.toLowerCase() + ' with the locomotive');
+  bits.push(`marker light ${e.marker_light ? 'on' : 'off'}`);
+  return bits.join(', ');
+}
+const FRAME_TYPES = { I:'data', SABM:'connect request', SABME:'connect request', UA:'acknowledged', DISC:'disconnect', DM:'busy / refused',
+  RR:'ready (ack)', RNR:'not ready', REJ:'asked for a resend', SREJ:'asked for a resend', FRMR:'protocol error', UI:'broadcast', XID:'capability exchange', TEST:'test' };
+const isWarning = p => p.cat === 'eas' && p.eas?.warning && !p.eas?.test;
+
+// ---------- one sentence per event ----------
+function summarize(p) {
+  const who = p.name;
+  const st = stationMap[p.name];
+  const kind = (p.symbol_name || '').toLowerCase();
+  const tail = [p.mtype && p.cat !== 'emergency' ? p.mtype.replace(/^M\d: |^C\d: /, '') : '', p.comment].filter(Boolean).join('. ');
+  const dist = distText(p);
+  switch (p.cat) {
+    case 'emergency': return `EMERGENCY from ${who}! ${dist}${p.comment ? '. ' + p.comment : ''}`;
+    case 'mobile': {
+      const moving = (p.speed ?? 0) >= 2;
+      const motion = moving ? `heading ${dir(p.course)} at ${mph(p.speed)} mph` : 'stopped';
+      return `${who}${kind ? `, ${kind},` : ''} ${motion}${dist ? `, ${dist}` : ''}${p.alt != null ? ` (alt ${ft(p.alt).toLocaleString()} ft)` : ''}.${tail ? ' ' + tail : ''}`;
+    }
+    case 'fixed': return `${who}${kind ? ` (${kind})` : ''} beaconed its position${dist ? `, ${dist}` : ''}.${tail ? ' ' + tail : ''}`;
+    case 'infrastructure': return `${who} ${kind || 'relay'} beacon${p.phg_range ? `, covers about ${Math.round(p.phg_range/1.609)} miles` : ''}${dist ? `, ${dist}` : ''}.${tail ? ' ' + tail : ''}`;
+    case 'weather': return `${who} weather: ${p.weather ? wxSentence(p.weather) : 'report'}${dist ? ` (${distText(p, true)})` : ''}.`;
+    case 'object': {
+      const owner = p.from;
+      return p.alive === false ? `${owner} removed object ${p.name}.` :
+        `${owner} posted object “${p.name}”${kind ? ` (${kind})` : ''}${dist ? `, ${dist}` : ''}.${p.comment ? ' ' + p.comment : ''}`;
+    }
+    case 'message': return `Message from ${who} to ${p.addressee}: ${p.message}`;
+    case 'ack': return `${who} ${p.response === 'rej' ? 'rejected' : 'acknowledged'} message ${p.msgno} from ${p.addressee}.`;
+    case 'alert': return `Weather service alert via ${who}: ${p.message}`;
+    case 'bulletin': return `Bulletin${p.bid ? ' ' + p.bid : ''} from ${who}: ${p.message}`;
+    case 'status': return `${who} status: ${p.status || p.comment}`;
+    case 'telemetry': return `${who} ${telemetryText(p, st)}`;
+    case 'eas': return easText(p.eas);
+    case 'train': return `Train end-of-train unit ${p.eot?.unit ?? ''}: ${eotText(p.eot)}.`;
+    case 'voice': return `${p.voice?.freq ? `On ${p.voice.freq}` : 'Voice'}${p.name !== 'Voice' ? `, ${who}` : ''}${p.to ? ` calling ${p.to}` : ''}: “${p.message}”`;
+    case 'morse': return `Morse${p.morse?.freq ? ` on ${p.morse.freq}` : ''}: ${p.message}${p.morse?.wpm ? ` (${p.morse.wpm} WPM, ${p.morse.hz} Hz tone)` : ''}`;
+    case 'packet': return `${who} to ${p.to}: ${FRAME_TYPES[p.format] || p.format}${p.message ? `: ${p.message}` : ''}`;
+    default: return `${who} sent an unrecognized packet: ${p.info}`;
+  }
+}
+
+// ---------- state ----------
+const TABS = ['feed', 'stations', 'messages', 'weather', 'nets'];
+let feed = [], stationMap = {}, lastSeq = 0, first = true;
+// everything the server sent; feed and stationMap are the part inside the Days range
+let allFeed = [], allStations = [];
+let days = store.get('aprs.days', 0);  // 0 = everything logged
+const since = () => days ? Date.now()/1000 - days*86400 : 0;
+function paintStatus() {
+  const last = allFeed.length ? allFeed[allFeed.length - 1].ts : null;
+  $('status').textContent = (running ? '' : '⏸ Stopped · ') + `${Object.keys(stationMap).length} stations · ${feed.filter(p => !p.dup).length} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
+}
+function applyRange() {
+  const t0 = since();
+  feed = allFeed.filter(p => p.ts >= t0);
+  stationMap = Object.fromEntries(allStations.filter(s => s.last >= t0)
+    .map(s => [s.call, t0 ? { ...s, trail: s.trail.filter(p => p[2] >= t0) } : s]));
+}
+const [hashTab] = decodeURIComponent(location.hash.slice(1)).split('/');
+let tab = TABS.includes(hashTab) ? hashTab : store.get('aprs.tab', 'feed');
+if (!TABS.includes(tab)) tab = 'feed';  // e.g. the History or Info tab, since removed
+const filters = store.get('aprs.filters', Object.fromEntries(Object.keys(CATS).map(k => [k, true])));
+const opened = new Set();
+
+// ---------- map ----------
+const map = L.map('map').setView(home || [39.74, -104.99], 9);
+// Base maps plus a hillshade overlay, so the mountains between here and the repeaters show. Choice is remembered.
+const BASES = {
+  'Street': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }),
+  'Topo (contours, peak heights)': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    { maxZoom:17, attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)' }),
+  'Terrain (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom:19, attribution:'Tiles © Esri' }),
+};
+const HILLS = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom:19, maxNativeZoom:16, opacity:.45, className:'hillshade', attribution:'Hillshade © Esri' });
+const OVERLAYS = { 'Hillshade': HILLS };
+(BASES[store.get('aprs.base', 'Street')] || BASES.Street).addTo(map);
+if (store.get('aprs.hills', true)) HILLS.addTo(map);
+L.control.layers(BASES, OVERLAYS, { position:'topleft' }).addTo(map);
+// ---------- last heard ----------
+// Floats over the map: how long since anything was decoded (any frequency, ignoring the Days range), so a glance shows
+// everything is running. Green under 10 min, amber under an hour.
+const lastHeard = L.control({ position:'topright' });
+lastHeard.onAdd = () => { const d = L.DomUtil.create('div', 'lastheard'); L.DomEvent.disableClickPropagation(d); return d; };
+lastHeard.addTo(map);
+const agoLong = ts => {
+  const s = Math.max(0, Date.now()/1000 - ts), n = (v, u) => `${v} ${u}${v === 1 ? '' : 's'}`;
+  if (s < 60) return n(s|0, 'second');
+  if (s < 3600) return n(s/60|0, 'minute');
+  if (s < 86400) return n(s/3600|0, 'hour') + (s % 3600 >= 60 ? ' ' + n(s % 3600 / 60|0, 'min') : '');
+  return n(s/86400|0, 'day') + ' ' + n(s % 86400 / 3600|0, 'hour');
+};
+let radioDead = false;
+function paintLastHeard() {
+  const el = lastHeard.getContainer();
+  const p = allFeed[allFeed.length - 1], v = liveVoice[liveVoice.length - 1];
+  const last = v && (!p || v.ts > p.ts) ? { ts: v.ts, what: 'Voice (transcribing)', freq: v.freq } :
+    p ? { ts: p.ts, what: `${CATS[p.cat]?.label || 'Packet'}${p.cat === 'voice' ? '' : ' · ' + p.name}`, freq: p.freq } : null;
+  const age = last ? Date.now()/1000 - last.ts : Infinity;
+  el.className = 'lastheard leaflet-control ' + (radioDead ? 'bad' : !running ? '' : age < 600 ? 'fresh' : age < 3600 ? 'stale' : '');
+  el.innerHTML = `<div><i></i>Last transmission <b>${last ? esc(agoLong(last.ts)) + ' ago' : 'none yet'}</b></div>` +
+    (last ? `<div class="meta">${esc(last.what)}${last.freq ? ' · ' + esc(last.freq) : ''}</div>` : '') +
+    (radioDead ? '<div class="meta" style="color:var(--danger)">⚠ No input from the radio</div>' : !running ? '<div class="meta">⏸ Stopped</div>' : '');
+}
+setInterval(() => lastHeard.getContainer() && paintLastHeard(), 1000);
+map.on('baselayerchange', e => store.set('aprs.base', e.name));
+map.on('overlayadd overlayremove', e => e.layer === HILLS && store.set('aprs.hills', e.type === 'overlayadd'));
+L.Control.Compass = L.Control.extend({  // map is always north-up
+  onAdd() {
+    const d = L.DomUtil.create('div', 'compass');
+    d.title = 'North is up';
+    d.innerHTML = `<svg viewBox="-32 -32 64 64" width="64" height="64">
+      <polygon points="0,-20 5,0 -5,0" fill="var(--danger)"/><polygon points="0,20 5,0 -5,0" fill="var(--muted)"/>
+      <text class="n" y="-25">N</text><text y="25">S</text><text x="25">E</text><text x="-25">W</text></svg>`;
+    return d;
+  }
+});
+new L.Control.Compass({ position:'bottomright' }).addTo(map);
+const layers = {}; let fitted = !!home, homeMarker = null, picking = false;
+function drawHome() {
+  if (homeMarker) homeMarker.remove();
+  if (home) homeMarker = L.circleMarker(home, { radius:6, color:'#cf222e', weight:2, fillOpacity:.6 }).bindTooltip('Home').addTo(map);
+}
+drawHome();
+
+// ---------- repeater pins ----------
+const rptPins = {};  // "lat,lon" -> { marker, keys }
+for (const [k, site] of Object.entries(SITES)) {
+  const id = site.at.join(',');
+  if (!rptPins[id]) rptPins[id] = { keys: [], at: site.at, where: site.where, icon: site.icon || '📡', label: site.label };
+  rptPins[id].keys.push(k);
+}
+for (const d of DIGIS) rptPins[d.at.join(',')] = { keys: ['aprs'], at: d.at, where: d.where, icon: '📡', label: d.call, call: d.call };
+function rptPopup(pin) {
+  const relayed = pin.call ? feed.filter(p => p.via === pin.call && !p.dup).length : 0;
+  return `<b>${pin.icon} ${esc(pin.where)}</b>` + (pin.call ? `<div class="meta">${relayed} packets relayed by ${esc(pin.call)} (named in the path)</div>` : '') + pin.keys.map(k => {
+    const t = TARGETS[k], heard = feed.filter(p => p.freq === t.freq && !p.dup);
+    const id = heard.filter(p => p.cat === 'morse').pop();
+    return `<div class="rpt${k === target ? ' on' : ''}"><b>${esc(t.freq)}</b> ${esc(t.name)}<div class="meta">${esc(t.what)}</div>
+      <div class="meta">${heard.length ? `${heard.length} heard here${id ? ` · last ID “${esc(id.message)}”` : ''}` : 'Nothing heard here yet'}</div>
+      ${k === target ? '<div class="meta">✓ tuned here</div>' : `<button data-tune="${k}">Tune here</button>`}</div>`;
+  }).join('');
+}
+function paintRepeaters() {
+  for (const pin of Object.values(rptPins)) {
+    const on = pin.keys.includes(target);
+    const html = `<div class="sym rptsym${on ? ' on' : ''}">${pin.icon}</div>`;
+    const label = pin.label || pin.keys.map(k => TARGETS[k].freq.replace(' MHz', '')).join(' / ');
+    if (!pin.marker) {
+      pin.marker = L.marker(pin.at, { icon: L.divIcon({ html, className:'', iconSize:[22,22], iconAnchor:[11,11] }), zIndexOffset:-500 })
+        .bindTooltip(label, { permanent:true, direction:'right', offset:[10,0], className:'lbl rptlbl' })
+        .bindPopup('').on('popupopen', () => pin.marker.setPopupContent(rptPopup(pin))).addTo(map);
+    } else if (pin.html !== html) pin.marker.setIcon(L.divIcon({ html, className:'', iconSize:[22,22], iconAnchor:[11,11] }));
+    pin.html = html;
+  }
+}
+paintRepeaters();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tune], [data-tunefreq]'); if (!b) return;
+  if (b.dataset.tune) setTarget(b.dataset.tune, TARGETS[b.dataset.tune].freq);
+  else setTarget('custom', b.dataset.tunefreq);
+  map.closePopup(); render();
+});
+// ---------- flight overlay (ADS-B via the internet, shown while listening to airband) ----------
+const planeLayer = L.layerGroup(), planeMarkers = {};  // hex -> marker
+let planesPref = null, planesAuto = null, planesTimer = null, planeData = [];
+const isAirband = () => { const f = parseFloat(serverFreq); return f >= 108 && f < 137; };
+const SQUAWKS = { 7500:'hijack', 7600:'radio failure', 7700:'emergency' };
+// Who's flying: ICAO callsign prefix -> [operator, radio callsign you hear on frequency, kind]. Common at DEN, APA
+// and Buckley; an unlisted prefix is shown as its code.
+const OPERATORS = {
+  SWA:['Southwest Airlines','Southwest','airline'], UAL:['United Airlines','United','airline'],
+  FFT:['Frontier Airlines','Frontier Flight','airline'], AAL:['American Airlines','American','airline'],
+  DAL:['Delta Air Lines','Delta','airline'], ASA:['Alaska Airlines','Alaska','airline'], JBU:['JetBlue','JetBlue','airline'],
+  NKS:['Spirit Airlines','Spirit Wings','airline'], AAY:['Allegiant Air','Allegiant','airline'], SCX:['Sun Country','Sun Country','airline'],
+  SKW:['SkyWest (United/Delta/American Express)','SkyWest','airline'], RPA:['Republic Airways','Brickyard','airline'],
+  ENY:['Envoy (American Eagle)','Envoy','airline'], EDV:['Endeavor (Delta Connection)','Endeavor','airline'],
+  JIA:['PSA (American Eagle)','Blue Streak','airline'], ASH:['Mesa (United Express)','Air Shuttle','airline'],
+  GJS:['GoJet (United Express)','Lindbergh','airline'], QXE:['Horizon Air','Horizon','airline'],
+  ACA:['Air Canada','Air Canada','airline'], WJA:['WestJet','WestJet','airline'], VOI:['Volaris','Volaris','airline'],
+  AMX:['Aeroméxico','Aeromexico','airline'], DLH:['Lufthansa','Lufthansa','airline'], BAW:['British Airways','Speedbird','airline'],
+  ICE:['Icelandair','Iceair','airline'], AFR:['Air France','Air France','airline'], KLM:['KLM','KLM','airline'],
+  FDX:['FedEx','FedEx','cargo'], UPS:['UPS Airlines','UPS','cargo'], GTI:['Atlas Air','Giant','cargo'],
+  ABX:['ABX Air','Abex','cargo'], ATN:['Air Transport International','Air Transport','cargo'],
+  LYM:['Key Lime Air (Centennial-based)','Key Lime','charter'], EJA:['NetJets','Execjet','charter'],
+  LXJ:['Flexjet','Flexjet','charter'], VJT:['VistaJet','VistaJet','charter'], VTE:['Contour Airlines','Contour','charter'],
+  CAP:['Civil Air Patrol','CAP','government'], RCH:['US Air Force Air Mobility Command','Reach','military'],
+};
+// ICAO type code -> model, for the types seen around Denver
+const TYPES = {
+  B737:'Boeing 737-700', B738:'Boeing 737-800', B739:'Boeing 737-900', B38M:'Boeing 737 MAX 8', B39M:'Boeing 737 MAX 9',
+  B752:'Boeing 757-200', B753:'Boeing 757-300', B763:'Boeing 767-300', B772:'Boeing 777-200', B77W:'Boeing 777-300ER',
+  B788:'Boeing 787-8', B789:'Boeing 787-9', B78X:'Boeing 787-10', A319:'Airbus A319', A320:'Airbus A320', A321:'Airbus A321',
+  A20N:'Airbus A320neo', A21N:'Airbus A321neo', A333:'Airbus A330-300', A359:'Airbus A350-900', BCS3:'Airbus A220-300',
+  CRJ2:'Bombardier CRJ200', CRJ7:'Bombardier CRJ700', CRJ9:'Bombardier CRJ900', E170:'Embraer 170', E75L:'Embraer 175',
+  E145:'Embraer 145', DH8D:'Dash 8 Q400', C172:'Cessna 172 Skyhawk', C182:'Cessna 182', C152:'Cessna 152', C208:'Cessna Caravan',
+  SR20:'Cirrus SR20', SR22:'Cirrus SR22', PA28:'Piper Cherokee', PA32:'Piper Saratoga', P28A:'Piper Cherokee', DA40:'Diamond DA40',
+  BE36:'Beechcraft Bonanza', BE58:'Beechcraft Baron', BE9L:'King Air 90', BE20:'King Air 200', B350:'King Air 350', PC12:'Pilatus PC-12',
+  PC24:'Pilatus PC-24', C25A:'Citation CJ2', C25B:'Citation CJ3', C56X:'Citation Excel', C68A:'Citation Latitude', C700:'Citation Longitude',
+  E55P:'Embraer Phenom 300', CL30:'Challenger 300', CL35:'Challenger 350', GLF4:'Gulfstream IV', GLF5:'Gulfstream V', GLF6:'Gulfstream G650',
+  GLEX:'Global Express', LJ45:'Learjet 45', LJ55:'Learjet 55', SF50:'Cirrus Vision Jet', S22T:'Cirrus SR22T', C72R:'Cessna 172RG',
+  PA34:'Piper Seneca', PA44:'Piper Seminole', AA5:'Grumman Tiger', P180:'Piaggio Avanti', E135:'Embraer 135 / Legacy', B77L:'Boeing 777F',
+  BK17:'BK 117 helicopter', F16:'F-16 Fighting Falcon', C130:'C-130 Hercules', C17:'C-17 Globemaster', KC46:'KC-46 Pegasus',
+  K35R:'KC-135 Stratotanker', KMAX:'Kaman K-MAX helicopter', EC35:'Airbus H135 helicopter', EC45:'Airbus H145 helicopter',
+  AS50:'Airbus H125 helicopter', B06:'Bell 206 helicopter', B407:'Bell 407 helicopter', R44:'Robinson R44 helicopter', R22:'Robinson R22 helicopter',
+};
+// ADS-B emitter category -> what it is
+const CATEGORY = { A1:'small plane', A2:'mid-size plane', A3:'airliner-size', A4:'large jet (757)', A5:'heavy jet', A6:'high-performance',
+  A7:'helicopter', B1:'glider', B2:'balloon / airship', B4:'ultralight', B6:'drone', C1:'emergency vehicle (ground)', C2:'service vehicle (ground)' };
+const KINDS = { airline:['#0a66c2','Airline'], cargo:['#8250df','Cargo'], charter:['#bf8700','Charter / business'],
+  private:['#1a7f37','Private / small'], helicopter:['#e8590c','Helicopter'], military:['#5a6b2e','Military / government'],
+  ground:['#8b949e','On the ground'], emergency:['#cf222e','Emergency squawk'] };
+function planeInfo(a) {
+  const call = (a.flight || '').trim(), code = /^[A-Z]{3}\d/.test(call) ? call.slice(0, 3) : null;
+  const op = code && OPERATORS[code];
+  let kind = op ? op[2] : code ? 'charter' : 'private';
+  if (kind === 'government') kind = 'military';
+  if (a.dbFlags & 1) kind = 'military';
+  else if (a.category === 'A7') kind = 'helicopter';
+  return { call, code, op, kind, model: TYPES[a.t], size: CATEGORY[a.category],
+    radio: op && call.length > 3 ? `${op[1]} ${call.slice(3)}` : null };  // "Southwest 498", as said on frequency
+}
+const planeColor = a => (SQUAWKS[a.squawk] || (a.emergency && a.emergency !== 'none')) ? KINDS.emergency[0] :
+  a.alt_baro === 'ground' ? KINDS.ground[0] : KINDS[planeInfo(a).kind][0];
+L.Control.PlaneKey = L.Control.extend({
+  onAdd() {
+    const d = L.DomUtil.create('div', 'planekey');
+    d.innerHTML = Object.values(KINDS).map(([c, label]) => `<div><i style="background:${c}"></i>${label}</div>`).join('');
+    return d;
+  }
+});
+const planeKey = new L.Control.PlaneKey({ position:'bottomleft' });
+const isHeli = a => a.category === 'A7' || /helicopter/.test(TYPES[a.t] || '');
+// Nose up; animatePlanes rotates the <svg> to the track. Helicopters: cabin, tail boom and tail rotor under a rotor disc.
+const PLANE_SVG = c => `<path fill="${c}" stroke="#fff" stroke-width="1"
+    d="M0-11 L2-4 L10 1 L10 3 L2 1 L1.5 7 L4.5 9.5 L4.5 11 L0 10 L-4.5 11 L-4.5 9.5 L-1.5 7 L-2 1 L-10 3 L-10 1 L-2-4Z"/>`;
+const HELI_SVG = c => `<circle r="10.5" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-opacity=".5" stroke-width=".8"/>
+    <path fill="${c}" stroke="#fff" stroke-width="1" d="M0-8.5 C3.8-8.5 4.6-4.5 4.6-2 C4.6 1.8 2.6 3.4 1.1 3.8 L1 9 L3.2 9 L3.2 10.8 L-3.2 10.8 L-3.2 9 L-1 9 L-1.1 3.8 C-2.6 3.4 -4.6 1.8 -4.6-2 C-4.6-4.5 -3.8-8.5 0-8.5Z"/>
+    <path stroke="#fff" stroke-width="1.9" stroke-linecap="round" d="M-7.4-9.4 L7.4 5.4 M7.4-9.4 L-7.4 5.4"/>
+    <path stroke="${c}" stroke-width=".9" stroke-linecap="round" d="M-7.4-9.4 L7.4 5.4 M7.4-9.4 L-7.4 5.4"/>`;
+// The label lives inside the icon (not a Leaflet tooltip), so each animation step moves one element, not two.
+const planeIcon = (c, heli, label) => L.divIcon({ className:'plane', iconSize:[22,22], iconAnchor:[11,11], html:
+  `<svg viewBox="-12 -12 24 24" width="22" height="22">${heli ? HELI_SVG(c) : PLANE_SVG(c)}</svg><span class="lbl planelbl">${esc(label)}</span>` });
+// Dead reckoning between 5 s polls: fly each plane on from its last fix at its ground speed and track (turning at
+// track_rate), at most 30 s ahead. A new fix doesn't jump the icon: the gap between where it was drawn and where the
+// new fix puts it shrinks to nothing over BLEND seconds.
+const BLEND = 1.5, MAX_AHEAD = 30;
+function predict(m, now) {
+  const a = m.ac, dt = Math.min(Math.max(now - m.fix, 0), MAX_AHEAD);
+  const turn = (a.track_rate || 0) * dt, trk = ((a.track || 0) + turn / 2) * Math.PI / 180;  // mid-turn heading
+  const nm = (a.gs || 0) * dt / 3600;
+  return [a.lat + nm * Math.cos(trk) / 60, a.lon + nm * Math.sin(trk) / (60 * Math.cos(a.lat * Math.PI / 180)), (a.track || 0) + turn];
+}
+let planeFrame = null;
+let planeStep = 0;
+function animatePlanes(t) {
+  planeFrame = planeLayer._map ? requestAnimationFrame(animatePlanes) : null;
+  // 10 steps a second zoomed out (a jet moves a fraction of a pixel per step), ~30 zoomed in; none mid-zoom
+  if (!planeFrame || map._animatingZoom || t - planeStep < (map.getZoom() >= 12 ? 33 : 100)) return;
+  planeStep = t;
+  const now = Date.now() / 1000, view = map.getBounds().pad(0.2);
+  for (const m of Object.values(planeMarkers)) {
+    const [lat, lon, trk] = predict(m, now), k = Math.max(0, 1 - (now - m.errAt) / BLEND);
+    m.shown = [lat + m.err[0] * k, lon + m.err[1] * k, trk + m.err[2] * k];
+    if (!view.contains(m.shown)) continue;  // off screen: keep the math, skip the DOM work
+    m.setLatLng(m.shown.slice(0, 2));
+    const svg = m.getElement()?.firstChild;
+    if (svg) svg.style.transform = `rotate(${m.shown[2]}deg)`;
+  }
+}
+const altText = a => a.alt_baro === 'ground' ? 'on the ground' : a.alt_baro != null ? `${Math.round(a.alt_baro).toLocaleString()} ft` : 'altitude unknown';
+// ---------- where a clicked plane is from / going (server: /api/route) ----------
+const routes = {}, routeLayer = L.layerGroup();  // hex -> { at, r, loading }
+const MI_PER_NM = 1.15078;
+function gcMiles(lat1, lon1, lat2, lon2) {
+  const r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2) ** 2;
+  return 2 * 3958.8 * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+function gcPath(lat1, lon1, lat2, lon2, n = 64) {  // points along the great circle, as flown
+  const r = Math.PI / 180, toV = (la, lo) => [Math.cos(la * r) * Math.cos(lo * r), Math.cos(la * r) * Math.sin(lo * r), Math.sin(la * r)];
+  const A = toV(lat1, lon1), B = toV(lat2, lon2), w = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]));
+  if (w < 1e-6) return [[lat1, lon1], [lat2, lon2]];
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const t = k / n, s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+    const v = A.map((x, j) => s1 * x + s2 * B[j]);
+    return [Math.atan2(v[2], Math.hypot(v[0], v[1])) / r, Math.atan2(v[1], v[0]) / r];
+  });
+}
+const aptName = p => `${esc(p.iata || p.code)} ${esc(p.city || p.name)}`;
+const clockTime = ts => new Date(ts * 1000).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+function routeHtml(a) {
+  const e = routes[a.hex];
+  if (!e || (!e.r && e.loading)) return '<div class="route meta">Looking up where it’s from and going…</div>';
+  const r = e.r;
+  if (!r) return '<div class="route meta">Route lookup failed.</div>';
+  if (r.at) return `<div class="route">On the ground at <b>${aptName(r.at)}</b><div class="meta">${esc(r.at.name)}</div></div>`;
+  const from = r.origin ? `From <b>${aptName(r.origin)}</b>` + (r.how === 'schedule' ? ' <span class="meta">(scheduled; takeoff not seen)</span>' :
+    r.departed ? ` <span class="meta">· took off ${clockTime(r.departed)}</span>` : '') :
+    r.departed ? `Took off ${clockTime(r.departed)} <span class="meta">(not from a listed airport)</span>` : 'Origin unknown <span class="meta">(took off before tracking began)</span>';
+  const to = r.dest ? (r.dest_how === 'guess' ? `Probably landing at <b>${aptName(r.dest)}</b> <span class="meta">(descending toward it; a guess)</span>` :
+    `To <b>${aptName(r.dest)}</b> <span class="meta">(scheduled)</span>`) :
+    `Destination unknown${r.scheduled ? ` <span class="meta">(flight-number schedule says ${esc(r.scheduled)}, which doesn’t match this flight)</span>` : ''}`;
+  let prog = '';
+  if (r.origin && r.dest) {
+    const done = gcMiles(r.origin.lat, r.origin.lon, a.lat, a.lon), left = gcMiles(a.lat, a.lon, r.dest.lat, r.dest.lon);
+    const pct = Math.round(100 * done / Math.max(1, done + left)), mins = a.gs > 30 ? left / (a.gs * MI_PER_NM) * 60 : null;
+    const eta = mins == null ? '' : mins < 90 ? ` · about ${Math.max(1, Math.round(mins / 5) * 5)} min` : ` · about ${(mins / 60).toFixed(1)} h`;
+    prog = `<div class="prog"><i style="width:${pct}%"></i></div><div class="meta">${pct}% of the way · ${Math.round(left).toLocaleString()} mi to go${eta}</div>`;
+  }
+  return `<div class="route"><div>${from}</div><div>${to}</div>${prog}</div>`;
+}
+async function loadRoute(m) {
+  const a = m.ac, hex = a.hex, q = new URLSearchParams({ hex, call:(a.flight || '').trim(), lat:a.lat, lon:a.lon,
+    track:a.track ?? '', alt:a.alt_baro ?? '', rate:a.baro_rate ?? '', kind:planeInfo(a).kind });
+  const e = routes[hex] = { at: Date.now(), r: routes[hex]?.r, loading: true };
+  try { e.r = await (await fetch('/api/route?' + q)).json(); } catch { e.r = e.r || null; }
+  e.loading = false;
+  if (m.isPopupOpen()) { m.setPopupContent(planePopup(m.ac)); drawRoute(m); }
+}
+function drawRoute(m) {  // flown track solid, the rest of the way dashed, airports labelled
+  routeLayer.clearLayers();
+  const r = routes[m.ac.hex]?.r, pos = m.getLatLng(), c = KINDS[planeInfo(m.ac).kind][0];
+  if (!r || r.at) return;
+  const flown = r.track.length ? [...r.track, [pos.lat, pos.lng]] : r.origin ? gcPath(r.origin.lat, r.origin.lon, pos.lat, pos.lng) : [];
+  if (flown.length) L.polyline(flown, { color:c, weight:2.5, opacity:.85, dashArray: r.track.length ? null : '2 6' }).addTo(routeLayer);
+  if (r.dest) L.polyline(gcPath(pos.lat, pos.lng, r.dest.lat, r.dest.lon), { color:c, weight:2, opacity:.7, dashArray:'6 6' }).addTo(routeLayer);
+  for (const p of [r.origin, r.dest]) if (p)
+    L.circleMarker([p.lat, p.lon], { radius:5, color:c, weight:2, fillColor:'#fff', fillOpacity:1 })
+      .bindTooltip(esc(p.iata || p.code), { permanent:true, direction:'top', offset:[0,-6], className:'lbl aptlbl' }).addTo(routeLayer);
+}
+function routeOpen(m) {
+  routeLayer.addTo(map);
+  if (!routes[m.ac.hex] || Date.now() - routes[m.ac.hex].at > 60000) loadRoute(m);
+  drawRoute(m);
+}
+function planePopup(a) {
+  const vr = a.baro_rate, sq = SQUAWKS[a.squawk], i = planeInfo(a), call = i.call, [kc, kl] = KINDS[i.kind];
+  const who = i.op ? i.op[0] : i.code ? `Operator code ${i.code}` : i.kind === 'military' ? 'Military' : 'Private or general aviation';
+  return `<div class="call">✈ ${esc(call || a.r || a.hex)} <span class="badge" style="--c:${kc}">${esc(kl)}</span></div>
+    <div><b>${esc(who)}</b>${i.radio ? ` · on the radio: “${esc(i.radio)}”` : ''}</div>
+    <div>${esc(i.model || a.t || 'Type unknown')}${i.size ? ` · ${esc(i.size)}` : ''}</div>
+    <div>📍 ${distTo(a.lat, a.lon) ? `<b>${esc(distText(a).replace(' of you', ''))}</b> of home` : 'Set 🏠 Home to see its distance'}</div>
+    ${routeHtml(a)}
+    ${sq ? `<div style="color:var(--danger)"><b>Squawk ${a.squawk}: ${sq}</b></div>` : ''}
+    <div>${altText(a)}${a.gs != null ? ` · ${Math.round(a.gs)} kt (${Math.round(a.gs * 1.151)} mph)` : ''}${a.track != null ? ` · heading ${dir(a.track)}` : ''}</div>
+    ${vr && Math.abs(vr) >= 300 ? `<div>${vr > 0 ? 'climbing' : 'descending'} ${Math.abs(Math.round(vr / 100) * 100).toLocaleString()} ft/min</div>` : ''}
+    <div class="meta">${a.r ? `${esc(a.r)} · ` : ''}ICAO ${esc(a.hex)}${a.squawk ? ` · squawk ${esc(a.squawk)}` : ''}</div>
+    <div class="meta"><a href="https://globe.adsb.lol/?icao=${encodeURIComponent(a.hex)}" target="_blank">Track ↗</a>${call ? ` · <a href="https://www.flightaware.com/live/flight/${encodeURIComponent(call)}" target="_blank">FlightAware ↗</a>` : ''}</div>`;
+}
+async function pollPlanes() {
+  let d;
+  try { d = await (await fetch('/api/aircraft')).json(); } catch { d = { error:'map server offline', ac:[] }; }
+  if (!planeLayer._map) return;  // turned off while fetching
+  planeData = d.ac;
+  const seen = new Set();
+  for (const a of d.ac) {
+    seen.add(a.hex);
+    const m = planeMarkers[a.hex], label = `${(a.flight || a.r || '').trim()} ${a.alt_baro === 'ground' ? 'gnd' : a.alt_baro != null ? Math.round(a.alt_baro / 100) : ''}`;
+    const color = planeColor(a), heli = isHeli(a), look = color + heli, now = Date.now() / 1000;
+    if (!m) {
+      const n = planeMarkers[a.hex] = L.marker([a.lat, a.lon], { icon: planeIcon(color, heli, label), zIndexOffset:-200 })
+        .bindPopup('').on('popupopen', e => { e.target.setPopupContent(planePopup(e.target.ac)); routeOpen(e.target); })
+        .on('popupclose', () => { routeLayer.clearLayers(); routeLayer.remove(); }).addTo(planeLayer);
+      Object.assign(n, { ac: a, fix: d.ts - (a.seen_pos || 0), err: [0, 0, 0], errAt: 0, look, label });
+    } else {
+      if (m.look !== look) { m.setIcon(planeIcon(color, heli, label)); m.look = look; m.label = label; }
+      else if (m.label !== label) { const el = m.getElement()?.lastChild; if (el) el.textContent = label; m.label = label; }
+      const shown = m.shown || predict(m, now);
+      Object.assign(m, { ac: a, fix: d.ts - (a.seen_pos || 0), errAt: now });
+      const [lat, lon, trk] = predict(m, now);
+      m.err = [shown[0] - lat, shown[1] - lon, ((shown[2] - trk + 540) % 360) - 180];  // turn the short way round
+    }
+  }
+  for (const hex in planeMarkers) if (!seen.has(hex)) { planeLayer.removeLayer(planeMarkers[hex]); delete planeMarkers[hex]; }
+  for (const m of Object.values(planeMarkers)) if (m.isPopupOpen()) {  // the clicked plane: refresh its details and route
+    m.setPopupContent(planePopup(m.ac));
+    if (Date.now() - (routes[m.ac.hex]?.at || 0) > 60000) loadRoute(m); else drawRoute(m);
+  }
+  $('planes').textContent = `✈ ${d.ac.length} planes`;
+  $('planes').title = d.error ? `Aircraft feed failed: ${d.error}` :
+    `${d.ac.length} aircraft within 60 nm (ADS-B from ${d.source}, via the internet, not the radio). Labels: callsign and altitude in hundreds of feet. Click to hide`;
+}
+function paintPlanes() {
+  const auto = isAirband();
+  if (planesAuto !== null && auto !== planesAuto) planesPref = null;  // retuned in or out of airband: back to automatic
+  planesAuto = auto;
+  const show = planesPref ?? auto;
+  $('planes').classList.toggle('on', show);
+  if (show && !planeLayer._map) {
+    planeLayer.addTo(map); planeKey.addTo(map); pollPlanes(); planesTimer = setInterval(pollPlanes, 5000);
+    if (!planeFrame) animatePlanes(0);
+  }
+  else if (!show && planeLayer._map) {
+    clearInterval(planesTimer); planeLayer.clearLayers(); planeLayer.remove(); planeKey.remove();
+    for (const k in planeMarkers) delete planeMarkers[k];
+    $('planes').textContent = '✈ Planes'; $('planes').title = 'Live aircraft (ADS-B from the internet). Turns on by itself when tuned to airband';
+  }
+}
+$('planes').onclick = () => { planesPref = !planeLayer._map; paintPlanes(); };
+const zoomLabels = () => $('map').classList.toggle('far', map.getZoom() < 10);
+map.on('zoomend', zoomLabels); zoomLabels();
+map.on('click', e => {
+  if (!picking) { select(null); return; }
+  home = [e.latlng.lat, e.latlng.lng]; store.set('aprs.home', home); picking = false;
+  fetch('/api/home', { method:'POST', body: JSON.stringify(home) }).catch(() => {});
+  $('map').classList.remove('picking'); $('home').classList.remove('on'); drawHome(); render();
+});
+
+function popupHtml(s) {
+  const w = wxParts(s.weather);
+  return `<div class="call">${icon(s)} ${esc(s.call)} <span class="badge" style="--c:${CATS[s.cat]?.c}">${CATS[s.cat]?.label || s.cat}</span></div>
+    ${opLine(s) ? `<div>👤 ${esc(opLine(s))}</div>` : ''}
+    <div>${esc(s.symbol_name || '')}${s.device ? ` · ${esc(s.device)}` : ''}${s.owner ? ` · posted by ${esc(s.owner)}` : ''}</div>
+    ${s.speed != null && s.cat === 'mobile' ? `<div>${mph(s.speed)} mph ${dir(s.course, true)}${s.alt != null ? ` · ${ft(s.alt).toLocaleString()} ft` : ''}</div>` : ''}
+    ${w.length ? `<div>${w.map(x => `${x[0]}: <b>${x[1]}</b>`).join(' · ')}</div>` : ''}
+    ${s.mtype ? `<div>${esc(s.mtype.replace(/^M\d: /, ''))}</div>` : ''}
+    ${s.comment ? `<div>${esc(s.comment)}</div>` : ''}${s.status ? `<div>💬 ${esc(s.status)}</div>` : ''}
+    <div class="meta">${ago(s.last)} · via ${esc(s.via)} · ${s.count} pkts${distText(s, true) ? ' · ' + distText(s, true) : ''}</div>
+    <div class="meta"><a href="https://aprs.fi/#!call=a%2F${encodeURIComponent(s.call)}" target="_blank">aprs.fi ↗</a> · <a href="${qrz(s.owner || s.call)}" target="_blank">QRZ ↗</a>${s.op?.found ? ` · <a href="https://callook.info/${encodeURIComponent((s.owner || s.call).split('-')[0])}" target="_blank">FCC record ↗</a>` : ''}</div>`;
+}
+function updateMap(stations) {
+  const now = Date.now()/1000, keep = new Set(stations.map(s => s.call));
+  for (const [call, l] of Object.entries(layers))  // out of the Days range
+    if (!keep.has(call)) { l.m.remove(); l.t.remove(); l.dots.remove(); delete layers[call]; }
+  for (const s of stations) {
+    if (s.lat == null) continue;
+    let l = layers[s.call];
+    const old = now - s.last > 3600 || s.alive === false;
+    const html = `<div class="sym${old ? ' old' : ''}">${icon(s)}</div>`;
+    if (!l) {
+      l = layers[s.call] = {
+        m: L.marker([s.lat, s.lon], { icon: L.divIcon({ html, className:'', iconSize:[22,22], iconAnchor:[11,11] }) })
+             .bindTooltip(mapLabel(s), { permanent:true, direction:'right', offset:[10,0], className:'lbl' }).bindPopup('')
+             .on('popupopen', e => e.target.setPopupContent(popupHtml(l.s))).on('click', () => select(s.call)).addTo(map),
+        t: L.polyline([], { color: CATS[s.cat]?.c || '#2f81f7', weight:2, opacity:.6 }).addTo(map),
+        dots: L.layerGroup().addTo(map), ndots: -1, html };
+    }
+    l.s = s;
+    if (l.m.isPopupOpen()) l.m.setPopupContent(popupHtml(s));  // otherwise built when it opens
+    if (l.html !== html) { l.m.setIcon(L.divIcon({ html, className:'', iconSize:[22,22], iconAnchor:[11,11] })); l.html = html; }
+    const seen = `${s.last}|${s.lat}|${s.lon}|${s.trail.length}`;  // only redraw a station that has changed
+    if (l.seen === seen) continue;
+    l.seen = seen;
+    l.m.setLatLng([s.lat, s.lon]);
+    l.m.setTooltipContent(mapLabel(s));
+    l.t.setLatLngs(s.trail.map(p => [p[0], p[1]]));
+    if (l.ndots !== s.trail.length) drawDots(l, s);
+  }
+  applyHighlight();
+  if (!fitted) { const pts = stations.filter(s => s.lat != null).map(s => [s.lat, s.lon]); if (pts.length) { map.fitBounds(pts, { padding:[40,40], maxZoom:12 }); fitted = true; } }
+}
+// one small dot per earlier beacon along the trail; the station icon marks the latest
+function drawDots(l, s) {
+  l.dots.clearLayers();
+  l.ndots = s.trail.length;
+  const color = CATS[s.cat]?.c || '#2f81f7';
+  s.trail.slice(0, -1).forEach(([lat, lon, ts, spd, crs]) => {
+    const tip = [ts ? new Date(ts*1000).toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }) : '',
+      spd != null && s.cat === 'mobile' ? `${mph(spd)} mph ${dir(crs, true)}` : ''].filter(Boolean).join(' · ');
+    L.circleMarker([lat, lon], { radius:4, color, weight:2, fillColor:'#fff', fillOpacity:.9 })
+      .bindTooltip(`${esc(s.call)}${tip ? '<br>' + tip : ''}`, { direction:'top', offset:[0,-4] })
+      .on('click', e => { L.DomEvent.stopPropagation(e); select(s.call); })
+      .addTo(l.dots);
+  });
+}
+// ---------- selection highlight ----------
+let selected = null;
+const isSelected = call => selected && (call === selected || (!selected.includes('-') && call.split('-')[0] === selected));
+function select(call) { selected = call || null; applyHighlight(); }
+let highlighted = null;
+function applyHighlight() {
+  const key = `${selected}|${Object.values(layers).map(l => `${l.ndots}${l.html.length}`).join(',')}`;
+  if (key === highlighted) return;  // restyling every trail dot each poll is the costly part
+  highlighted = key;
+  for (const [call, l] of Object.entries(layers)) {
+    const on = isSelected(call), dim = selected && !on;
+    l.t.setStyle(on ? { weight:5, opacity:1, dashArray:null } : { weight:2, opacity: dim ? .15 : .6 });
+    l.dots.eachLayer(d => d.setStyle(on ? { radius:6, weight:3, opacity:1, fillOpacity:1 } : { radius:4, weight:2, opacity: dim ? .2 : 1, fillOpacity: dim ? .2 : .9 }));
+    l.m.setOpacity(dim ? .35 : 1);
+    const tt = l.m.getTooltip()?.getElement();
+    if (tt) tt.style.opacity = dim ? .35 : 1;
+    if (on) { l.t.bringToFront(); l.dots.eachLayer(d => d.bringToFront()); }
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
+
+function focus(name) {
+  select(name);
+  const l = layers[name];
+  if (l) { map.setView(l.m.getLatLng(), Math.max(map.getZoom(), 13)); l.m.openPopup(); }
+}
+
+// ---------- operator (public FCC record) ----------
+const opName = s => s?.op?.found ? s.op.name : '';
+function opLine(s) {
+  const o = s?.op;
+  if (!o) return '';
+  if (!o.found) return 'No US license record';
+  return [o.name, o.type === 'Club' ? 'club station' : (o.class ? `${o.class} class` : ''), o.city].filter(Boolean).join(' · ');
+}
+const mapLabel = s => opName(s) && s.op.type !== 'Club' ? `${s.call} · ${opName(s).split(' ')[0]}` : s.call;
+const qrz = call => `https://www.qrz.com/db/${encodeURIComponent(call.split('-')[0])}`;
+
+// ---------- rendering ----------
+const matches = (txt, q) => !q || txt.toLowerCase().includes(q);
+function chipsHtml(counts) {
+  return Object.entries(CATS).filter(([k]) => counts[k]).map(([k, v]) =>
+    `<button class="chip${filters[k] !== false ? ' on' : ''}" data-cat="${k}" style="--c:${v.c}">${v.icon} ${v.label} ${counts[k]}</button>`).join('');
+}
+function feedRow(p) {
+  const c = CATS[p.cat] || CATS.other;
+  return `<div class="row${p.dup ? ' dup' : ''}${p.cat === 'emergency' || isWarning(p) ? ' emergency' : ''}${opened.has(p.id) ? ' open' : ''}" data-id="${p.id}" data-name="${esc(p.name)}" style="--c:${c.c}">
+    <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${p.dup ? '<span class="meta">repeat</span>' : ''}
+      <span class="time" title="${new Date(p.ts*1000).toLocaleString()}">${clock(p.ts)}</span></div>
+    <div class="sum">${esc(summarize(p))}</div>
+    <div class="meta">${p.freq ? `${esc(p.freq)} · ` : ''}via ${esc(p.via)}${p.device ? ` · ${esc(p.device)}` : ''}${p.gated_by ? ` · gated by ${esc(p.gated_by)}` : ''}${p.voice?.clip ? ` · <a href="/clips/${encodeURIComponent(p.voice.clip)}" target="_blank">▶ audio</a>` : ''}</div>
+    <div class="raw">${esc(p.raw)}</div></div>`;
+}
+function stationRow(s) {
+  const c = CATS[s.cat] || CATS.other, age = Date.now()/1000 - s.last;
+  return `<div class="row" data-name="${esc(s.call)}" style="--c:${c.c}">
+    <div class="top"><span>${icon(s)}</span><span class="call">${esc(s.call)}</span><span class="badge">${c.label}</span>
+      <span class="time ${age < 900 ? 'fresh' : 'stale'}">${ago(s.last)}</span></div>
+    <div class="meta">${[s.symbol_name, s.device, s.cat === 'mobile' && s.speed != null ? `${mph(s.speed)} mph ${dir(s.course, true)}` : '',
+      distText(s, true), `${s.count} pkt${s.count === 1 ? '' : 's'}`, s.lat == null && !s.eot && !s.eas && !s.morse ? 'no position' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+    ${s.eot ? `<div class="meta">🚂 ${esc(eotText(s.eot))}</div>` : ''}${s.morse ? `<div class="meta">🔤 “${esc(s.morse.text)}”${s.morse.freq ? ` on ${esc(s.morse.freq)}` : ''}</div>` : ''}${s.eas && !s.eas.end ? `<div class="meta">📣 ${esc(easText(s.eas))}</div>` : ''}
+    ${opLine(s) ? `<div class="meta">👤 ${esc(opLine(s))}</div>` : ''}
+    ${s.comment || s.status ? `<div class="meta">${esc(s.status || s.comment)}</div>` : ''}</div>`;
+}
+// frequency filter: '' = all, '-' = heard before frequencies were recorded
+let feedFreq = store.get('aprs.ffreq', '');
+function paintFeedFreqs(pool) {
+  const n = {}; pool.forEach(p => n[p.freq || '-'] = (n[p.freq || '-'] || 0) + 1);
+  if (feedFreq && !n[feedFreq]) n[feedFreq] = 0;  // keep the chosen one listed even when nothing's left
+  const names = Object.fromEntries(Object.values(TARGETS).map(t => [t.freq, t.name]));
+  const opts = Object.keys(n).sort((a, b) => (parseFloat(a) || Infinity) - (parseFloat(b) || Infinity))
+    .map(f => `<option value="${esc(f)}">${f === '-' ? 'Frequency not recorded' : esc(f) + (names[f] ? ` · ${esc(names[f])}` : '')} (${n[f]})</option>`);
+  const html = `<option value="">All frequencies (${pool.length})</option>` + opts.join('');
+  if (document.activeElement !== $('ffreq') && $('ffreq').dataset.html !== html) {  // don't rebuild under an open menu
+    $('ffreq').innerHTML = $('ffreq').dataset.html = html;
+    $('ffreq').value = feedFreq;
+  }
+}
+// a voice transmission still being transcribed: pinned above the feed until it ends
+let liveVoice = [];
+function liveRow(t) {
+  return `<div class="row live" style="--c:${CATS.voice.c}">
+    <div class="top"><span>${CATS.voice.icon}</span><span class="call">${esc(t.call || t.freq || 'Voice')}</span>${t.call && opName(stationMap[t.call]) ? `<span class="meta">${esc(opName(stationMap[t.call]))}</span>` : ''}${t.call ? `<span class="meta">${esc(t.freq || '')}</span>` : ''}<span class="livedot">● live</span>
+      <span class="time" title="Started ${new Date(t.ts*1000).toLocaleString()}">${clock(t.ts)} · ${t.secs}s so far</span></div>
+    <div class="sum">“${esc(t.text)}”</div>
+    <div class="meta">Still transmitting; this becomes a normal entry when it ends.</div></div>`;
+}
+// ---------- nets: the whole weekly schedule, starting today ----------
+function renderNets() {
+  const now = mtNow();
+  const keyOf = Object.fromEntries(Object.entries(TARGETS).map(([k, t]) => [t.freq, k]));
+  const tuned = f => keyOf[f] ? keyOf[f] === target : target === 'custom' && serverFreq === f;
+  const tune = f => tuned(f) ? '<span class="meta">✓ tuned</span>' :
+    keyOf[f] ? `<button data-tune="${keyOf[f]}">Tune</button>` : `<button data-tunefreq="${esc(f)}">Tune</button>`;
+  const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  let html = `<div class="infohead meta">Typical weekly net times, Mountain Time, from the
+    <a href="https://eoss.org/drl/net_metrowide_list" target="_blank">Denver Radio Club net list ↗</a>. Nets start late,
+    end early or skip nights, and the list can be out of date. Daily nets are listed under every day.</div>`;
+  for (let i = 0; i < 7; i++) {
+    const d = (now.day + i) % 7, nets = NETS.filter(n => n.day === 'daily' || n.day === DAYS[d])
+      .sort((a, b) => mins(a.time) - mins(b.time) || parseFloat(a.freq) - parseFloat(b.freq));
+    html += `<h3 class="infoh">${DAYS[d]}${i === 0 ? ' · today' : i === 1 ? ' · tomorrow' : ''}</h3>` + nets.map(n => {
+      const since = i === 0 ? now.min - mins(n.time) : -1;  // a net is assumed to run about an hour
+      const state = since > 60 ? ' past' : since >= 0 ? ' live' : '';
+      return `<div class="netrow${state}"><b>${esc(mt12(n.time).replace(' MT', ''))}</b><span class="f">${esc(n.freq.replace(' MHz', ''))}</span>
+        <span>${esc(n.name)}${n.day === 'daily' ? ' <span class="meta">daily</span>' : ''}${state === ' live' ? ' <span class="livedot">● on now</span>' : ''}</span>
+        <span>${tune(n.freq)}</span></div>`;
+    }).join('');
+  }
+  $('nets').innerHTML = html;
+}
+function feedOrder() {
+  const newest = (a, b) => b.ts - a.ts || b.id - a.id, mhz = p => parseFloat(p.freq) || Infinity;  // unrecorded last
+  return { newest, oldest: (a, b) => -newest(a, b),
+    freq: (a, b) => mhz(a) - mhz(b) || newest(a, b),
+    cat: (a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat) || newest(a, b),
+    name: (a, b) => String(a.name).localeCompare(String(b.name)) || newest(a, b) }[$('fsort').value] || newest;
+}
+let rendered = null;
+// On phones the lists scroll with the page, and iPhone browsers don't keep your place when rows are added above it
+// (no scroll anchoring), so every rebuild made the page jump. Pin the first row on screen to where it was.
+const pageScrolls = matchMedia('(max-width:820px)');
+function render() {
+  if (!pageScrolls.matches || scrollY === 0) return renderPanes();
+  const key = r => r.dataset.id ? `#${r.dataset.id}` : r.dataset.name ? `@${r.dataset.name}` : null;
+  const seen = [...document.querySelectorAll('.pane .row')].find(r => key(r) && r.getBoundingClientRect().bottom > 0);
+  const was = seen && [key(seen), seen.getBoundingClientRect().top];
+  renderPanes();
+  const now = was && [...document.querySelectorAll('.pane .row')].find(r => key(r) === was[0]);
+  if (now) scrollBy(0, now.getBoundingClientRect().top - was[1]);
+}
+function renderPanes() {
+  const q = $('q').value.trim().toLowerCase(), showDups = $('dups').checked;
+  // Rebuild only when something shown changed (or every 30 s, for the "x min ago" times)
+  const key = JSON.stringify([tab, lastSeq, feed.length, q, showDups, $('sort').value, $('fsort').value, feedFreq, filters,
+    liveVoice.map(t => t.text), [...opened], selected, days, home, target, serverFreq, running, decoders,
+    Object.values(stationMap).filter(s => s.op).length, Math.floor(Date.now() / 30000)]);
+  if (key === rendered) return;
+  rendered = key;
+  const stations = Object.values(stationMap);
+  const msgs = feed.filter(p => (['message','bulletin','alert','emergency'].includes(p.cat) || (p.cat === 'eas' && !p.eas?.end)) && !p.dup);
+  const wx = stations.filter(s => s.weather);
+  $('tools').hidden = tab === 'weather' || tab === 'messages' || tab === 'nets';
+  $('sort').hidden = tab !== 'stations';
+  $('fsort').hidden = $('ffreq').hidden = tab !== 'feed';
+  $('duplbl').hidden = tab !== 'feed';
+
+  if (tab === 'nets') {
+    renderNets();
+  } else if (tab === 'feed') {
+    const heard = feed.filter(p => showDups || !p.dup);
+    paintFeedFreqs(heard);
+    const pool = heard.filter(p => !feedFreq || (p.freq || '-') === feedFreq);
+    const counts = {}; pool.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
+    $('chips').innerHTML = chipsHtml(counts);
+    const rows = pool.filter(p => filters[p.cat] !== false && matches(`${p.name} ${p.from} ${opName(stationMap[p.name])} ${summarize(p)} ${p.raw}`, q)).sort(feedOrder()).slice(0, 300);
+    const live = filters.voice === false ? [] : liveVoice.filter(t => (!feedFreq || (t.freq || '-') === feedFreq) && matches(`${t.freq} ${t.text}`, q));
+    $('feed').innerHTML = live.map(liveRow).join('') + rows.map(feedRow).join('') || '<div class="empty">No events yet. They appear here as the decoders hear them.</div>';
+  } else if (tab === 'stations') {
+    const counts = {}; stations.forEach(s => counts[s.cat] = (counts[s.cat] || 0) + 1);
+    $('chips').innerHTML = chipsHtml(counts);
+    const key = $('sort').value;
+    const cmp = { last: (a, b) => b.last - a.last, call: (a, b) => a.call.localeCompare(b.call), count: (a, b) => b.count - a.count,
+      dist: (a, b) => (distTo(a.lat, a.lon)?.mi ?? 1e9) - (distTo(b.lat, b.lon)?.mi ?? 1e9),
+      cat: (a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat) || b.last - a.last }[key];
+    const rows = stations.filter(s => filters[s.cat] !== false && matches(`${s.call} ${opName(s)} ${s.op?.city || ''} ${s.comment || ''} ${s.symbol_name || ''} ${s.device || ''}`, q)).sort(cmp);
+    $('stations').innerHTML = rows.map(stationRow).join('') || '<div class="empty">No stations heard yet.</div>';
+  } else if (tab === 'messages') {
+    const acked = new Set(feed.filter(p => p.cat === 'ack' && p.response === 'ack').map(p => `${p.addressee}|${p.from}|${p.msgno}`));
+    $('messages').innerHTML = msgs.slice().reverse().map(p => {
+      const c = CATS[p.cat];
+      const ok = p.msgno && acked.has(`${p.from}|${p.addressee}|${p.msgno}`);
+      return `<div class="row${p.cat === 'emergency' || isWarning(p) ? ' emergency' : ''}" data-name="${esc(p.name)}" style="--c:${c.c}">
+        <div class="top"><span>${c.icon}</span><span class="call">${esc(p.from)}</span>${p.addressee ? `<span class="meta">→ ${esc(p.addressee)}</span>` : ''}
+          <span class="badge">${c.label}</span><span class="time">${clock(p.ts)}</span></div>
+        <div class="sum">${esc(p.cat === 'eas' ? summarize(p) : p.message || summarize(p))}</div>
+        <div class="meta">${p.cat === 'eas' ? esc(`issued ${new Date(p.eas.issued*1000).toLocaleString()} · ${p.eas.codes.join(' ')}`) : ''}${p.msgno ? `#${esc(p.msgno)} · ${ok ? '✔ acknowledged' : 'no ack heard'}` : ''}</div></div>`;
+    }).join('') || '<div class="empty">No messages, bulletins or alerts heard yet. Hams send these less often than positions; NOAA alerts land here too.</div>';
+  } else if (tab === 'weather') {
+    $('weather').innerHTML = wx.sort((a, b) => b.wx_ts - a.wx_ts).map(s => `<div class="row" data-name="${esc(s.call)}" style="--c:${CATS.weather.c}">
+      <div class="top"><span>🌦️</span><span class="call">${esc(s.call)}</span><span class="meta">${esc(distText(s, true))}</span>
+        <span class="time ${Date.now()/1000 - s.wx_ts < 1800 ? 'fresh' : 'stale'}">${ago(s.wx_ts)}</span></div>
+      <div class="wx">${wxParts(s.weather).map(([k, v, sub]) => `<div><span>${k}</span><b>${v}</b><span>${sub}</span></div>`).join('')}</div>
+      ${s.comment ? `<div class="meta">${esc(s.comment)}</div>` : ''}</div>`).join('') || '<div class="empty">No weather stations heard yet. They usually report every 5–15 minutes.</div>';
+  }
+}
+
+// ---------- polling ----------
+async function tick() {
+  let d;
+  try { d = await (await fetch(`/api/state?since=${lastSeq}`)).json(); }
+  catch { $('status').textContent = '⚠ map server offline: start aprs_map.py'; return; }
+  if (d.seq < lastSeq) { allFeed = []; lastSeq = 0; first = true; return tick(); }  // server restarted
+  serverFreq = d.freq; target = d.target in TARGETS || d.target === 'custom' ? d.target : null; decoders = d.decoders || {};
+  running = d.listening !== false; paintRun(); paintTarget();
+  liveVoice = d.live || [];
+  $('loop').textContent = d.loopback ? '🔊 Speaker' : '🔇 Speaker off';
+  $('loop').classList.toggle('on', !!d.loopback);
+  $('loop').title = d.loopback ? 'Radio audio is playing on the laptop speaker. Click to turn it off' : 'Click to play the radio audio on the laptop speaker';
+  $('loop').dataset.on = d.loopback ? '1' : '';
+  paintSquelch(d.squelch);
+  paintRadio(d.radio);
+  if (d.home && (!home || d.home[0] !== home[0] || d.home[1] !== home[1])) {
+    home = d.home; store.set('aprs.home', home); drawHome();
+    if (first) { map.setView(home, 10); fitted = true; }
+  }
+  allStations = d.stations;
+  allFeed.push(...d.packets); allFeed = allFeed.slice(-50000);
+  paintLastHeard();
+  applyRange();
+  first = false; lastSeq = d.seq;
+  paintStatus();
+  updateMap(Object.values(stationMap));
+  render();
+}
+
+// ---------- radio watchdog ----------
+// The server notices when the jack gives zero input for 5 s (pulled cable, radio off or out of battery) or no audio
+// at all: loud beeps on the laptop speaker, then from 10 s a siren, while the alarm is on. This page shows a banner and the on/off switch.
+let alarmOn = true;
+function paintRadio(r) {
+  if (!r) return;
+  alarmOn = r.alarm;
+  $('alarm').textContent = alarmOn ? '🚨 Alarm' : '🔕 Alarm off';
+  $('alarm').classList.toggle('on', alarmOn);
+  const dead = radioDead = running && r.dead > 0;
+  $('radioalarm').hidden = !dead;
+  if (!dead) return;
+  $('radioalarm').textContent = `⚠ ${r.rms == null ? 'No audio from the laptop jack' : 'Zero input from the radio'} for ${r.dead < 120 ? `${Math.round(r.dead)} s` : `${Math.round(r.dead / 60)} min`}.` +
+    ' Check the cable at the jack, and the radio\'s power, battery and volume.' + (alarmOn ? ' Alarm sounding on the laptop.' : ' (Alarm is off.)');
+}
+$('alarm').onclick = async () => {
+  try { await fetch('/api/alarm', { method:'POST', body: JSON.stringify({ on: !alarmOn }) }); } catch {}
+  tick();
+};
+
+// ---------- software squelch (speaker) ----------
+const BAR_DB = 15;  // the meter's full scale: hiss this many dB under its usual level
+function paintSquelch(q) {
+  $('sqlbox').hidden = $('hissbox').hidden = $('boostbox').hidden = $('inbox').hidden = $('fx').hidden = !q?.available;
+  if (!q?.available) { $('sqlinfo').innerHTML = ''; return; }
+  fxOn = q.effects !== false;
+  $('fx').classList.toggle('on', fxOn);
+  $('fx').textContent = fxOn ? '🎛 Effects on' : '🎛 Effects off';
+  $('sqlbox').classList.toggle('off', !fxOn); $('hissbox').classList.toggle('off', !fxOn);
+  if (document.activeElement !== $('sql')) $('sql').value = q.level;
+  $('sqlval').textContent = q.level || 'off';
+  if (document.activeElement !== $('hiss')) $('hiss').value = q.hiss;
+  $('hissval').textContent = q.hiss || 'off';
+  if (document.activeElement !== $('boost')) $('boost').value = q.boost || 0;
+  $('boostval').textContent = q.boost ? `+${q.boost * q.boost_db} dB` : 'off';
+  if (document.activeElement !== $('invol') && q.input != null) $('invol').value = q.input;
+  inDefault = q.input_default ?? inDefault;
+  paintInput(q.input);
+  boostDb = q.boost_db || boostDb;
+  if (!q.running) { $('sqlinfo').innerHTML = ''; return; }
+  const level = `Input level ${q.in_rms ?? '?'}${q.clipping ? ' · <b style="color:var(--danger)">⚠ clipping: lower Input</b>' : ''}`;
+  if (!fxOn) { $('sqlinfo').innerHTML = `<span class="sqltext">Effects off: the radio plays as is, hiss and all. · ${level}</span>`; return; }
+  const text = { off:'Squelch off: all audio plays, hiss included.', learning:'Learning the usual noise level…',
+    quiet:'Clean signal: the audio is nearly silent between words (a strong FM station, or the radio’s own squelch), so there’s no hiss to mute and it plays as is.' }[q.mode];
+  if (text) { $('sqlinfo').innerHTML = `<span class="sqltext" title="${esc(text)}">${esc(text)} · ${level}</span>`; return; }
+  const thr = q.level * q.step_db, pct = x => Math.max(0, Math.min(100, 100 * x / BAR_DB));
+  $('sqlinfo').innerHTML = `<span class="sqlbar" title="How far the hiss has dropped below normal right now; the mark is where the squelch opens">
+      <i class="${q.open ? 'open' : ''}" style="width:${pct(q.drop)}%"></i><u style="left:${pct(thr)}%"></u></span>
+    <span class="sqltext">${q.open ? '🔊 open' : '🔇 muted'} · hiss ${Math.max(0, q.drop).toFixed(1)} dB under normal, opens at ${thr.toFixed(1)} dB · ${level}</span>`;
+}
+let fxOn = true;
+$('fx').onclick = async () => {
+  fxOn = !fxOn;
+  $('fx').classList.toggle('on', fxOn); $('fx').textContent = fxOn ? '🎛 Effects on' : '🎛 Effects off';
+  try { await fetch('/api/squelch', { method:'POST', body: JSON.stringify({ effects: fxOn }) }); } catch {}
+  try { paintSquelch(await (await fetch('/api/squelch')).json()); } catch {}
+};
+let boostDb = 3, inDefault = 24;
+const paintInput = v => {
+  if (document.activeElement !== $('innum')) $('innum').value = v ?? '';
+  $('inval').textContent = v == null ? '?' : +v === inDefault ? '% (default)' : `% · default ${inDefault}%`;
+};
+const setInput = v => { $('invol').value = v; paintInput(v); fetch('/api/input', { method:'POST', body: JSON.stringify({ volume: +v }) }).catch(() => {}); };
+$('invol').addEventListener('input', () => setInput($('invol').value));
+$('invol').addEventListener('dblclick', () => setInput(inDefault));
+$('innum').addEventListener('change', () => {
+  const v = Math.round(+$('innum').value);
+  if ($('innum').value === '' || !Number.isFinite(v)) { paintInput($('invol').value); return; }
+  setInput(Math.max(0, Math.min(100, v)));
+  $('innum').value = $('invol').value;
+});
+$('innum').addEventListener('keydown', e => { if (e.key === 'Enter') $('innum').blur(); });
+$('boost').addEventListener('input', () => {
+  $('boostval').textContent = +$('boost').value ? `+${$('boost').value * boostDb} dB` : 'off';
+  fetch('/api/squelch', { method:'POST', body: JSON.stringify({ boost: +$('boost').value }) }).catch(() => {});
+});
+$('hiss').addEventListener('input', () => {
+  $('hissval').textContent = +$('hiss').value || 'off';
+  fetch('/api/squelch', { method:'POST', body: JSON.stringify({ hiss: +$('hiss').value }) }).catch(() => {});
+});
+$('sql').addEventListener('input', () => {
+  $('sqlval').textContent = +$('sql').value || 'off';
+  fetch('/api/squelch', { method:'POST', body: JSON.stringify({ level: +$('sql').value }) }).catch(() => {});
+});
+setInterval(async () => {  // the meter moves with the audio, so it polls faster than the rest of the page
+  if (document.hidden || !($('loop').dataset.on || listener)) return;
+  try { paintSquelch(await (await fetch('/api/squelch')).json()); } catch {}
+}, 500);
+
+// ---------- controls ----------
+function paintRun() {
+  $('run').textContent = running ? '⏸ Stop' : '▶ Start';
+  $('run').classList.toggle('on', !running);
+  $('run').title = running ? 'Stop all decoders: the radio audio is released and nothing new is logged' : 'Start the decoders again';
+}
+$('loop').onclick = async () => {
+  try { await fetch(`/api/loopback/${$('loop').dataset.on ? 'off' : 'on'}`, { method:'POST' }); } catch {}
+  tick();
+};
+// 🎧 Listen: the speaker's audio (squelch, hiss and boost applied) streamed to this device. Raw 16 kHz PCM played
+// through Web Audio rather than an <audio> tag, since iPhone browsers (all WebKit) won't play an endless stream.
+let listener = null;
+function paintListen() {
+  $('listen').textContent = listener ? '🎧 Listening' : '🎧 Listen';
+  $('listen').classList.toggle('on', !!listener);
+  $('listen').title = listener ? 'Radio audio is playing on this device. Click to stop' : 'Play the radio audio here, on this device';
+}
+function startListen() {
+  // Made and resumed inside the click: iOS only allows audio that starts from a tap
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';  // iOS 17+: play with the ring switch on silent
+  ctx.resume();
+  const me = { ctx, abort: new AbortController() };
+  listener = me;
+  (async () => {
+    while (listener === me) {
+      try {
+        const res = await fetch('/api/listen', { signal: me.abort.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        const rate = +res.headers.get('X-Sample-Rate') || 16000;
+        const reader = res.body.getReader();
+        let at = 0, held = new Uint8Array(0);
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const all = new Uint8Array(held.length + value.length);
+          all.set(held); all.set(value, held.length);
+          if (all.length < rate / 5) { held = all; continue; }  // play in ~100 ms pieces
+          const n = all.length >> 1;
+          held = all.slice(n * 2);
+          const pcm = new DataView(all.buffer, 0, n * 2), buf = ctx.createBuffer(1, n, rate), f = buf.getChannelData(0);
+          for (let i = 0; i < n; i++) f[i] = pcm.getInt16(i * 2, true) / 32768;
+          const now = ctx.currentTime;
+          if (at < now + 0.05) at = now + 0.3;   // start, or caught up after a network stall: rebuild a small cushion
+          if (at > now + 2) continue;             // fallen behind (clocks drift): skip ahead rather than lag
+          const src = ctx.createBufferSource();
+          src.buffer = buf; src.connect(ctx.destination); src.start(at);
+          at += buf.duration;
+        }
+      } catch (e) {
+        if (listener !== me) break;
+      }
+      if (listener === me) await new Promise(r => setTimeout(r, 2000));  // server restarting: try again
+    }
+  })();
+}
+function stopListen() {
+  if (!listener) return;
+  listener.abort.abort();
+  listener.ctx.close();
+  listener = null;
+}
+$('listen').onclick = () => { listener ? stopListen() : startListen(); paintListen(); };
+$('run').onclick = async () => {
+  running = !running; paintRun(); paintTarget();
+  try { await fetch(running ? '/api/start' : '/api/stop', { method:'POST' }); } catch {}
+  tick();
+};
+buildFreqs();
+$('freq').onchange = () => {
+  const v = $('freq').value;
+  $('freq').blur();
+  if (v === 'new') { paintTarget(); $('targets').classList.add('show'); $('cfreq').focus(); }
+  else if (TARGETS[v]) setTarget(v, TARGETS[v].freq);
+};
+function setTarget(t, freq) {
+  target = t; serverFreq = freq; paintTarget(); $('targets').classList.remove('show');
+  fetch('/api/target', { method:'POST', body: JSON.stringify({ target:t, freq }) }).catch(() => {});
+}
+$('customfreq').onsubmit = e => {
+  e.preventDefault();
+  const raw = $('cfreq').value.trim().replace(/\s*mhz$/i, ''), v = parseFloat(raw);
+  if (!(v > 0 && v < 3000)) { $('cfreq').focus(); return; }
+  const decimals = (raw.split('.')[1] || '').length;
+  setTarget('custom', `${decimals >= 3 ? raw : v.toFixed(3)} MHz`);
+  $('cfreq').value = '';
+};
+$('home').onclick = () => {
+  picking = !picking; $('home').classList.toggle('on', picking); $('map').classList.toggle('picking', picking);
+  $('status').textContent = picking ? 'Click the map where you are to set home.' : $('status').textContent;
+};
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filters[b.dataset.cat] = filters[b.dataset.cat] === false; store.set('aprs.filters', filters); render(); };
+['q', 'dups', 'sort'].forEach(id => $(id).addEventListener('input', render));
+$('fsort').value = store.get('aprs.fsort', 'newest');
+$('days').value = days || '';
+$('days').addEventListener('change', () => {
+  days = Math.max(0, Math.round(+$('days').value) || 0); $('days').value = days || ''; store.set('aprs.days', days);
+  applyRange(); paintStatus(); updateMap(Object.values(stationMap)); render();
+});
+$('ffreq').addEventListener('input', () => { feedFreq = $('ffreq').value; store.set('aprs.ffreq', feedFreq); render(); });
+$('fsort').addEventListener('input', () => { store.set('aprs.fsort', $('fsort').value); render(); });
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.p; store.set('aprs.tab', tab); showTab(); render(); });
+function showTab() {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === tab));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== tab);
+}
+document.querySelector('aside').addEventListener('click', e => {
+  const r = e.target.closest('.pane .row'); if (!r) return;
+  if (r.dataset.id) { const id = +r.dataset.id; opened.has(id) ? opened.delete(id) : opened.add(id); r.classList.toggle('open'); }
+  focus(r.dataset.name);
+});
+$('clear').onclick = async () => {
+  if (!confirm('Delete everything collected so far: all packets, stations, trails, the voice log and cached operator names? This cannot be undone.')) return;
+  try { await fetch('/api/clear', { method:'POST' }); } catch { return; }
+  for (const l of Object.values(layers)) { l.m.remove(); l.t.remove(); l.dots.remove(); }
+  for (const k in layers) delete layers[k];
+  feed = []; stationMap = {}; allFeed = []; allStations = []; opened.clear(); selected = null;
+  await tick();
+};
+showTab(); tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

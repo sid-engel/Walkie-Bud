@@ -1,0 +1,250 @@
+# Walkie-Bud 📻
+
+**Turn a cheap walkie-talkie and a laptop into a live radio monitoring station.**
+
+Walkie-Bud runs on a Linux computer next to a handheld radio such as a Baofeng. Plug the radio's speaker output
+into the computer's headphone/mic jack, and Walkie-Bud listens to everything the radio hears. It decodes digital
+signals, transcribes voice to text, and shows all of it on a live web map you can open on the laptop or on your
+phone.
+
+It is **receive-only**. Nothing is ever transmitted, so no amateur radio license is needed to use it.
+
+```
+ Baofeng ──audio cable──▶ laptop jack ──▶ PipeWire ─┬─▶ Direwolf ch 0 (AX.25: APRS, ISS, packet) ──┐
+                                                    ├─▶ Direwolf ch 1 (EAS / NOAA alert headers) ─┤ KISS :8001
+                                                    ├─▶ eot.py   (railroad end-of-train) ──────────┤
+                                                    ├─▶ morse.py (repeater Morse IDs) ─────────────┼─▶ aprs_map.py ─▶ web UI :8073
+                                                    ├─▶ voice.py ─▶ Whisper (speech to text) ──────┤
+                                                    └─▶ squelch.py ─▶ laptop speaker / phone ──────┘
+```
+
+---
+
+## What it does
+
+### 🗺 Live map and feed
+- **APRS** (144.390 MHz in North America): station positions, movement trails, weather stations, messages and
+  objects, plotted live on a Leaflet map.
+- **ISS digipeater** (145.825 MHz): APRS packets relayed through the International Space Station during passes.
+- **Packet radio / BBS / Winlink** frames.
+- **NOAA Weather Radio EAS alerts**: SAME headers decoded to the event, affected counties and expiry time.
+- **Railroad end-of-train (EOT) telemetry** (457.9375 MHz): brake-pipe pressure, motion and battery status from
+  the box on the last car of passing trains. Frames are BCH-checked, so static never produces fake trains.
+- **Repeater Morse IDs**: the callsign a repeater sends in CW every few minutes, with speed and tone.
+- **Feed** of everything decoded, sortable by time, frequency, type or name and filterable to one frequency.
+  Side tabs for **Stations**, **Messages**, **Weather** and a **Nets** schedule. A **Days** box limits the view
+  to recent history; by default everything ever logged is shown.
+
+### 💬 Voice to text
+- Every voice transmission on any channel (ham repeaters, airband, railroad, weather radio) is cut out as one
+  clip and transcribed locally with **Whisper**. Nothing is sent to the cloud.
+- The **Voice log** page (`/voice`) reads like a chat log: searchable, with playback of each clip.
+- Live entries update while someone is still talking.
+- A fast first pass (`small.en`, falling back to `base.en` when busy) is followed by a background re-transcription
+  with **large-v3-turbo** at the lowest CPU priority, which is much better on weak AM airband audio.
+- Channel-aware vocabulary hints (aviation, ham, railroad, weather) help Whisper with jargon.
+- Spelled-out callsigns ("kilo zero alpha bravo charlie") become `K0ABC`, and US callsigns are looked up in the
+  public FCC database (via callook.info) to show the operator's name and town.
+- Weather radio and ATIS loop the same recording; sentences already heard on that frequency in the last 2 hours
+  are dropped, so only new or changed information gets logged.
+- AM airband gets its own transmission detector, since the Baofeng's AGC makes voices *quieter* than the hiss.
+
+### 🔊 Listening
+- **Software squelch**: plays the radio on the laptop speaker and mutes the hiss between transmissions. Keep the
+  radio's own squelch open (on AM it chops weak voices into fragments) and set the level with a slider; a meter
+  shows how far the hiss has dropped and where the squelch opens.
+- **Hiss** slider: spectral noise reduction that learns the static between transmissions and softens it.
+- **Boost**: up to +30 dB with soft limiting, for quiet FM stations.
+- **Input**: sets the laptop's capture volume from the web page and warns when the input clips.
+- **🎛 Effects** toggles squelch and hiss reduction together without losing slider settings.
+- **🎧 Listen**: streams the processed audio to any browser on your network, including iPhone Safari/Chrome,
+  so you can listen from another room while the laptop stays muted.
+
+### ✈ Flight overlay
+- Live aircraft within 60 nm of your home position, from the free community ADS-B feeds
+  [adsb.fi](https://adsb.fi) (with [adsb.lol](https://adsb.lol) as fallback). Fetched over the internet, not
+  received by the radio.
+- Turns on by itself when you tune to airband, so you can see who is talking.
+- Smooth dead-reckoned movement between updates; emergency squawks in red.
+- Click a plane for airline, radio callsign, aircraft type, origin (from its own track history), destination
+  (from the flight schedule, only when it agrees with the real takeoff point), a progress bar and a rough ETA.
+
+### 🚨 Disconnect alarm
+If the jack goes completely silent (cable pulled, radio dead or switched off), the page shows a red banner and
+the laptop beeps after 5 seconds, then sounds a full-volume siren from 10 seconds until the audio returns.
+It can be switched off in the UI.
+
+### 📡 Channel picker
+A dropdown of preset channels sets what every decoded event is stamped with and shows tuning tips for that
+channel: APRS, ISS, NOAA weather, local ham repeaters (pinned on the map at their sites), railroad road channels
+and EOT, and airband (ATIS, clearance, ground, tower, approach, departure, guard). Pick "Type a frequency…" for
+anything else.
+
+> **The presets are for the Denver, Colorado area.** Edit `TARGETS`, `SITES`, `DIGIS` and `NETS` in
+> `index.html` to match your own region (see [Adapting to your area](#adapting-to-your-area)).
+
+### Other controls
+- **⏸ Stop / ▶ Start** pauses every decoder without stopping the web UI.
+- **🏠 Home** sets the point used for distances and the flight overlay (click the map to place it).
+- **🗑 Clear** deletes all logged packets, transcripts, audio clips and lookups. Settings are kept.
+
+---
+
+## What you need
+
+### Hardware
+- **A handheld radio** with a speaker/headphone output. Developed on a **Baofeng MINI-5**; a UV-5R or any other
+  scanner-capable radio works the same way. For airband you need one that receives AM on 108-136 MHz.
+- **A computer running Linux** with a 3.5 mm mic or headset (TRRS) input. Developed on a Dell laptop with a single
+  combo jack.
+- **An audio cable** from the radio's speaker jack to the computer's mic input (a 3.5 mm cable, plus a TRRS
+  adapter or splitter if your computer has a combo jack).
+- Optional but very helpful: a better antenna than the stock "rubber duck", and a spot near a window or outdoors.
+
+### Software
+- **Linux with PipeWire** (`pactl`, `parec`, `pacat`). Developed on Arch Linux (Omarchy / Hyprland).
+- **Python 3** with `numpy`, `aprslib` and `pyyaml` (`start.sh` creates a virtualenv and installs them).
+- **[Direwolf](https://github.com/wb2osz/direwolf)** soft-modem for APRS, packet and EAS.
+- **voxtype** (ships with Omarchy) for local Whisper transcription, with the `base.en`,
+  `small.en` and (optionally) `large-v3-turbo` models. Voice transcription can be turned off with `--no-voice`.
+- A modern browser for the web UI.
+
+---
+
+## Setup
+
+1. **Clone and enter the project**
+   ```bash
+   git clone https://github.com/sid-engel/Walkie-Bud.git
+   cd Walkie-Bud
+   ```
+
+2. **Install system packages** (Arch example; use your distro's equivalents)
+   ```bash
+   sudo pacman -S direwolf python pipewire pipewire-pulse
+   ```
+   Install voxtype and download the Whisper models if you want voice transcription:
+   ```bash
+   voxtype setup --download --model small.en
+   voxtype setup --download --model large-v3-turbo --no-post-install   # optional, background refinement
+   ```
+
+3. **Find your audio devices**
+   ```bash
+   pactl list short sources   # the mic/headset input the radio is plugged into
+   pactl list short sinks     # the laptop speaker
+   pactl list sources | grep -A20 "<your source>" | grep -i port   # available input ports
+   ```
+   `start.sh` defaults to a common Intel/Realtek laptop layout. Override it with environment variables:
+   ```bash
+   SOURCE=alsa_input.xxx MIC_PORT=analog-input-mic SINK=alsa_output.xxx ./start.sh
+   ```
+   > ⚠️ Keep the laptop's output on the **speaker**, not the headphone port: with the radio cable in the combo
+   > jack, headphone output would feed back into the radio.
+
+4. **Optional: copy the example config**
+   ```bash
+   cp config.example.json config.json
+   ```
+   Or skip this and set your home position with the 🏠 button. `config.json` holds your home location and
+   settings and is ignored by git.
+
+5. **Start it**
+   ```bash
+   ./start.sh
+   ```
+   This selects the jack as the input, sets the capture volume, starts Direwolf, and starts the web server with
+   the speaker on. Open **http://localhost:8073/**.
+
+### Radio settings
+- **Squelch: open (SQL 0).** Direwolf, the voice detector and the software squelch do their own carrier detection.
+- **Volume:** moderate. Then fine-tune with the **Input** slider: Direwolf's `audio level` should read about 50 on
+  decoded packets, and the UI warns if the input is clipping.
+- **Airband:** some radios only accept airband frequencies when programmed as memory channels (from the
+  programming app or software), not typed into VFO mode.
+
+### Listening from your phone
+`start.sh` binds the web UI to all interfaces (`--bind 0.0.0.0`) so other devices on your LAN can reach it at
+`http://<laptop-ip>:8073/`. Allow the port in your firewall, e.g. `sudo ufw allow from 192.168.1.0/24 to any port 8073`.
+
+> ⚠️ **There is no authentication.** Anyone who can reach the port can retune labels, change audio settings or
+> clear the logs. Only expose it on a network you trust, or change `--bind` to `127.0.0.1` in `start.sh`.
+
+---
+
+## Usage tips
+
+- **Pick the channel in the dropdown, then tune the radio to match.** One radio hears one frequency; all decoders
+  run all the time, and everything they log is stamped with the dropdown's frequency.
+- **Squelch slider:** 3 is a good start on AM airband; 5 suits FM. Raise it if hiss gets through, lower it if weak
+  transmissions get cut.
+- **Nets** are the best source of voice traffic. The Nets tab lists the week's schedule.
+- **Antenna placement matters more than any setting.** Weak packets decoded only sometimes are almost always a
+  signal-strength problem, not a decoder problem.
+- **Airband:** aircraft in the air come in far better than ground controllers, which are line-of-sight.
+
+---
+
+## Adapting to your area
+
+The channel list, map pins and net schedule are plain JavaScript in `index.html`:
+
+| Constant | What to change |
+|---|---|
+| `TARGETS` | Dropdown channels: name, frequency, which decoders apply, description and tuning tip |
+| `SITES` | Map pins for repeater and airport-tower sites |
+| `DIGIS` | APRS digipeaters you hear, pinned on the map |
+| `NETS` | Weekly net schedule (`MT` sets its time zone) |
+
+Voice vocabulary hints by frequency live in `voice.py`, and EAS county names in `same.py` (Colorado by default).
+
+---
+
+## Command-line options
+
+```
+aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_SOURCE]
+            [--speaker] [--no-eot] [--no-morse] [--no-voice] [--hours N] [--log FILE]
+            [--kiss-host 127.0.0.1] [--kiss-port 8001]
+```
+
+`./start.sh "145.825 MHz (ISS)"` starts with a different frequency label.
+
+---
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `start.sh` | Sets up audio, starts Direwolf and the web server |
+| `direwolf.conf` | Direwolf config: ch 0 AFSK 1200 (APRS/packet), ch 1 EAS; KISS on :8001 |
+| `aprs_map.py` | KISS client, packet classifier, web server, alarm, flight overlay; starts the other decoders |
+| `voice.py` | Splits audio into transmissions and transcribes them with Whisper |
+| `squelch.py` | Software squelch, hiss reduction and boost for the speaker and Listen stream |
+| `eot.py` | Railroad end-of-train decoder |
+| `morse.py` | Morse / CW decoder |
+| `same.py` | EAS SAME header parser |
+| `index.html` | Main web UI: map, feed, tabs, controls, channel presets |
+| `voice.html` | Voice log page |
+| `config.example.json` | Example settings |
+
+Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
+`logs/voice/` (the last 300 audio clips), `logs/direwolf.log`, `operators.json` (FCC name cache, refreshed every
+30 days; only name, license class and city are kept) and `airports.json` (OurAirports cache).
+
+---
+
+## Credits
+
+- [Direwolf](https://github.com/wb2osz/direwolf) by WB2OSZ for AFSK and EAS demodulation.
+- EOT frame format and BCH check after Eric Reuter's **PyEOT** (DEF CON 26).
+- [Whisper](https://github.com/openai/whisper) via voxtype for speech to text.
+- [Leaflet](https://leafletjs.com) and OpenStreetMap for the map.
+- [adsb.fi](https://adsb.fi), [adsb.lol](https://adsb.lol) and [OurAirports](https://ourairports.com) for flight data.
+- [callook.info](https://callook.info) for FCC callsign lookups.
+
+## Legal
+
+Walkie-Bud only receives. Listening to amateur, weather, railroad and aviation radio is legal in the US, but laws
+differ elsewhere, and some places restrict sharing or recording what you hear. Check your local rules. Transmitting
+on amateur frequencies requires a license.
