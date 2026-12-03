@@ -185,6 +185,8 @@ anything else.
 - **Antenna placement matters more than any setting.** Weak packets decoded only sometimes are almost always a
   signal-strength problem, not a decoder problem.
 - **Airband:** aircraft in the air come in far better than ground controllers, which are line-of-sight.
+- **Who's talking:** keep ✈ Planes on while on airband. A dashed ✈ chip with a "?" is a near match (one digit off),
+  so treat it as a likely guess; no chip just means the transcript was too unclear or fit more than one plane.
 
 ---
 
@@ -198,6 +200,7 @@ The channel list, map pins and net schedule are plain JavaScript in `index.html`
 | `SITES` | Map pins for repeater and airport-tower sites |
 | `DIGIS` | APRS digipeaters you hear, pinned on the map |
 | `NETS` | Weekly net schedule (`MT` sets its time zone) |
+| `OPERATORS` / `ALIASES` | Airline codes and the radio callsigns pilots say ("Brickyard" = Republic), used for plane labels and who's-talking matching |
 
 Voice vocabulary hints by frequency live in `voice.py`, and EAS county names in `same.py` (Colorado by default).
 
