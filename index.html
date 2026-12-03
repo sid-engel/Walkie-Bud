@@ -23,11 +23,30 @@
   .lastheard.fresh i { background:var(--fresh); } .lastheard.stale i { background:var(--stale); }
   .lastheard.bad { border-color:var(--danger); } .lastheard.bad i { background:var(--danger); }
   aside { display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--panel); min-height:0; }
-  header { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  header h1 { font-size:15px; margin:0; }
-  #freq { margin-right:auto; font:600 15px/1 ui-monospace, monospace; padding:4px 8px; border-radius:6px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--fg); }
-  #status { color:var(--muted); font-size:12px; width:100%; }
-  #radioalarm { width:100%; padding:6px 10px; border-radius:6px; background:var(--danger); color:#fff; font-size:13px; font-weight:600; }
+  header { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+  header h1 { font-size:15px; margin:0 auto 0 0; }
+  .hrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button.icon { padding:2px 8px; background:none; border-color:transparent; color:var(--muted); font-size:15px; }
+  button.icon:hover, button.icon[aria-expanded=true] { background:var(--panel2); border-color:var(--line); color:var(--fg); }
+  button.icon.info { width:22px; height:22px; padding:0; border:1.5px solid currentColor; border-radius:50%; font:italic 700 13px/1 Georgia, serif; }
+  button.icon.info[aria-expanded=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .menu { padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); }
+  .menu button { background:var(--panel); } .menu button.on { background:var(--accent); }
+  #clear { margin-left:auto; color:var(--danger); }
+  #audio summary { cursor:pointer; color:var(--muted); font-size:12px; list-style-position:inside; }
+  #audio summary:hover { color:var(--fg); }
+  #audio[open] summary { margin-bottom:8px; }
+  #audiosum b { color:var(--danger); }
+  .audiogrid { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; align-items:center; }
+  .audiogrid #fx { justify-self:start; grid-column:1 / -1; }
+  .audiogrid > *, .audiogrid .sqlbox, .sqltext { min-width:0; }
+  .audiogrid .sqlbox input[type=range] { flex:1 1 60px; min-width:0; width:auto; }
+  .audiogrid .sqlbox b { white-space:nowrap; }
+  .audiogrid .sqlbox > span:first-child { min-width:50px; }
+  .audiogrid #inbox { grid-column:1 / -1; }
+  #statusline { font-size:12px; }
+  #freq { flex:1; font:600 15px/1 ui-monospace, monospace; padding:4px 8px; border-radius:6px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--fg); }
+  #radioalarm { padding:6px 10px; border-radius:6px; background:var(--danger); color:#fff; font-size:13px; font-weight:600; }
   button, select, input[type=search] { font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
   button { cursor:pointer; }
   button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -70,6 +89,20 @@
   .inforow .time button { padding:1px 8px; font-size:12px; }
   .netrow { display:grid; grid-template-columns:68px 88px 1fr auto; gap:8px; align-items:center; padding:5px 12px; border-bottom:1px solid var(--line); font-size:13px; }
   .netrow b, .netrow .f { font-family:ui-monospace, monospace; } .netrow button { padding:1px 8px; font-size:12px; }
+  .rxwrap { overflow-x:auto; padding:0 12px; }
+  .rxtable { border-collapse:collapse; font-size:13px; width:100%; }
+  .rxtable th, .rxtable td { padding:4px 6px; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+  .rxtable th:first-child { text-align:left; font-weight:500; color:var(--muted); cursor:help; }
+  .rxtable thead th { text-align:right; color:var(--fg); font-weight:600; cursor:default; min-width:84px; }
+  .rxtable thead th:first-child { min-width:0; }
+  .rxtable td.best { font-weight:700; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  .rxtable .meta { display:block; font-weight:400; }
+  .rxsw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:baseline; }
+  .rxplace { display:grid; grid-template-columns:12px 1fr 172px auto; gap:6px; align-items:center; padding:4px 12px; }
+  .rxplace input { min-width:0; } .rxplace button { padding:1px 7px; }
+  .rxsrc { display:grid; grid-template-columns:1fr auto auto auto; gap:2px 10px; padding:2px 12px 6px 28px; font-size:12px; }
+  .rxsrc span:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+  #reception details { padding:2px 12px; } #reception summary { cursor:pointer; font-size:13px; }
   .netrow.past { opacity:.45; } .netrow.live { background:color-mix(in srgb, var(--accent) 10%, transparent); }
   .nets { margin-top:4px; font-size:12px; display:grid; gap:2px; }
   .rptsym { opacity:.75; } .rptsym.on { opacity:1; filter:drop-shadow(0 0 4px var(--accent)); }
@@ -108,13 +141,13 @@
   #cfreqnote { flex-basis:100%; }
   header a { color:var(--accent); text-decoration:none; white-space:nowrap; }
   #customfreq input { font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:4px 8px; width:120px; }
-  #tune { width:100%; font-size:12px; }
+  #tune { font-size:12px; }
   .sqlbox { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
   .sqlbox input { width:90px; accent-color:var(--accent); }
   .sqlbox input[type=number] { width:52px; font:inherit; color:var(--fg); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 4px; }
   .sqlbox.off { opacity:.45; }
   .sqlbox b { min-width:22px; color:var(--fg); font-variant-numeric:tabular-nums; }
-  #sqlinfo { width:100%; display:flex; align-items:center; gap:8px; }
+  #sqlinfo { grid-column:1 / -1; display:flex; align-items:center; gap:8px; }
   .sqlbar { position:relative; flex:0 0 120px; height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
   .sqlbar i { position:absolute; inset:0 auto 0 0; background:var(--muted); }
   .sqlbar i.open { background:var(--fresh); }
@@ -135,6 +168,7 @@
        454px on a 375px iPhone 13 mini), and anything wider than the screen makes the iPhone zoom the page out */
     select { max-width:100%; min-width:0; }
     #ffreq { flex:1 1 100%; }
+    .audiogrid { grid-template-columns:1fr; }
     aside { overflow-x:clip; }
     /* The squelch meter repaints twice a second with text of varying length; at phone width that flipped between
        1 and 3 lines and shook the whole page below it. Fixed at 3 lines (longer text is cut with …). */
@@ -148,25 +182,33 @@
 <div id="map"></div>
 <aside>
   <header>
-    <h1>📻 Walkie-Bud</h1>
-    <select id="freq" title="What the radio is tuned to. Pick a channel, then tune the radio to match"></select>
-    <button id="run" title="Stop or start all decoders">⏸ Stop</button>
-    <button id="loop" title="Radio audio on the laptop speaker">🔊 Speaker</button>
-    <button id="listen" title="Play the radio audio here, on this device">🎧 Listen</button>
-    <button id="fx" hidden title="Turn the squelch and hiss softening on or off together; the slider settings are kept">🎛 Effects</button>
-    <label class="sqlbox" id="sqlbox" hidden title="Software squelch for the speaker: mutes the hiss between transmissions. Higher = only stronger signals open it. Leave the radio's own squelch off."><span>Squelch</span><input type="range" id="sql" min="0" max="10" step="1"><b id="sqlval"></b></label>
-    <label class="sqlbox" id="hissbox" hidden title="Softens the hiss you do hear: takes out the static's own sound and dulls its harsh treble. Higher = softer, but voices get duller too. 0 = off."><span>Hiss</span><input type="range" id="hiss" min="0" max="10" step="1"><b id="hissval"></b></label>
-    <label class="sqlbox" id="inbox" hidden title="Capture volume of the radio jack (the laptop's input). Every decoder and the speaker hear this: raise it for quiet stations, lower it if the line below warns of clipping. Default 24% (the tick mark); double-click the slider to go back to it."><span>Input</span><input type="range" id="invol" min="0" max="100" step="1" list="inticks"><datalist id="inticks"><option value="24"></option></datalist><input type="number" id="innum" min="0" max="100" step="1" title="Type a capture volume % and press Enter"><b id="inval"></b></label>
-    <label class="sqlbox" id="boostbox" hidden title="Turns the speaker up: 3 dB a step, up to +30 dB at 10. Loud peaks are rounded off rather than clipped. Works with the effects on or off."><span>Boost</span><input type="range" id="boost" min="0" max="10" step="1"><b id="boostval"></b></label>
-    <button id="planes" title="Live aircraft (ADS-B from the internet). Turns on by itself when tuned to airband">✈ Planes</button>
-    <button id="alarm" title="Alarm on the laptop speaker when the radio seems disconnected (zero input from the jack): loud beeps after 5 seconds, then a continuous siren at full volume from 10 seconds until the input is back">🚨 Alarm</button>
-    <button id="home" title="Set home location for distances">🏠 Home</button>
-    <button id="clear" title="Delete all collected packets, stations, trails and the voice log">🗑 Clear</button>
-    <a href="/voice" title="Voice transmissions transcribed to text">💬 Voice log</a>
-    <label class="sqlbox" title="Only show what was heard in the last this many days, on the map, feed and lists. Blank = everything logged"><span>Days</span><input type="number" id="days" min="0" step="1" placeholder="all"></label>
-    <div id="sqlinfo" class="meta"></div>
-    <div id="tune" class="meta"></div>
-    <div id="status">connecting…</div>
+    <div class="hrow"><h1>📻 Walkie-Bud</h1><a href="/voice" title="Voice transmissions transcribed to text">💬 Voice log</a>
+      <button id="menubtn" class="icon" title="More: alarm, home location, days shown, clear" aria-expanded="false">⚙</button></div>
+    <div class="hrow"><select id="freq" title="What the radio is tuned to. Pick a channel, then tune the radio to match"></select>
+      <button id="infobtn" class="icon info" title="About this channel and how to tune the radio" aria-expanded="false">i</button></div>
+    <div id="tune" class="meta" hidden></div>
+    <div id="menu" class="hrow menu" hidden>
+      <button id="alarm" title="Alarm on the laptop speaker when the radio seems disconnected (zero input from the jack): loud beeps after 5 seconds, then a continuous siren at full volume from 10 seconds until the input is back">🚨 Alarm</button>
+      <button id="home" title="Set home location for distances">🏠 Home</button>
+      <label class="sqlbox" title="Only show what was heard in the last this many days, on the map, feed and lists. Blank = everything logged"><span>Days</span><input type="number" id="days" min="0" step="1" placeholder="all"></label>
+      <button id="clear" title="Delete all collected packets, stations, trails, the voice log and the reception scorecard">🗑 Clear</button>
+    </div>
+    <div class="hrow">
+      <button id="run" title="Stop or start all decoders">⏸ Stop</button>
+      <button id="loop" title="Radio audio on the laptop speaker">🔊 Speaker</button>
+      <button id="listen" title="Play the radio audio here, on this device">🎧 Listen</button>
+      <button id="planes" title="Live aircraft (ADS-B from the internet). Turns on by itself when tuned to airband">✈ Planes</button>
+    </div>
+    <details id="audio" hidden><summary>🎚 Audio · <span id="audiosum" class="meta"></span></summary>
+      <div class="audiogrid">
+        <button id="fx" hidden title="Turn the squelch and hiss softening on or off together; the slider settings are kept">🎛 Effects</button>
+        <label class="sqlbox" id="sqlbox" hidden title="Software squelch for the speaker: mutes the hiss between transmissions. Higher = only stronger signals open it. Leave the radio's own squelch off."><span>Squelch</span><input type="range" id="sql" min="0" max="10" step="1"><b id="sqlval"></b></label>
+        <label class="sqlbox" id="hissbox" hidden title="Softens the hiss you do hear: takes out the static's own sound and dulls its harsh treble. Higher = softer, but voices get duller too. 0 = off."><span>Hiss</span><input type="range" id="hiss" min="0" max="10" step="1"><b id="hissval"></b></label>
+        <label class="sqlbox" id="boostbox" hidden title="Turns the speaker up: 3 dB a step, up to +30 dB at 10. Loud peaks are rounded off rather than clipped. Works with the effects on or off."><span>Boost</span><input type="range" id="boost" min="0" max="10" step="1"><b id="boostval"></b></label>
+        <label class="sqlbox" id="inbox" hidden title="Capture volume of the radio jack (the laptop's input). Every decoder and the speaker hear this: raise it for quiet stations, lower it if the line below warns of clipping. Default 24% (the tick mark); double-click the slider to go back to it."><span>Input</span><input type="range" id="invol" min="0" max="100" step="1" list="inticks"><datalist id="inticks"><option value="24"></option></datalist><input type="number" id="innum" min="0" max="100" step="1" title="Type a capture volume % and press Enter"><b id="inval"></b></label>
+        <div id="sqlinfo" class="meta"></div>
+      </div></details>
+    <div id="statusline" class="meta"><span id="decs"></span> · <span id="status">connecting…</span></div>
     <div id="radioalarm" hidden></div>
   </header>
   <div class="tools" id="targets">
@@ -178,6 +220,7 @@
     <button data-p="messages">Messages</button>
     <button data-p="weather">Weather</button>
     <button data-p="nets">Nets</button>
+    <button data-p="reception" title="How well each antenna placement hears, side by side">Reception</button>
   </div>
   <div class="tools" id="tools">
     <div class="line"><input type="search" id="q" placeholder="Search callsign or text…">
@@ -192,6 +235,7 @@
   <div class="pane" id="messages" hidden></div>
   <div class="pane" id="weather" hidden></div>
   <div class="pane" id="nets" hidden></div>
+  <div class="pane" id="reception" hidden></div>
 </aside>
 <script>
 // ---------- categories ----------
@@ -471,9 +515,9 @@ const DEC_NAMES = { direwolf:'Direwolf', eot:'train decoder', morse:'Morse decod
 function decText(k) {
   if (Array.isArray(k)) return k.map(decText).join(' ');
   const v = decoders[k];
-  if (!running && v != null) return `<span class="dec bad">${DEC_NAMES[k]} ⏸ stopped</span>`;
+  if (!running && v != null) return `<span class="dec bad" title="Stopped from the web page">${DEC_NAMES[k]} ⏸</span>`;
   return v == null ? `<span class="dec bad">${DEC_NAMES[k]} unavailable</span>` :
-    `<span class="dec ${v ? 'ok' : 'bad'}">${DEC_NAMES[k]} ${v ? '✓ listening' : '✗ not connected'}</span>`;
+    `<span class="dec ${v ? 'ok' : 'bad'}" title="${v ? 'Listening' : 'Not connected'}">${DEC_NAMES[k]} ${v ? '✓' : '✗'}</span>`;
 }
 function buildFreqs() {
   const groups = {};
@@ -488,9 +532,21 @@ function paintTarget() {
   $('customopt').textContent = `${serverFreq || '144.390 MHz'} · custom`;
   $('customopt').hidden = !!t;
   if (document.activeElement !== $('freq')) $('freq').value = t ? target : 'custom';
-  $('tune').innerHTML = t ? `${esc(t.what)} ${esc(t.tune)} · ${decText(t.dec)}` : `SQL 0. Every decoder listens · ${decText(['morse', 'voice'])}`;
+  $('tune').textContent = t ? `${t.what} ${t.tune}` : 'Type in any frequency the radio is on. SQL 0. Every decoder listens.';
+  $('decs').innerHTML = t ? decText(t.dec) : decText(['morse', 'voice']);
   $('cfreqnote').innerHTML = `Repeaters send their callsign in Morse every 10 minutes; Morse IDs and voice transcripts are logged with this frequency. ${decText(['morse', 'voice'])}`;
 }
+
+// header: ⚙ menu and ⓘ channel notes open and close; the notes and the Audio section remember being open
+function toggler(btn, box, key) {
+  const set = open => { box.hidden = !open; btn.setAttribute('aria-expanded', open); if (key) store.set(key, open); };
+  set(key ? store.get(key, false) : false);
+  btn.onclick = () => set(box.hidden);
+}
+toggler($('menubtn'), $('menu'));
+toggler($('infobtn'), $('tune'), 'aprs.info');
+$('audio').open = store.get('aprs.audio', false);
+$('audio').addEventListener('toggle', () => store.set('aprs.audio', $('audio').open));
 
 // ---------- EAS / railroad / packet ----------
 const untilText = ts => new Date(ts*1000).toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' });
@@ -549,7 +605,7 @@ function summarize(p) {
 }
 
 // ---------- state ----------
-const TABS = ['feed', 'stations', 'messages', 'weather', 'nets'];
+const TABS = ['feed', 'stations', 'messages', 'weather', 'nets', 'reception'];
 let feed = [], stationMap = {}, lastSeq = 0, first = true;
 // everything the server sent; feed and stationMap are the part inside the Days range
 let allFeed = [], allStations = [];
@@ -557,7 +613,7 @@ let days = store.get('aprs.days', 0);  // 0 = everything logged
 const since = () => days ? Date.now()/1000 - days*86400 : 0;
 function paintStatus() {
   const last = allFeed.length ? allFeed[allFeed.length - 1].ts : null;
-  $('status').textContent = (running ? '' : '⏸ Stopped · ') + `${Object.keys(stationMap).length} stations · ${feed.filter(p => !p.dup).length} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
+  $('status').textContent = (running ? '' : '⏸ Stopped · ') + (alarmOn ? '' : '🔕 alarm off · ') + `${Object.keys(stationMap).length} stations · ${feed.filter(p => !p.dup).length} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
 }
 function applyRange() {
   const t0 = since();
@@ -1186,6 +1242,127 @@ function liveRow(t) {
     <div class="sum">“${esc(t.text)}”</div>
     <div class="meta">Still transmitting; this becomes a normal entry when it ends.</div></div>`;
 }
+// ---------- reception scorecard: how well each antenna placement hears (server: reception.py) ----------
+// A placement runs from its start until the next one starts. Listening time comes from Direwolf's log (and, from
+// when it began, the server's own minute log), so decodes per hour compare fairly across setups.
+let rx = null, rxAt = 0, rxBusy = false, rxFreq = store.get('aprs.rxfreq', '144.390 MHz');
+const rxShown = new Set(store.get('aprs.rxmap', []));  // placement starts drawn on the map
+const rxLayer = L.layerGroup();
+const RX_COLORS = ['#8b949e', '#bf8700', '#2f81f7', '#1a7f37', '#db61a2', '#e8590c', '#8250df', '#cf222e'];
+async function loadReception(force) {
+  if (rxBusy || (!force && rx && !rx.error && rx.freq === rxFreq && Date.now() - rxAt < 60000)) return;
+  rxBusy = true;
+  try { rx = await (await fetch('/api/reception?freq=' + encodeURIComponent(rxFreq))).json(); rxAt = Date.now(); }
+  catch { rx = { error: true }; }
+  rxBusy = false;
+  paintReception(); drawRx();
+}
+function rxWhere(s, known) {  // a transmitter's position: where it was when heard, else its latest, else the digipeater list
+  if (s.lat != null) return [s.lat, s.lon];
+  const st = known[s.call];
+  if (st?.lat != null) return [st.lat, st.lon];
+  return DIGIS.find(d => d.call === s.call)?.at || null;
+}
+function rxStats(p, known) {
+  const h = p.secs / 3600, srcs = p.sources.map(s => {
+    const at = rxWhere(s, known), d = at && distTo(at[0], at[1]);
+    return { ...s, at, d };
+  });
+  const far = srcs.filter(s => s.d).sort((a, b) => b.d.mi - a.d.mi)[0];
+  return { hours: h, rate: h >= 0.25 ? p.decodes / h : null, srcs, far, farMi: far ? far.d.mi : null, reach: p.packets ? srcs.length : null,
+    directPct: p.packets ? 100 * p.direct / p.packets : null, stationsN: p.packets ? p.stations : null };
+}
+const rxDate = ts => ts ? new Date(ts * 1000).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : 'the start';
+const rxInput = ts => ts ? new Date(ts * 1000 - new Date(ts * 1000).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+function paintReception() {
+  const el = $('reception');
+  if (tab !== 'reception' || el.contains(document.activeElement) && document.activeElement.matches('input, select')) return;
+  if (!rx || rx.error) { el.innerHTML = `<div class="empty">${rx ? 'Couldn’t load the scorecard. Is the map server running?' : 'Working out the scorecard…'}</div>`; return; }
+  const known = Object.fromEntries(allStations.map(s => [s.call, s]));
+  const P = rx.placements.map((p, i) => ({ ...p, color: RX_COLORS[i % RX_COLORS.length], ...rxStats(p, known) }));
+  const freqs = Object.entries(rx.freqs).sort((a, b) => b[1] - a[1]);
+  if (!rx.freqs[rxFreq]) freqs.unshift([rxFreq, 0]);
+  const aprs = P.some(p => p.packets);
+  const fmt1 = x => x < 10 ? x.toFixed(1) : Math.round(x).toLocaleString();
+  const row = (label, tip, k, show, best = 'max') => {
+    const v = P.map(p => p[k]).filter(x => x != null), b = best && v.length > 1 ? Math[best](...v) : null;
+    return `<tr><th title="${esc(tip)}">${label}</th>${P.map(p => `<td${b != null && p[k] === b ? ' class="best"' : ''}>${p[k] == null ? '–' : show(p[k], p)}</td>`).join('')}</tr>`;
+  };
+  const cats = aprs ? [] : [...new Set(P.flatMap(p => Object.keys(p.by_cat)))];  // voice, Morse IDs... per hour on other channels
+  P.forEach(p => cats.forEach(c => p['cat_' + c] = p.hours >= 0.25 ? (p.by_cat[c] || 0) / p.hours : null));
+  let html = `<div class="infohead"><label class="meta">Frequency <select id="rxfreq">${freqs.map(([f, h]) =>
+      `<option value="${esc(f)}"${f === rxFreq ? ' selected' : ''}>${esc(f)} · ${h} h listened</option>`).join('')}</select></label>
+    <div class="meta">Each antenna setup side by side. Listening time is counted from Direwolf’s log${rx.log.exact_from ? ` (exact from ${rxDate(rx.log.exact_from)}, from the server’s own minute log)` : ''};
+    time it couldn’t date is left out, so short or early stretches are rough. Best in each row is highlighted.</div></div>
+    <div class="rxwrap"><table class="rxtable"><thead><tr><th></th>${P.map(p => `<th><span class="rxsw" style="background:${p.color}"></span>${esc(p.name)}
+      <span class="meta">from ${esc(rxDate(p.start))}</span>
+      <label class="meta"><input type="checkbox" data-rxmap="${p.start}"${rxShown.has(p.start) ? ' checked' : ''}${p.reach ? '' : ' disabled'}> map</label></th>`).join('')}</tr></thead><tbody>
+    ${row('Listening', 'Hours the radio was on this frequency and connected (dated from Direwolf’s log)', 'hours', x => `${fmt1(x)} h`, null)}
+    ${row('Decodes / hour', 'Everything decoded on this frequency per hour listened. Needs at least 15 minutes of listening', 'rate', fmt1)}
+    ${cats.map(c => row(`${CATS[c]?.label || c} / hour`, `${CATS[c]?.label || c} events per hour listened`, 'cat_' + c, fmt1)).join('')}
+    ${aprs ? row('Stations heard', 'Different stations whose packets were decoded, directly or through a digipeater', 'stationsN', x => x.toLocaleString()) +
+      row('Heard direct', 'Share of packets received straight from the station, not repeated by a digipeater: the antenna’s own reach', 'directPct', x => `${Math.round(x)}%`) +
+      row('Transmitters reached', 'Different transmitters actually received: digipeaters plus stations heard direct', 'reach', x => x) +
+      row('Farthest transmitter', 'The most distant transmitter actually received (a digipeater, or a station heard direct)', 'farMi',
+        (x, p) => `${fmt1(x)} mi ${dir(p.far.d.brg, true)}<span class="meta">${esc(p.far.call)}</span>`) +
+      row('Audio level', 'Median Direwolf “audio level” of decoded packets. Also moves with the Input and radio volume, so compare only at the same settings', 'level', (x, p) => `${x}<span class="meta">${p.n_levels} pkts</span>`) +
+      row('Tone level', 'Median of the mark/space tone levels Direwolf reports, e.g. 48(11/12). Higher = tones stand further out of the noise', 'tone', x => x) : ''}
+    </tbody></table></div>`;
+  if (aprs) html += '<h3 class="infoh">Transmitters received</h3>' + P.filter(p => p.srcs.length).map(p => `<details><summary><span class="rxsw" style="background:${p.color}"></span>${esc(p.name)} · ${p.srcs.length}</summary>
+    <div class="rxsrc"><span class="meta">Call</span><span class="meta">Packets</span><span class="meta">Level</span><span class="meta">Distance</span>
+    ${p.srcs.slice(0, 40).map(s => `<span>${esc(s.call)}${s.direct ? '' : ' <span class="meta">digi</span>'}</span><span>${s.n.toLocaleString()}</span><span>${s.level ?? '–'}</span><span>${s.d ? `${fmt1(s.d.mi)} mi ${dir(s.d.brg, true)}` : '–'}</span>`).join('')}</div></details>`).join('');
+  html += `<h3 class="infoh">Placements</h3><div class="infohead meta">Add one whenever you move the radio or change the antenna. Each runs from its start until the next one’s; edit a name or start time and it saves.</div>
+    ${P.map((p, i) => `<div class="rxplace"><span class="rxsw" style="background:${p.color}"></span><input data-rxname="${i}" value="${esc(p.name)}">
+      <input type="datetime-local" data-rxstart="${i}" value="${rxInput(p.start)}" title="Blank = from the very start">
+      <button data-rxdel="${i}"${P.length > 1 ? '' : ' disabled'} title="Remove this placement (its time joins the one before)">✕</button></div>`).join('')}
+    <form class="rxplace" id="rxadd"><span></span><input id="rxnew" placeholder="New placement, e.g. Roof mast, 5 ft whip" required><span class="meta">starting now</span><button>Add</button></form>`;
+  el.innerHTML = html;
+}
+async function saveRx(list) {
+  try { await fetch('/api/placements', { method:'POST', body: JSON.stringify(list) }); } catch {}
+  document.activeElement?.blur?.(); loadReception(true);
+}
+const rxList = () => rx.placements.map(p => ({ name: p.name, start: p.start }));
+$('reception').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'rxfreq') { rxFreq = t.value; store.set('aprs.rxfreq', rxFreq); t.blur(); loadReception(true); }
+  else if (d.rxmap) { const k = +d.rxmap; t.checked ? rxShown.add(k) : rxShown.delete(k); store.set('aprs.rxmap', [...rxShown]); drawRx(); }
+  else if (d.rxname || d.rxstart) {
+    const list = rxList(), i = +(d.rxname || d.rxstart);
+    if (d.rxname) list[i].name = t.value.trim() || list[i].name;
+    else list[i].start = t.value ? new Date(t.value).getTime() / 1000 : 0;
+    saveRx(list);
+  }
+});
+$('reception').addEventListener('click', e => {
+  const b = e.target.closest('[data-rxdel]'); if (!b) return;
+  saveRx(rxList().filter((_, i) => i !== +b.dataset.rxdel));
+});
+$('reception').addEventListener('submit', e => {
+  e.preventDefault();
+  saveRx([...rxList(), { name: $('rxnew').value.trim(), start: Date.now() / 1000 }]);
+});
+function drawRx() {  // lines from home to every transmitter received, and the outline of the farthest in each direction
+  rxLayer.clearLayers();
+  if (!rx?.placements || !home || !rxShown.size) { rxLayer.remove(); return; }
+  const known = Object.fromEntries(allStations.map(s => [s.call, s]));
+  rx.placements.forEach((p, i) => {
+    if (!rxShown.has(p.start)) return;
+    const c = RX_COLORS[i % RX_COLORS.length], { srcs } = rxStats(p, known), sectors = {};
+    for (const s of srcs) if (s.at) {
+      L.polyline([home, s.at], { color:c, weight: 1.5 + Math.log10(s.n), opacity:.7, interactive:true })
+        .bindTooltip(`${esc(p.name)}: <b>${esc(s.call)}</b> · ${s.n} packet${s.n === 1 ? '' : 's'}${s.level != null ? ` · level ${s.level}` : ''} · ${s.d.mi.toFixed(1)} mi ${dir(s.d.brg, true)}`, { sticky:true })
+        .addTo(rxLayer);
+      L.circleMarker(s.at, { radius:4, color:c, weight:2, fillColor:'#fff', fillOpacity:1 }).addTo(rxLayer);
+      const k = Math.floor(s.d.brg / 22.5);
+      if (!sectors[k] || sectors[k].d.mi < s.d.mi) sectors[k] = s;
+    }
+    const pts = Object.values(sectors).sort((a, b) => a.d.brg - b.d.brg).map(s => s.at);
+    if (pts.length >= 3) L.polygon(pts, { color:c, weight:1, dashArray:'4 4', fillOpacity:.06, interactive:false }).addTo(rxLayer);
+  });
+  rxLayer.addTo(map);
+}
+
 // ---------- nets: the whole weekly schedule, starting today ----------
 function renderNets() {
   const now = mtNow();
@@ -1241,12 +1418,14 @@ function renderPanes() {
   const stations = Object.values(stationMap);
   const msgs = feed.filter(p => (['message','bulletin','alert','emergency'].includes(p.cat) || (p.cat === 'eas' && !p.eas?.end)) && !p.dup);
   const wx = stations.filter(s => s.weather);
-  $('tools').hidden = tab === 'weather' || tab === 'messages' || tab === 'nets';
+  $('tools').hidden = tab === 'weather' || tab === 'messages' || tab === 'nets' || tab === 'reception';
   $('sort').hidden = tab !== 'stations';
   $('fsort').hidden = $('ffreq').hidden = tab !== 'feed';
   $('duplbl').hidden = tab !== 'feed';
 
-  if (tab === 'nets') {
+  if (tab === 'reception') {
+    paintReception(); loadReception();
+  } else if (tab === 'nets') {
     renderNets();
   } else if (tab === 'feed') {
     const heard = feed.filter(p => showDups || !p.dup);
@@ -1314,6 +1493,7 @@ async function tick() {
   updateMap(Object.values(stationMap));
   render();
   listenForPlanes();
+  if (rxShown.size || tab === 'reception') loadReception();  // at most once a minute
 }
 
 // ---------- radio watchdog ----------
@@ -1339,8 +1519,11 @@ $('alarm').onclick = async () => {
 // ---------- software squelch (speaker) ----------
 const BAR_DB = 15;  // the meter's full scale: hiss this many dB under its usual level
 function paintSquelch(q) {
-  $('sqlbox').hidden = $('hissbox').hidden = $('boostbox').hidden = $('inbox').hidden = $('fx').hidden = !q?.available;
+  $('sqlbox').hidden = $('hissbox').hidden = $('boostbox').hidden = $('inbox').hidden = $('fx').hidden = $('audio').hidden = !q?.available;
   if (!q?.available) { $('sqlinfo').innerHTML = ''; return; }
+  // what the Audio section is set to, for when it's closed; clipping is the one thing worth shouting about
+  $('audiosum').innerHTML = (q.effects === false ? 'effects off · ' : `squelch ${q.level || 'off'} · hiss ${q.hiss || 'off'} · `) +
+    `input ${q.input ?? '?'}%${q.boost ? ` · boost +${q.boost * q.boost_db} dB` : ''}${q.clipping ? ' · <b>⚠ clipping</b>' : ''}`;
   fxOn = q.effects !== false;
   $('fx').classList.toggle('on', fxOn);
   $('fx').textContent = fxOn ? '🎛 Effects on' : '🎛 Effects off';
@@ -1520,12 +1703,13 @@ document.querySelector('aside').addEventListener('click', e => {
   focus(r.dataset.name);
 });
 $('clear').onclick = async () => {
-  if (!confirm('Delete everything collected so far: all packets, stations, trails, the voice log and cached operator names? This cannot be undone.')) return;
+  if (!confirm('Delete everything collected so far: all packets, stations, trails, the voice log, cached operator names and the reception scorecard (listening history and antenna placements)? This cannot be undone.')) return;
   try { await fetch('/api/clear', { method:'POST' }); } catch { return; }
   for (const l of Object.values(layers)) { l.m.remove(); l.t.remove(); l.dots.remove(); }
   for (const k in layers) delete layers[k];
   feed = []; stationMap = {}; allFeed = []; allStations = []; opened.clear(); selected = null;
   for (const k in planeHits) delete planeHits[k];
+  rx = null; rxShown.clear(); store.set('aprs.rxmap', []); drawRx();
   await tick();
 };
 showTab(); tick(); setInterval(tick, 3000);

@@ -26,6 +26,7 @@ import aprslib
 import numpy as np
 import yaml
 
+import reception
 import same
 
 try:
@@ -56,6 +57,8 @@ HERE = Path(__file__).parent
 LOG = HERE / "packets.jsonl"
 TRANSCRIPTS = HERE / "transcripts.jsonl"  # voice log, one transcribed transmission per line
 CLIPS = HERE / "logs" / "voice"            # the audio of each transcribed transmission
+LISTEN_LOG = HERE / "logs" / "listening.jsonl"  # a line a minute while listening, for the reception scorecard
+DW_LOG = HERE / "logs" / "direwolf.log"    # start.sh tees Direwolf's output here
 KEEP_CLIPS = 300
 CONFIG = HERE / "config.json"  # UI settings shared by every browser, e.g. {"home": [lat, lon]}
 DW_SHARE = Path("/usr/share/direwolf")
@@ -806,6 +809,13 @@ def status_loop():
         if not listening.is_set():
             print("[status] stopped from the web UI")
             continue
+        try:
+            LISTEN_LOG.parent.mkdir(exist_ok=True)
+            with open(LISTEN_LOG, "a") as f:
+                f.write(json.dumps({"ts": round(time.time()), "freq": tuned_freq(), "rms": radio["rms"],
+                                    "dead": radio_dead() > 0, "direwolf": decoders["direwolf"]}) + "\n")
+        except OSError as e:
+            print(f"[status] can't write {LISTEN_LOG}: {e}")
         state = " ".join(f"{name} {'✓' if decoders[k] else '✗' if decoders[k] is False else '-'}"
                          for k, name in (("direwolf", "Direwolf"), ("eot", "train"), ("morse", "Morse"),
                                          ("voice", "voice")))
@@ -846,6 +856,30 @@ def squelch_state():
     return {"available": True, "level": SQUELCH, "hiss": HISS, "effects": EFFECTS, "boost": BOOST,
             "input": input_volume(), "input_default": INPUT_DEFAULT, "boost_db": squelch.BOOST_DB, "step_db": squelch.STEP_DB, "running": speaker.active,
             **speaker.gate.state}
+
+
+dw_log = reception.DirewolfLog(DW_LOG)
+card_cache = {}  # (freq, what it depends on) -> scorecard
+card_lock = threading.Lock()  # one scorecard at a time: the Direwolf log reader isn't shareable
+
+
+def reception_card(freq):
+    """The reception scorecard for one frequency (reception.py), recomputed when anything it reads has changed."""
+    cfg = load_config()
+    try:
+        sizes = tuple(f.stat().st_size if f.exists() else 0 for f in (DW_LOG, LISTEN_LOG))
+    except OSError:
+        sizes = None
+    key = (freq, seq, sizes, json.dumps(cfg.get("placements")), cfg.get("freq"))
+    with card_lock:
+        if key not in card_cache:
+            with lock:
+                records = sorted(packets, key=lambda p: p["ts"])
+            card = reception.scorecard(records, dw_log, LISTEN_LOG, cfg, freq, time.time())
+            card["placements"] = [{**p, "sources": p["sources"][:200]} for p in card["placements"]]
+            card_cache.clear()
+            card_cache[key] = card
+        return card_cache[key]
 
 
 def load_config():
@@ -1044,8 +1078,8 @@ def flight_route(hexid, call, lat, lon, track, alt=None, rate=None, kind=None):
 
 
 def clear_all():
-    """Forget everything heard: packets, stations, trails, voice log, operator cache, Direwolf's log.
-    Settings stay."""
+    """Forget everything heard: packets, stations, trails, voice log, operator cache, Direwolf's log and the reception
+    scorecard (listening log and antenna placements, down to one unnamed setup). Other settings stay."""
     with lock:
         packets.clear()
         stations.clear()
@@ -1059,9 +1093,15 @@ def clear_all():
         ops.clear()
         ops_pending.clear()
         OPS_FILE.unlink(missing_ok=True)
-    dw_log = HERE / "logs" / "direwolf.log"
-    if dw_log.exists():
-        dw_log.write_text("")
+    for f in (DW_LOG, LISTEN_LOG):
+        if f.exists():
+            f.write_text("")
+    cfg = load_config()
+    cfg.pop("placements", None)  # back to the single default setup
+    CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+    with card_lock:
+        card_cache.clear()
+        dw_log.reset()
     global cleared_at
     cleared_at = time.time()
     print("cleared all collected data")
@@ -1102,6 +1142,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(400)
                 return
             ctype = "application/json"
+        elif url.path == "/api/reception":
+            freq = parse_qs(url.query).get("freq", [""])[0] or tuned_freq()
+            body, ctype = json.dumps(reception_card(freq)).encode(), "application/json"
         elif url.path == "/api/state":
             since = int(parse_qs(url.query).get("since", ["0"])[0])
             with lock:
@@ -1214,6 +1257,22 @@ class Handler(BaseHTTPRequestHandler):
             cfg = load_config()
             cfg["squelch"], cfg["hiss"], cfg["effects"], cfg["boost"] = SQUELCH, HISS, EFFECTS, BOOST
             CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+            self.send_response(204)
+            self.end_headers()
+            return
+        if path == "/api/placements":  # [{"name": text, "start": unix time}, ...]
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                places = [{"name": str(p["name"]).strip()[:80] or "Unnamed", "start": float(p["start"])} for p in body]
+                if not places or len(places) > 100:
+                    raise ValueError("1 to 100 placements")
+            except (ValueError, TypeError, KeyError):
+                self.send_error(400)
+                return
+            cfg = load_config()
+            cfg["placements"] = sorted(places, key=lambda p: p["start"])
+            CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+            card_cache.clear()
             self.send_response(204)
             self.end_headers()
             return

@@ -32,8 +32,8 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
   the box on the last car of passing trains. Frames are BCH-checked, so static never produces fake trains.
 - **Repeater Morse IDs**: the callsign a repeater sends in CW every few minutes, with speed and tone.
 - **Feed** of everything decoded, sortable by time, frequency, type or name and filterable to one frequency.
-  Side tabs for **Stations**, **Messages**, **Weather** and a **Nets** schedule. A **Days** box limits the view
-  to recent history; by default everything ever logged is shown.
+  Side tabs for **Stations**, **Messages**, **Weather**, a **Nets** schedule and the **Reception** scorecard.
+  **Days** (in the ⚙ menu) limits the view to recent history; by default everything ever logged is shown.
 
 ### 💬 Voice to text
 - Every voice transmission on any channel (ham repeaters, airband, railroad, weather radio) is cut out as one
@@ -72,6 +72,19 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
 - Click a plane for airline, radio callsign, aircraft type, origin (from its own track history), destination
   (from the flight schedule, only when it agrees with the real takeoff point), a progress bar and a rough ETA.
 
+### 📶 Reception scorecard
+The **Reception** tab compares antenna setups side by side. It starts with one "Current setup"; add a
+placement ("Roof mast, 5 ft whip") whenever you move the radio or change the antenna. For any frequency it shows, per
+placement:
+- **Listening time**, so busy and quiet stretches compare fairly, and **decodes per hour**.
+- **Stations heard**, the share **heard direct** (not through a digipeater), the **transmitters actually reached** and
+  the **farthest** one.
+- Direwolf's median **audio and tone levels**.
+- A **map overlay** of the transmitters each setup reached, with an outline of how far it hears in each direction.
+
+History counts too: listening time is worked out from Direwolf's own log, and from then on the server keeps an exact
+minute-by-minute record (`logs/listening.jsonl`).
+
 ### 🚨 Disconnect alarm
 If the jack goes completely silent (cable pulled, radio dead or switched off), the page shows a red banner and
 the laptop beeps after 5 seconds, then sounds a full-volume siren from 10 seconds until the audio returns.
@@ -87,9 +100,18 @@ anything else.
 > `index.html` to match your own region (see [Adapting to your area](#adapting-to-your-area)).
 
 ### Other controls
+The header keeps only the essentials in view: the channel picker, **Stop / Start**, **Speaker**, **Listen** and
+**Planes**.
+- **🎚 Audio** opens the Squelch, Hiss, Boost and Input sliders and the Effects switch. When it's closed, a one-line
+  summary shows the settings and warns if the input is clipping.
+- **i** next to the channel shows what you'll hear on it and how to set the radio.
+- **⚙** opens the rest:
+  - **🚨 Alarm** switches the disconnect alarm on or off.
+  - **🏠 Home** sets the point used for distances and the flight overlay (click the map to place it).
+  - **Days** limits the map and lists to recent history.
+  - **🗑 Clear** deletes all logged packets, transcripts, audio clips, lookups and the reception scorecard. Settings
+    are kept.
 - **⏸ Stop / ▶ Start** pauses every decoder without stopping the web UI.
-- **🏠 Home** sets the point used for distances and the flight overlay (click the map to place it).
-- **🗑 Clear** deletes all logged packets, transcripts, audio clips and lookups. Settings are kept.
 
 ---
 
@@ -183,7 +205,8 @@ anything else.
   transmissions get cut.
 - **Nets** are the best source of voice traffic. The Nets tab lists the week's schedule.
 - **Antenna placement matters more than any setting.** Weak packets decoded only sometimes are almost always a
-  signal-strength problem, not a decoder problem.
+  signal-strength problem, not a decoder problem. Add a placement in the Reception tab each time you move the antenna,
+  and compare decodes per hour after a few hours on APRS.
 - **Airband:** aircraft in the air come in far better than ground controllers, which are line-of-sight.
 - **Who's talking:** keep ✈ Planes on while on airband. A dashed ✈ chip with a "?" is a near match (one digit off),
   so treat it as a likely guess; no chip just means the transcript was too unclear or fit more than one plane.
@@ -230,12 +253,14 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `eot.py` | Railroad end-of-train decoder |
 | `morse.py` | Morse / CW decoder |
 | `same.py` | EAS SAME header parser |
+| `reception.py` | Reception scorecard: listening time and reach per antenna placement |
 | `index.html` | Main web UI: map, feed, tabs, controls, channel presets |
 | `voice.html` | Voice log page |
 | `config.example.json` | Example settings |
 
 Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
-`logs/voice/` (the last 300 audio clips), `logs/direwolf.log`, `operators.json` (FCC name cache, refreshed every
+`logs/voice/` (the last 300 audio clips), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
+listening), `operators.json` (FCC name cache, refreshed every
 30 days; only name, license class and city are kept) and `airports.json` (OurAirports cache).
 
 ---
