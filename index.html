@@ -22,6 +22,11 @@
   .lastheard i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--muted); }
   .lastheard.fresh i { background:var(--fresh); } .lastheard.stale i { background:var(--stale); }
   .lastheard.bad { border-color:var(--danger); } .lastheard.bad i { background:var(--danger); }
+  .netsoon { max-width:280px; border-color:var(--accent); } .netsoon:hover { transform:none; }
+  .netsoon .nshead { display:flex; justify-content:space-between; align-items:center; font-weight:600; }
+  .netsoon .x { border:0; background:none; padding:0 2px; color:var(--muted); }
+  .nsrow { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:4px; }
+  .nsrow b { font-size:12px; } .nsrow button { padding:1px 8px; font-size:12px; }
   aside { display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--panel); min-height:0; }
   header { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
   header h1 { font-size:15px; margin:0 auto 0 0; }
@@ -123,6 +128,7 @@
   @keyframes talkring { from { transform:scale(.6); opacity:1; } to { transform:scale(1.5); opacity:0; } }
   .planehit { font-size:11px; padding:0 6px; border-radius:4px; border:1px solid #db61a2; background:color-mix(in srgb, #db61a2 15%, transparent); color:var(--fg); cursor:pointer; }
   .planehit.maybe { border-style:dashed; }
+  .sstvpic img { display:block; max-width:100%; width:320px; margin:6px 0; border-radius:4px; border:1px solid var(--line); image-rendering:auto; }
   .heard { margin:4px 0; padding:3px 6px; border-left:3px solid #db61a2; background:color-mix(in srgb, #db61a2 10%, transparent); }
   .prog { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:5px 0 2px; }
   .prog i { display:block; height:100%; background:var(--accent); }
@@ -255,6 +261,9 @@ const CATS = {
   train:          { label:'Train EOT',  icon:'🚂', c:'#bf8700' },
   morse:          { label:'Morse',      icon:'🔤', c:'#d2a8ff' },
   voice:          { label:'Voice',      icon:'🗣️', c:'#db61a2' },
+  dtmf:           { label:'DTMF',       icon:'☎️', c:'#8250df' },
+  tone:           { label:'Tone',       icon:'🎚️', c:'#6e7781' },
+  sstv:           { label:'SSTV',       icon:'🖼️', c:'#e8590c' },
   packet:         { label:'Packet',     icon:'💾', c:'#57606a' },
   ack:            { label:'Ack',        icon:'✔️', c:'#8b949e' },
   other:          { label:'Other',      icon:'❔', c:'#8b949e' },
@@ -343,27 +352,29 @@ const TARGETS = {
     what:'Positions, weather stations, messages and objects from hams. Busiest channel, nearly 24/7.', tune:'SQL 0, volume so static reads about 50.' },
   iss:  { group:'Data', name:'ISS digipeater', freq:'145.825 MHz', dec:'direwolf',
     what:'APRS relayed through the space station, only during a pass (about 10 minutes, a few times a day).', tune:'SQL 0. Take the radio to a window or outside for the pass.' },
+  isssstv: { group:'Data', name:'ISS SSTV pictures', freq:'145.800 MHz', dec:['sstv', 'voice'],
+    what:'Slow-scan TV pictures from the space station during ARISS SSTV events (announced a few times a year, usually PD120, a picture every couple of minutes while it passes). Pictures appear in the feed. The same frequency carries ISS crew voice contacts.', tune:'Wide FM, SQL 0. Take the radio outside or to a window for the pass; keep the volume moderate.' },
   bbs:  { group:'Data', name:'Packet BBS / Winlink', freq:'145.010 MHz', dec:'direwolf',
     what:'Connected-mode packet: BBS, Winlink and node traffic. Light in Denver; also try 145.050 and 145.070.', tune:'SQL 0.' },
   noaa: { group:'Data', name:'NOAA Weather Radio (Denver)', freq:'162.550 MHz', dec:['direwolf', 'voice'],
     what:'Voice forecast plays nonstop (transcribed in the voice log). The decoder catches the digital alert bursts: watches, warnings and the weekly test (usually Wednesday).', tune:'Wide FM, SQL 0. The signal is strong; turn the volume down if Direwolf reports levels over 90.' },
   rail: { group:'Data', name:'Railroad end-of-train', freq:'457.9375 MHz', dec:'eot',
     what:'Brake-pipe pressure, motion and battery from the box on the last car of a passing train, about once a minute.', tune:'Narrow FM, SQL 0. Needs to be within a few miles of the tracks.' },
-  w0cra460: { group:'Repeaters: voice + Morse ID', name:'W0CRA Eldorado Mtn', freq:'145.460 MHz', dec:['voice', 'morse'],
+  w0cra460: { group:'Repeaters: voice + Morse ID', name:'W0CRA Eldorado Mtn', freq:'145.460 MHz', dec:['voice', 'morse', 'tones'],
     what:'Colorado Repeater Association; their pick for Denver and northeast Colorado coverage. Linked to 147.225 and 145.160.', tune:'SQL 3 for voice. No tone needed to listen.' },
-  colcon: { group:'Repeaters: voice + Morse ID', name:'Colorado Connection', freq:'145.310 MHz', dec:['voice', 'morse'],
+  colcon: { group:'Repeaters: voice + Morse ID', name:'Colorado Connection', freq:'145.310 MHz', dec:['voice', 'morse', 'tones'],
     what:'Statewide linked repeater system (Denver/Boulder metro site). Central Colorado Traffic Net nightly 7:30 PM; Colorado YL Net Wednesdays 8:00 PM; statewide ARES net Sundays 8:30 AM.', tune:'SQL 3 for voice. No tone needed to listen.' },
-  drl880: { group:'Repeaters: voice + Morse ID', name:'DRL / District 22 ARES', freq:'146.880 MHz', dec:['voice', 'morse'],
+  drl880: { group:'Repeaters: voice + Morse ID', name:'DRL / District 22 ARES', freq:'146.880 MHz', dec:['voice', 'morse', 'tones'],
     what:'Arapahoe County repeater. District 22 ARES net Wednesdays 7:00 PM; Denver Radio League Fun Net Wednesdays 7:30 PM.', tune:'SQL 1-3 for voice. No tone needed to listen.' },
-  ara150: { group:'Repeaters: voice + Morse ID', name:'Aurora Repeater Association', freq:'147.150 MHz', dec:['voice', 'morse'],
+  ara150: { group:'Repeaters: voice + Morse ID', name:'Aurora Repeater Association', freq:'147.150 MHz', dec:['voice', 'morse', 'tones'],
     what:'Aurora club repeater (linked to 224.740 and 448.850 for its net). Club net Wednesdays 8:00 PM.', tune:'SQL 1-3 for voice. No tone needed to listen.' },
-  w0tx:  { group:'Repeaters: voice + Morse ID', name:'W0TX Denver Radio Club', freq:'147.330 MHz', dec:['voice', 'morse'],
+  w0tx:  { group:'Repeaters: voice + Morse ID', name:'W0TX Denver Radio Club', freq:'147.330 MHz', dec:['voice', 'morse', 'tones'],
     what:'Denver Radio Club, Green Mountain. Covers the metro area.', tune:'SQL 3 for voice. No tone needed to listen.' },
-  w0cra225: { group:'Repeaters: voice + Morse ID', name:'W0CRA Westcreek', freq:'147.225 MHz', dec:['voice', 'morse'],
+  w0cra225: { group:'Repeaters: voice + Morse ID', name:'W0CRA Westcreek', freq:'147.225 MHz', dec:['voice', 'morse', 'tones'],
     what:'Colorado Repeater Association, southwest of Castle Rock. Southeast metro and Douglas County; same audio as 145.460.', tune:'SQL 3 for voice. No tone needed to listen.' },
-  k0ml:  { group:'Repeaters: voice + Morse ID', name:'K0ML Northglenn', freq:'147.045 MHz', dec:['voice', 'morse'],
+  k0ml:  { group:'Repeaters: voice + Morse ID', name:'K0ML Northglenn', freq:'147.045 MHz', dec:['voice', 'morse', 'tones'],
     what:'North metro repeater.', tune:'SQL 3 for voice. No tone needed to listen.' },
-  w0cra425: { group:'Repeaters: voice + Morse ID', name:'W0CRA 70 cm', freq:'448.425 MHz', dec:['voice', 'morse'],
+  w0cra425: { group:'Repeaters: voice + Morse ID', name:'W0CRA 70 cm', freq:'448.425 MHz', dec:['voice', 'morse', 'tones'],
     what:'One of the busiest UHF repeaters in the Denver area (15 to 20 hours a week). Linked to Simla 147.105.', tune:'SQL 3 for voice. No tone needed to listen.' },
   updenrd: { group:'Railroad voice', name:'UP Denver road', freq:'161.550 MHz', dec:'voice',
     what:'Union Pacific Denver-area mainlines: crews, dispatchers and automated defect-detector readouts.', tune:'Narrow FM, SQL 3. Quiet between trains.' },
@@ -511,7 +522,7 @@ function mtNow() {  // weekday and minutes since midnight in Mountain Time, what
 }
 const mt12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} MT`; };
 let target = null, decoders = {}, serverFreq = null, running = true;
-const DEC_NAMES = { direwolf:'Direwolf', eot:'train decoder', morse:'Morse decoder', voice:'voice transcriber' };
+const DEC_NAMES = { direwolf:'Direwolf', eot:'train decoder', morse:'Morse decoder', voice:'voice transcriber', tones:'tone decoder', sstv:'SSTV decoder' };
 function decText(k) {
   if (Array.isArray(k)) return k.map(decText).join(' ');
   const v = decoders[k];
@@ -528,6 +539,7 @@ function buildFreqs() {
 }
 function paintTarget() {
   const t = TARGETS[target];
+  paintNetSoon();  // a reminder's Tune button turns into ✓ tuned
   paintRepeaters(); paintPlanes();
   $('customopt').textContent = `${serverFreq || '144.390 MHz'} · custom`;
   $('customopt').hidden = !!t;
@@ -598,6 +610,9 @@ function summarize(p) {
     case 'eas': return easText(p.eas);
     case 'train': return `Train end-of-train unit ${p.eot?.unit ?? ''}: ${eotText(p.eot)}.`;
     case 'voice': return `${p.voice?.freq ? `On ${p.voice.freq}` : 'Voice'}${p.name !== 'Voice' ? `, ${who}` : ''}${p.to ? ` calling ${p.to}` : ''}: “${p.message}”`;
+    case 'dtmf': return `Touch-tone digits${p.dtmf?.freq ? ` on ${p.dtmf.freq}` : ''}: ${p.message}`;
+    case 'tone': return `${p.message.startsWith('DCS') ? 'DCS code' : 'CTCSS (PL) tone'} ${p.message.replace('DCS ', '')} heard${p.tone?.freq ? ` on ${p.tone.freq}` : ''}: the sub-audible tone sent under the voice${p.tone?.secs ? ` (${p.tone.secs} s)` : ''}.`;
+    case 'sstv': return `SSTV picture${p.sstv?.freq ? ` on ${p.sstv.freq}` : ''}: ${p.sstv?.mode || ''}${p.sstv?.lock != null ? `, ${Math.round(p.sstv.lock * 100)}% of lines locked` : ''}.`;
     case 'morse': return `Morse${p.morse?.freq ? ` on ${p.morse.freq}` : ''}: ${p.message}${p.morse?.wpm ? ` (${p.morse.wpm} WPM, ${p.morse.hz} Hz tone)` : ''}`;
     case 'packet': return `${who} to ${p.to}: ${FRAME_TYPES[p.format] || p.format}${p.message ? `: ${p.message}` : ''}`;
     default: return `${who} sent an unrecognized packet: ${p.info}`;
@@ -656,7 +671,7 @@ const agoLong = ts => {
   if (s < 86400) return n(s/3600|0, 'hour') + (s % 3600 >= 60 ? ' ' + n(s % 3600 / 60|0, 'min') : '');
   return n(s/86400|0, 'day') + ' ' + n(s % 86400 / 3600|0, 'hour');
 };
-let radioDead = false;
+let radioDead = false, sstvRx = null;  // sstvRx: [mode, share received] while a picture comes in
 function paintLastHeard() {
   const el = lastHeard.getContainer();
   const p = allFeed[allFeed.length - 1], v = liveVoice[liveVoice.length - 1];
@@ -666,9 +681,44 @@ function paintLastHeard() {
   el.className = 'lastheard leaflet-control ' + (radioDead ? 'bad' : !running ? '' : age < 600 ? 'fresh' : age < 3600 ? 'stale' : '');
   el.innerHTML = `<div><i></i>Last transmission <b>${last ? esc(agoLong(last.ts)) + ' ago' : 'none yet'}</b></div>` +
     (last ? `<div class="meta">${esc(last.what)}${last.freq ? ' · ' + esc(last.freq) : ''}</div>` : '') +
+    (sstvRx ? `<div class="meta">🖼️ Receiving an SSTV picture (${esc(sstvRx[0])}) · ${Math.round(sstvRx[1] * 100)}%</div>` : '') +
     (radioDead ? '<div class="meta" style="color:var(--danger)">⚠ No input from the radio</div>' : !running ? '<div class="meta">⏸ Stopped</div>' : '');
 }
 setInterval(() => lastHeard.getContainer() && paintLastHeard(), 1000);
+// ---------- net reminder: a card under the last-heard one from NET_LEAD min before a net until NET_AFTER after it starts ----------
+const NET_LEAD = 15, NET_AFTER = 10;
+const netMins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const netSoon = L.control({ position:'topright' });
+netSoon.onAdd = () => {
+  const d = L.DomUtil.create('div', 'lastheard netsoon');
+  L.DomEvent.disableClickPropagation(d);  // so clicks here don't reach the map, nor the page's own Tune handler
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dismiss) store.set('aprs.netsdone', [...store.get('aprs.netsdone', []), ...b.dataset.dismiss.split(' ')].slice(-50));
+    else if (b.dataset.tune) setTarget(b.dataset.tune, TARGETS[b.dataset.tune].freq);
+    else if (b.dataset.tunefreq) setTarget('custom', b.dataset.tunefreq);
+    paintNetSoon();
+  });
+  return d;
+};
+netSoon.addTo(map);
+function paintNetSoon() {
+  const el = netSoon.getContainer(), now = mtNow(), done = new Set(store.get('aprs.netsdone', []));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: MT }).format(new Date());
+  const keyOf = Object.fromEntries(Object.entries(TARGETS).map(([k, t]) => [t.freq, k]));
+  const soon = NETS.filter(n => n.day === 'daily' || n.day === DAYS[now.day])
+    .map(n => ({ ...n, until: netMins(n.time) - now.min, key: `${today}/${n.time}/${n.freq}`.replace(/\s/g, '') }))
+    .filter(n => n.until <= NET_LEAD && n.until >= -NET_AFTER && !done.has(n.key))
+    .sort((a, b) => a.until - b.until);
+  el.hidden = !soon.length;
+  if (!soon.length) return;
+  const tuned = f => keyOf[f] ? keyOf[f] === target : target === 'custom' && serverFreq === f;
+  el.innerHTML = `<div class="nshead"><span>📢 Net ${soon.length > 1 ? 'times' : 'time'}</span><button class="x" data-dismiss="${soon.map(n => n.key).join(' ')}" title="Hide until the next net">✕</button></div>` +
+    soon.map(n => `<div class="nsrow"><div><b>${esc(n.name)}</b><div class="meta">${esc(n.freq)} · ${n.until > 0 ? `in ${n.until} min` : n.until === 0 ? 'starting now' : `started ${-n.until} min ago`}</div></div>
+      ${tuned(n.freq) ? '<span class="meta">✓ tuned</span>' : keyOf[n.freq] ? `<button data-tune="${keyOf[n.freq]}">Tune</button>` : `<button data-tunefreq="${esc(n.freq)}">Tune</button>`}</div>`).join('');
+}
+setInterval(paintNetSoon, 15000);
+
 map.on('baselayerchange', e => store.set('aprs.base', e.name));
 map.on('overlayadd overlayremove', e => e.layer === HILLS && store.set('aprs.hills', e.type === 'overlayadd'));
 L.Control.Compass = L.Control.extend({  // map is always north-up
@@ -1205,7 +1255,8 @@ function feedRow(p) {
     <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${p.dup ? '<span class="meta">repeat</span>' : ''}${planeHits[p.id] ? hitButtons(planeHits[p.id]) : ''}
       <span class="time" title="${new Date(p.ts*1000).toLocaleString()}">${clock(p.ts)}</span></div>
     <div class="sum">${esc(summarize(p))}</div>
-    <div class="meta">${p.freq ? `${esc(p.freq)} · ` : ''}via ${esc(p.via)}${p.device ? ` · ${esc(p.device)}` : ''}${p.gated_by ? ` · gated by ${esc(p.gated_by)}` : ''}${p.voice?.clip ? ` · <a href="/clips/${encodeURIComponent(p.voice.clip)}" target="_blank">▶ audio</a>` : ''}</div>
+    ${p.sstv?.image ? `<a href="/sstv/${encodeURIComponent(p.sstv.image)}" target="_blank" class="sstvpic"><img src="/sstv/${encodeURIComponent(p.sstv.image)}" alt="SSTV picture" loading="lazy"></a>` : ''}
+    <div class="meta">${p.voice?.tone ? `${esc(p.voice.tone.startsWith('DCS') ? p.voice.tone : 'PL ' + p.voice.tone)} · ` : ''}${p.freq ? `${esc(p.freq)} · ` : ''}via ${esc(p.via)}${p.device ? ` · ${esc(p.device)}` : ''}${p.gated_by ? ` · gated by ${esc(p.gated_by)}` : ''}${p.voice?.clip ? ` · <a href="/clips/${encodeURIComponent(p.voice.clip)}" target="_blank">▶ audio</a>` : ''}</div>
     <div class="raw">${esc(p.raw)}</div></div>`;
 }
 function stationRow(s) {
@@ -1480,6 +1531,7 @@ async function tick() {
   $('loop').dataset.on = d.loopback ? '1' : '';
   paintSquelch(d.squelch);
   paintRadio(d.radio);
+  sstvRx = d.sstv || null;
   if (d.home && (!home || d.home[0] !== home[0] || d.home[1] !== home[1])) {
     home = d.home; store.set('aprs.home', home); drawHome();
     if (first) { map.setView(home, 10); fitted = true; }

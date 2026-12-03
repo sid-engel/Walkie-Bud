@@ -74,7 +74,7 @@ function render() {
   for (const t of rows) {
     const d = new Date(t.ts * 1000), dl = d.toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' });
     if (dl !== day) { day = dl; html += `<div class="day">${esc(dl)}</div>`; }
-    html += `<div class="msg"><div class="top">${t.call ? `<span class="who">${who(t.call, t.op)}</span>${t.to ? `<span>→ ${who(t.to, t.to_op)}</span>` : ''}` : ''}<span class="f">${esc(t.freq || '?')}</span>
+    html += `<div class="msg"><div class="top">${t.call ? `<span class="who">${who(t.call, t.op)}</span>${t.to ? `<span>→ ${who(t.to, t.to_op)}</span>` : ''}` : ''}<span class="f">${esc(t.freq || '?')}</span>${t.tone ? `<span class="f" title="Sub-audible tone sent under this transmission">${esc(t.tone.startsWith('DCS') ? t.tone : 'PL ' + t.tone)}</span>` : ''}
       <span>${d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', second:'2-digit' })}</span><span>${t.secs}s</span>${quality(t)}
       ${t.clip ? `<button data-clip="${esc(t.clip)}" class="${t.clip === playingClip ? 'on' : ''}" title="Play the original audio; click again to stop">${t.clip === playingClip ? '■ Stop' : '▶ Play'}</button>` : ''}</div>
       <div class="text${t.text ? '' : ' none'}" title="${esc(t.draft != null ? `Quick transcript: ${t.draft}` : '')}">${t.text ? esc(t.text) : 'No words (large model): probably noise'}</div></div>`;

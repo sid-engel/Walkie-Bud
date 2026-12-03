@@ -13,7 +13,9 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
  Baofeng ──audio cable──▶ laptop jack ──▶ PipeWire ─┬─▶ Direwolf ch 0 (AX.25: APRS, ISS, packet) ──┐
                                                     ├─▶ Direwolf ch 1 (EAS / NOAA alert headers) ─┤ KISS :8001
                                                     ├─▶ eot.py   (railroad end-of-train) ──────────┤
-                                                    ├─▶ morse.py (repeater Morse IDs) ─────────────┼─▶ aprs_map.py ─▶ web UI :8073
+                                                    ├─▶ morse.py (repeater Morse IDs) ─────────────┤
+                                                    ├─▶ tones.py (DTMF, CTCSS / DCS) ──────────────┼─▶ aprs_map.py ─▶ web UI :8073
+                                                    ├─▶ sstv.py  (SSTV pictures, e.g. the ISS) ────┤
                                                     ├─▶ voice.py ─▶ Whisper (speech to text) ──────┤
                                                     └─▶ squelch.py ─▶ laptop speaker / phone ──────┘
 ```
@@ -31,6 +33,14 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
 - **Railroad end-of-train (EOT) telemetry** (457.9375 MHz): brake-pipe pressure, motion and battery status from
   the box on the last car of passing trains. Frames are BCH-checked, so static never produces fake trains.
 - **Repeater Morse IDs**: the callsign a repeater sends in CW every few minutes, with speed and tone.
+- **Touch-tone (DTMF) digits**: repeater control and autopatch codes, logged as one sequence (e.g. `*73#`).
+  Strict checks keep voice from passing as digits.
+- **CTCSS (PL) tones and DCS codes**: the sub-audible tone a station sends under its voice, logged once per
+  frequency and tone every 30 minutes and shown on each voice transmission it was heard under ("PL 100.0 Hz").
+  DCS is shown as a pair such as `023N / 047I`, because the radio's audio polarity can't be known. Many radios
+  filter these tones out of the speaker audio; if yours does, nothing is shown.
+- **SSTV pictures**, such as the ones the ISS sends on 145.800 MHz during ARISS events (PD120/PD180), plus Robot 36,
+  Martin and Scottie modes. Each picture appears in the feed; the map card shows progress while one is coming in.
 - **Feed** of everything decoded, sortable by time, frequency, type or name and filterable to one frequency.
   Side tabs for **Stations**, **Messages**, **Weather**, a **Nets** schedule and the **Reception** scorecard.
   **Days** (in the ⚙ menu) limits the view to recent history; by default everything ever logged is shown.
@@ -109,7 +119,7 @@ The header keeps only the essentials in view: the channel picker, **Stop / Start
   - **🚨 Alarm** switches the disconnect alarm on or off.
   - **🏠 Home** sets the point used for distances and the flight overlay (click the map to place it).
   - **Days** limits the map and lists to recent history.
-  - **🗑 Clear** deletes all logged packets, transcripts, audio clips, lookups and the reception scorecard. Settings
+  - **🗑 Clear** deletes all logged packets, transcripts, audio clips, SSTV pictures, lookups and the reception scorecard. Settings
     are kept.
 - **⏸ Stop / ▶ Start** pauses every decoder without stopping the web UI.
 
@@ -203,7 +213,8 @@ The header keeps only the essentials in view: the channel picker, **Stop / Start
   run all the time, and everything they log is stamped with the dropdown's frequency.
 - **Squelch slider:** 3 is a good start on AM airband; 5 suits FM. Raise it if hiss gets through, lower it if weak
   transmissions get cut.
-- **Nets** are the best source of voice traffic. The Nets tab lists the week's schedule.
+- **Nets** are the best source of voice traffic. The Nets tab lists the week's schedule, and a card pops up over the
+  map 15 minutes before each net (with a **Tune** button) until 10 minutes after it starts. ✕ hides it for that net.
 - **Antenna placement matters more than any setting.** Weak packets decoded only sometimes are almost always a
   signal-strength problem, not a decoder problem. Add a placement in the Reception tab each time you move the antenna,
   and compare decodes per hour after a few hours on APRS.
@@ -233,7 +244,7 @@ Voice vocabulary hints by frequency live in `voice.py`, and EAS county names in 
 
 ```
 aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_SOURCE]
-            [--speaker] [--no-eot] [--no-morse] [--no-voice] [--hours N] [--log FILE]
+            [--speaker] [--no-eot] [--no-morse] [--no-tones] [--no-sstv] [--no-voice] [--hours N] [--log FILE]
             [--kiss-host 127.0.0.1] [--kiss-port 8001]
 ```
 
@@ -252,6 +263,8 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `squelch.py` | Software squelch, hiss reduction and boost for the speaker and Listen stream |
 | `eot.py` | Railroad end-of-train decoder |
 | `morse.py` | Morse / CW decoder |
+| `tones.py` | DTMF, CTCSS and DCS decoders |
+| `sstv.py` | SSTV picture decoder (PD, Robot 36, Martin, Scottie) |
 | `same.py` | EAS SAME header parser |
 | `reception.py` | Reception scorecard: listening time and reach per antenna placement |
 | `index.html` | Main web UI: map, feed, tabs, controls, channel presets |
@@ -259,7 +272,7 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `config.example.json` | Example settings |
 
 Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
-`logs/voice/` (the last 300 audio clips), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
+`logs/voice/` (the last 300 audio clips), `logs/sstv/` (the last 200 SSTV pictures), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
 listening), `operators.json` (FCC name cache, refreshed every
 30 days; only name, license class and city are kept) and `airports.json` (OurAirports cache).
 

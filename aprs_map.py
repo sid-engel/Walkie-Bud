@@ -36,6 +36,18 @@ except ImportError as e:  # numpy missing: everything else still works
     print(f"railroad EOT decoder disabled: {e}")
 
 try:
+    import tones
+except ImportError as e:
+    tones = None
+    print(f"tone decoders (DTMF, CTCSS, DCS) disabled: {e}")
+
+try:
+    import sstv
+except ImportError as e:
+    sstv = None
+    print(f"SSTV decoder disabled: {e}")
+
+try:
     import morse
 except ImportError as e:
     morse = None
@@ -57,6 +69,9 @@ HERE = Path(__file__).parent
 LOG = HERE / "packets.jsonl"
 TRANSCRIPTS = HERE / "transcripts.jsonl"  # voice log, one transcribed transmission per line
 CLIPS = HERE / "logs" / "voice"            # the audio of each transcribed transmission
+SSTV_DIR = HERE / "logs" / "sstv"          # decoded SSTV pictures
+KEEP_PICTURES = 200
+TONE_EVERY = 30 * 60  # log a frequency's CTCSS tone / DCS code at most this often (it's on every transmission)
 LISTEN_LOG = HERE / "logs" / "listening.jsonl"  # a line a minute while listening, for the reception scorecard
 DW_LOG = HERE / "logs" / "direwolf.log"    # start.sh tees Direwolf's output here
 KEEP_CLIPS = 300
@@ -73,6 +88,7 @@ lock = threading.Lock()
 FREQ = "144.390 MHz"
 # running state shown in the UI; None = unavailable
 decoders = {"direwolf": False, "eot": False if eot else None, "morse": False if morse else None,
+            "tones": False if tones else None, "sstv": False if sstv else None,
             "voice": False if voice and shutil.which("voxtype") else None}
 transcripts = []  # voice log entries, newest last; "id" increments like packet seq
 listening = threading.Event()  # cleared by the web UI's Stop button: decoders release the audio, nothing is logged
@@ -316,7 +332,7 @@ def classify(p):
 FIELDS = ("from", "name", "to", "via", "format", "comment", "device", "symbol", "symbol_table", "symbol_name",
           "lat", "lon", "speed", "course", "alt", "mtype", "weather", "status", "message", "addressee", "msgno",
           "response", "bid", "alive", "telemetry", "tparm", "tunit", "teqns", "phg_range", "gated_by", "error",
-          "eas", "eot", "morse", "voice")
+          "eas", "eot", "morse", "voice", "dtmf", "tone", "sstv")
 CALLSIGN = re.compile(r"\b[A-Z]{1,2}\d[A-Z]{1,4}\b")
 
 
@@ -363,6 +379,21 @@ def describe_morse(r):
                  format="morse", message=r["text"], morse={k: r.get(k) for k in ("text", "freq", "wpm", "hz")})
 
 
+def describe_dtmf(r):
+    return blank(r["ts"], f"DTMF {r.get('freq') or '?'}: {r['text']}", "dtmf", r["text"], format="dtmf",
+                 message=r["text"], dtmf={k: r.get(k) for k in ("text", "freq")})
+
+
+def describe_tone(r):
+    return blank(r["ts"], f"TONE {r.get('freq') or '?'}: {r['tone']}", "tone", r["tone"], format="tone",
+                 message=r["tone"], tone={k: r.get(k) for k in ("tone", "freq", "secs")})
+
+
+def describe_sstv(r):
+    return blank(r["ts"], f"SSTV {r.get('freq') or '?'}: {r['mode']} picture", "sstv", r["mode"], format="sstv",
+                 message=f"{r['mode']} picture", sstv={k: r.get(k) for k in ("mode", "image", "lock", "freq")})
+
+
 SIGN_OFF = re.compile(r"\b(?:this is|de|it's|from)[\s,]+([A-Z]{1,2}\d[A-Z]{1,4})\b", re.I)
 
 
@@ -379,7 +410,7 @@ def describe_voice(r):
     """A transcribed voice transmission, filed under the callsign of whoever is talking (if they said it)."""
     me, called = speakers(r["text"])
     return blank(r["ts"], f"VOICE {r.get('freq') or '?'}: {r['text']}", "voice", me or "Voice", to=called,
-                 format="voice", message=r["text"], voice={k: r.get(k) for k in ("text", "freq", "secs", "clip")})
+                 format="voice", message=r["text"], voice={k: r.get(k) for k in ("text", "freq", "secs", "clip", "tone")})
 
 
 def from_log(r):
@@ -391,6 +422,8 @@ def from_log(r):
         rec = describe_morse(r)
     elif r.get("kind") == "voice":
         rec = describe_voice(r)
+    elif r.get("kind") in ("dtmf", "tone", "sstv"):
+        rec = {"dtmf": describe_dtmf, "tone": describe_tone, "sstv": describe_sstv}[r["kind"]](r)
     elif r.get("ftype"):
         rec = describe_frame(r["raw"].encode("latin-1"), r["ftype"], r["ts"])
     else:
@@ -452,7 +485,7 @@ def ingest(rec):
         packets.append(rec)
         del packets[:-50000]
         # end-of-alert markers aren't a station, nor is speech that names no callsign
-        if dup or (rec.get("eas") or {}).get("end") or (cat == "voice" and name == "Voice"):
+        if dup or (rec.get("eas") or {}).get("end") or (cat == "voice" and name == "Voice") or cat in ("dtmf", "tone", "sstv"):
             return rec
         st = stations.setdefault(name, {"call": name, "trail": [], "count": 0, "cat": cat})
         # messages, status and telemetry come from a station but don't say what kind it is
@@ -590,6 +623,44 @@ def morse_loop(source):
     morse.listen(source, lambda text, wpm, hz, ts: log_and_ingest(
         {"ts": ts, "kind": "morse", "text": text, "freq": tuned_freq(), "wpm": wpm, "hz": hz}),
         lambda ok: decoders.update(morse=ok), listening.is_set)
+
+
+tone_now = {"tone": None}    # CTCSS tone / DCS code under the transmission being heard right now (tones.py)
+recent_tones = []            # [(start, end, label)] of the last 10 minutes, for tagging voice transmissions
+tone_logged = {}             # (freq, label) -> when it was last logged
+sstv_now = {"sstv": None}    # (mode, share received) while an SSTV picture is coming in
+
+
+def tones_loop(source):
+    def dtmf(digits, ts):
+        log_and_ingest({"ts": ts, "kind": "dtmf", "text": digits})
+
+    def tone(label, start, secs):
+        now = time.time()
+        recent_tones.append((start, start + secs, label))
+        recent_tones[:] = [t for t in recent_tones if t[1] > now - 600]
+        key = (tuned_freq(), label)
+        if now - tone_logged.get(key, 0) >= TONE_EVERY:  # once per frequency and tone, not on every transmission
+            tone_logged[key] = now
+            log_and_ingest({"ts": start, "kind": "tone", "tone": label, "secs": secs})
+    tones.listen(source, dtmf, tone, lambda ok: decoders.update(tones=ok), listening.is_set, now=tone_now)
+
+
+def tone_during(ts, secs):
+    """The CTCSS tone or DCS code heard under a transmission from ts for secs, if any."""
+    best = max(((min(e, ts + secs) - max(s, ts), label) for s, e, label in recent_tones), default=(0, None))
+    return best[1] if best[0] >= min(1.0, secs / 2) else tone_now["tone"]
+
+
+def sstv_loop(source):
+    def picture(mode, data, ts, lock):
+        SSTV_DIR.mkdir(parents=True, exist_ok=True)
+        name = time.strftime("%Y%m%d-%H%M%S", time.localtime(ts)) + f"-{mode}.png"
+        (SSTV_DIR / name).write_bytes(data)
+        for old in sorted(SSTV_DIR.glob("*.png"))[:-KEEP_PICTURES]:
+            old.unlink(missing_ok=True)
+        log_and_ingest({"ts": ts, "kind": "sstv", "mode": mode, "image": name, "lock": round(lock, 2)})
+    sstv.listen(source, picture, lambda ok: decoders.update(sstv=ok), listening.is_set, now=sstv_now)
 
 
 def watch_loop(source):
@@ -760,6 +831,8 @@ def voice_loop(source):
                 (CLIPS / clip).unlink(missing_ok=True)
             return
         entry = {"ts": ts, "text": text, "freq": freq, "secs": secs, "clip": clip}
+        if tones and (pl := tone_during(ts, secs)):
+            entry["tone"] = pl
         entry["call"], entry["to"] = speakers(text)
         for call in filter(None, (entry["call"], entry["to"])):
             want_operator(call)
@@ -799,7 +872,7 @@ def loopback(on=None):
 
 
 STATUS_GROUPS = {"APRS": None, "packet": ("packet",), "EAS": ("eas",), "train": ("train",), "Morse": ("morse",),
-                 "voice": ("voice",)}
+                 "voice": ("voice",), "DTMF": ("dtmf",), "tone": ("tone",), "SSTV": ("sstv",)}
 
 
 def status_loop():
@@ -818,7 +891,7 @@ def status_loop():
             print(f"[status] can't write {LISTEN_LOG}: {e}")
         state = " ".join(f"{name} {'✓' if decoders[k] else '✗' if decoders[k] is False else '-'}"
                          for k, name in (("direwolf", "Direwolf"), ("eot", "train"), ("morse", "Morse"),
-                                         ("voice", "voice")))
+                                         ("tones", "tones"), ("sstv", "SSTV"), ("voice", "voice")))
         if voice and decoders["voice"] is not None:
             busy = "transcribing" if voice.whisper["busy"] else "idle"
             state += f" (Whisper {busy}, {voice.whisper['queued']} queued"
@@ -830,7 +903,7 @@ def status_loop():
         heard = []
         for name, cats in STATUS_GROUPS.items():
             n = sum((p["cat"] in cats) if cats else
-                    p["cat"] not in ("packet", "eas", "train", "morse", "voice") for p in recent)
+                    p["cat"] not in ("packet", "eas", "train", "morse", "voice", "dtmf", "tone", "sstv") for p in recent)
             heard.append(f"{n} {name}")
         print(f"[status] {time.strftime('%H:%M')} · tuned {tuned_freq()} · {state} · last 5 min: {', '.join(heard)}")
 
@@ -1089,6 +1162,10 @@ def clear_all():
         TRANSCRIPTS.write_text("")
     for clip in CLIPS.glob("*.wav"):
         clip.unlink()
+    for pic in SSTV_DIR.glob("*.png"):
+        pic.unlink()
+    tone_logged.clear()
+    recent_tones.clear()
     with ops_cv:
         ops.clear()
         ops_pending.clear()
@@ -1124,6 +1201,8 @@ class Handler(BaseHTTPRequestHandler):
             ctype = "application/json"
         elif re.fullmatch(r"/clips/\d{8}-\d{6}-\d{3}\.wav", url.path) and (CLIPS / url.path[7:]).exists():
             body, ctype = (CLIPS / url.path[7:]).read_bytes(), "audio/wav"
+        elif re.fullmatch(r"/sstv/\d{8}-\d{6}-\w+\.png", url.path) and (SSTV_DIR / url.path[6:]).exists():
+            body, ctype = (SSTV_DIR / url.path[6:]).read_bytes(), "image/png"
         elif url.path == "/api/squelch":
             body, ctype = json.dumps(squelch_state()).encode(), "application/json"
         elif url.path == "/api/listen":
@@ -1155,6 +1234,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "home": cfg.get("home"), "target": cfg.get("target"), "squelch": squelch_state(),
                                    "decoders": decoders, "stations": sts,
                                    "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
+                                   "sstv": sstv_now["sstv"],
                                    "packets": [p for p in packets if p["id"] > since]},
                                   default=str).encode()
             ctype = "application/json"
@@ -1316,6 +1396,8 @@ def main():
     ap.add_argument("--no-eot", action="store_true", help="don't run the railroad EOT decoder")
     ap.add_argument("--no-morse", action="store_true", help="don't run the Morse decoder")
     ap.add_argument("--no-voice", action="store_true", help="don't transcribe voice")
+    ap.add_argument("--no-tones", action="store_true", help="don't run the DTMF / CTCSS / DCS decoders")
+    ap.add_argument("--no-sstv", action="store_true", help="don't run the SSTV picture decoder")
     ap.add_argument("--speaker", action="store_true", help="play the radio on the laptop speaker (software squelch)")
     args = ap.parse_args()
     LOG, FREQ = args.log, args.freq
@@ -1358,6 +1440,14 @@ def main():
         threading.Thread(target=morse_loop, args=(args.source,), daemon=True).start()
     elif morse:
         decoders["morse"] = None
+    if tones and not args.no_tones:
+        threading.Thread(target=tones_loop, args=(args.source,), daemon=True).start()
+    elif tones:
+        decoders["tones"] = None
+    if sstv and not args.no_sstv:
+        threading.Thread(target=sstv_loop, args=(args.source,), daemon=True).start()
+    elif sstv:
+        decoders["sstv"] = None
     if decoders["voice"] is not None and not args.no_voice:
         threading.Thread(target=voice_loop, args=(args.source,), daemon=True).start()
     else:
