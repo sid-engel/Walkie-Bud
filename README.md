@@ -65,6 +65,9 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
   [adsb.fi](https://adsb.fi) (with [adsb.lol](https://adsb.lol) as fallback). Fetched over the internet, not
   received by the radio.
 - Turns on by itself when you tune to airband, so you can see who is talking.
+- **Who's talking**: when a transcript names a flight ("United 2002", "Skyhawk 345 Alpha Bravo") and exactly one
+  plane on the map fits, the plane gets a ring and the feed entry a ✈ chip that jumps to it. Best effort: unclear
+  or ambiguous transcripts are simply left unmatched.
 - Smooth dead-reckoned movement between updates; emergency squawks in red.
 - Click a plane for airline, radio callsign, aircraft type, origin (from its own track history), destination
   (from the flight schedule, only when it agrees with the real takeoff point), a progress bar and a rough ETA.

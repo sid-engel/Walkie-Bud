@@ -83,6 +83,14 @@
   .planelbl { font-weight:500; font-size:10px; padding:0 3px; opacity:.85; }
   .plane .planelbl { position:absolute; left:23px; top:3px; pointer-events:none; }
   #map.far .planelbl { display:none; }
+  .plane.talking::before { content:''; position:absolute; left:-6px; top:-6px; width:30px; height:30px; border-radius:50%;
+    border:2px solid #db61a2; pointer-events:none; animation:talkring 1.2s ease-out infinite; }
+  .plane.talking.maybe::before { border-style:dashed; }
+  .plane.talking .planelbl { border-color:#db61a2; opacity:1; }
+  @keyframes talkring { from { transform:scale(.6); opacity:1; } to { transform:scale(1.5); opacity:0; } }
+  .planehit { font-size:11px; padding:0 6px; border-radius:4px; border:1px solid #db61a2; background:color-mix(in srgb, #db61a2 15%, transparent); color:var(--fg); cursor:pointer; }
+  .planehit.maybe { border-style:dashed; }
+  .heard { margin:4px 0; padding:3px 6px; border-left:3px solid #db61a2; background:color-mix(in srgb, #db61a2 10%, transparent); }
   .prog { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:5px 0 2px; }
   .prog i { display:block; height:100%; background:var(--accent); }
   .route { margin:4px 0; padding:4px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
@@ -840,6 +848,7 @@ function planePopup(a) {
   const who = i.op ? i.op[0] : i.code ? `Operator code ${i.code}` : i.kind === 'military' ? 'Military' : 'Private or general aviation';
   return `<div class="call">✈ ${esc(call || a.r || a.hex)} <span class="badge" style="--c:${kc}">${esc(kl)}</span></div>
     <div><b>${esc(who)}</b>${i.radio ? ` · on the radio: “${esc(i.radio)}”` : ''}</div>
+    ${heardHtml(a)}
     <div>${esc(i.model || a.t || 'Type unknown')}${i.size ? ` · ${esc(i.size)}` : ''}</div>
     <div>📍 ${distTo(a.lat, a.lon) ? `<b>${esc(distText(a).replace(' of you', ''))}</b> of home` : 'Set 🏠 Home to see its distance'}</div>
     ${routeHtml(a)}
@@ -881,6 +890,7 @@ async function pollPlanes() {
   $('planes').textContent = `✈ ${d.ac.length} planes`;
   $('planes').title = d.error ? `Aircraft feed failed: ${d.error}` :
     `${d.ac.length} aircraft within 60 nm (ADS-B from ${d.source}, via the internet, not the radio). Labels: callsign and altitude in hundreds of feet. Click to hide`;
+  listenForPlanes();
 }
 function paintPlanes() {
   const auto = isAirband();
@@ -899,6 +909,130 @@ function paintPlanes() {
   }
 }
 $('planes').onclick = () => { planesPref = !planeLayer._map; paintPlanes(); };
+// ---------- who's talking: flight callsigns heard in airband transcripts, matched to planes on ADS-B ----------
+// Best effort only. AM transcripts are rough, so a transcript is tied to a plane only when what was said fits exactly
+// one plane in the current list ("United 2002" -> UAL2002); one digit off, or extra digits run on, counts as
+// "probably". No match means nothing is shown; nothing else depends on it.
+const TALK_SECS = 90, MATCH_WINDOW = 20 * 60;
+const planeHits = {}, talking = {};  // feed packet id -> [hit]; plane hex -> { ts, text, freq, clip, sure, live }
+const ALIASES = { FFT:['frontier'], SKW:['sky west'], JBU:['jet blue'], FDX:['fed ex'], UPS:['u p s'], NKS:['spirit'],
+  ASH:['air shuttle'], AMX:['aero mexico'], ICE:['ice air'], LYM:['keylime'] };
+const TELEPHONY = Object.entries(OPERATORS).flatMap(([code, op]) => [op[1], ...(ALIASES[code] || [])]
+  .map(name => [code, name.toLowerCase().split(/[\s-]+/)])).sort((a, b) => b[1].length - a[1].length);
+const NUMS = new Map(Object.entries({ zero:'0', oh:'0', one:'1', two:'2', three:'3', tree:'3', four:'4', five:'5', fife:'5',
+  six:'6', seven:'7', eight:'8', nine:'9', niner:'9', ten:'10', eleven:'11', twelve:'12', thirteen:'13', fourteen:'14',
+  fifteen:'15', sixteen:'16', seventeen:'17', eighteen:'18', nineteen:'19' }));
+const TENS = new Map(Object.entries({ twenty:'2', thirty:'3', forty:'4', fifty:'5', sixty:'6', seventy:'7', eighty:'8', ninety:'9' }));
+const NATO = new Map(('alpha alfa bravo charlie delta echo foxtrot golf hotel india juliet juliett kilo lima mike november ' +
+  'oscar papa quebec romeo sierra tango uniform victor whiskey whisky xray yankee zulu').split(' ').map(x => [x, x[0].toUpperCase()]));
+// GA pilots use the type and the last few characters of the registration: "Skyhawk 345 Alpha Bravo"
+const GA_WORDS = new Set(['cessna', 'skyhawk', 'skylane', 'piper', 'cherokee', 'archer', 'warrior', 'cirrus', 'bonanza', 'baron',
+  'mooney', 'diamond', 'citation', 'experimental', 'husky', 'seneca', 'saratoga', 'seminole', 'pilatus', 'helicopter']);
+const TYPE_NUMBERS = new Set(['150', '152', '172', '182', '206', '210', '310', '340', '414', '421']);  // "Cessna 172" is a model
+// Digits (and phonetic letters) said from word i on -> [string, index after]. Airline numbers are digits then at
+// most a letter or two; registrations mix them.
+function spoken(w, i, mixed) {
+  let s = '', j = i;
+  for (; j < w.length && s.length < 8; j++) {
+    const t = w[j], next = NUMS.get(w[j + 1]), letter = NATO.get(t);
+    let add = null, skip = 0;
+    if (/^\d+[a-z]{0,2}$/.test(t)) add = t.toUpperCase();
+    else if (NUMS.has(t) && (s || t !== 'oh')) add = NUMS.get(t);
+    else if (TENS.has(t)) { const one = next?.length === 1 && next !== '0'; add = TENS.get(t) + (one ? next : '0'); skip = +one; }
+    else if (t === 'hundred' && s) add = next || TENS.has(w[j + 1]) || /^\d/.test(w[j + 1] || '') ? '' : '00';
+    else if (letter && (mixed || s)) add = letter;
+    if (add === null || (!mixed && /[A-Z]$/.test(s) && /\d/.test(add))) break;
+    s += add; j += skip;
+  }
+  return [s, j];
+}
+function heardCalls(text) {  // callsigns in a transcript: { code, num } airline, { reg } full N-number, { suffix } GA short form
+  const w = text.toLowerCase().replace(/(\d),(\d{3})\b/g, '$1$2').replace(/x-ray/g, 'xray').match(/[a-z0-9]+|[,.;:!?]/g) || [], out = [];
+  for (let i = 0; i < w.length; i++) {
+    const t = w[i], tel = TELEPHONY.find(([, name]) => name.every((x, k) => w[i + k] === x));
+    if (tel) {
+      const [num, j] = spoken(w, i + tel[1].length, false);
+      if (/^\d/.test(num)) { out.push({ code: tel[0], num: num.replace(/^0+/, ''), said: w.slice(i, j).join(' ') }); i = j - 1; }
+    } else if (t === 'november' || GA_WORDS.has(t)) {
+      const [s, j] = spoken(w, i + 1, true), said = w.slice(i, j).join(' ');
+      if (t === 'november' && /^\d/.test(s)) out.push({ reg: 'N' + s, said });
+      else if (t !== 'november' && s.length >= 2 && s.length <= 5 && !TYPE_NUMBERS.has(s)) out.push({ suffix: s, said });
+      if (s) i = j - 1;
+    } else if (/^n\d[0-9a-z]{1,4}$/.test(t)) out.push({ reg: t.toUpperCase(), said: t.toUpperCase() });
+  }
+  return out;
+}
+function oneOff(a, b) {  // exactly one character changed, added or dropped
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+const regOf = a => (a.r || '').replace(/-/g, '').toUpperCase();
+function matchCall(c) {  // -> { a, sure } when exactly one plane fits the best tier that fits any
+  let tiers;
+  if (c.code) {
+    const n = a => planeInfo(a).call.slice(3).replace(/^0+/, ''), ps = planeData.filter(a => planeInfo(a).code === c.code);
+    tiers = [[ps.filter(a => n(a) === c.num), true],
+      [ps.filter(a => n(a).length >= 3 && c.num.length > n(a).length && c.num.startsWith(n(a))), false],  // ran on into the next number
+      [ps.filter(a => c.num.length >= 3 && oneOff(n(a), c.num)), false]];
+  } else if (c.reg) {
+    tiers = [[planeData.filter(a => regOf(a) === c.reg), true], [planeData.filter(a => c.reg.length >= 4 && oneOff(regOf(a), c.reg)), false]];
+  } else {
+    const fits = planeData.filter(a => regOf(a).startsWith('N') && regOf(a).endsWith(c.suffix));
+    tiers = [[fits, c.suffix.length >= 4 || /[A-Z]/.test(c.suffix)]];
+  }
+  for (const [hits, sure] of tiers) if (hits.length) return hits.length === 1 ? { a: hits[0], sure } : null;  // several fit: don't guess
+  return null;
+}
+function matchVoice(text) {
+  const seen = new Set();
+  return heardCalls(text).map(c => ({ ...matchCall(c), said: c.said })).filter(h => h.a && !seen.has(h.a.hex) && seen.add(h.a.hex));
+}
+const airbandFreq = f => { const x = parseFloat(f); return x >= 108 && x < 137; };
+const hitList = hits => hits.map(h => ({ hex: h.a.hex, call: planeInfo(h.a).call || h.a.r || h.a.hex, sure: h.sure, said: h.said }));
+function listenForPlanes() {  // after each plane poll and feed tick
+  if (!planeLayer._map || !planeData.length) return;
+  const now = Date.now() / 1000;
+  let changed = false;
+  for (let k = allFeed.length - 1; k >= 0 && allFeed[k].ts > now - MATCH_WINDOW; k--) {
+    const p = allFeed[k], freq = p.voice?.freq || p.freq;
+    if (p.cat !== 'voice' || planeHits[p.id] || !airbandFreq(freq)) continue;
+    const hits = matchVoice(p.message || '');
+    if (!hits.length) continue;  // retried each poll while recent, in case the plane wasn't listed yet
+    planeHits[p.id] = hitList(hits); changed = true;
+    for (const h of hits) {
+      const t = talking[h.a.hex];
+      if (!t || t.live || t.ts <= p.ts) talking[h.a.hex] = { ts: p.ts, text: p.message, freq, clip: p.voice?.clip, sure: h.sure };
+    }
+  }
+  for (const v of liveVoice) if (airbandFreq(v.freq)) for (const h of matchVoice(v.text || ''))
+    talking[h.a.hex] = { ts: now, text: v.text, freq: v.freq, sure: h.sure, live: true };
+  paintTalking();
+  if (changed) render();
+}
+function paintTalking() {  // a ring around planes heard in the last TALK_SECS (dashed when only probably them)
+  const now = Date.now() / 1000;
+  for (const [hex, m] of Object.entries(planeMarkers)) {
+    const t = talking[hex], on = !!t && now - t.ts < TALK_SECS, el = m.getElement();
+    if (m.talkingOn !== on) { m.setZIndexOffset(on ? 1000 : -200); m.talkingOn = on; }
+    el?.classList.toggle('talking', on); el?.classList.toggle('maybe', on && !t.sure);
+  }
+}
+function heardHtml(a) {
+  const t = talking[a.hex];
+  if (!t) return '';
+  return `<div class="heard">🗣 ${t.live ? 'Talking now' : `Heard ${clockTime(t.ts)}`}${t.freq ? ` on ${esc(t.freq)}` : ''}${t.sure ? '' : ' <span class="meta">(probably this plane)</span>'}:
+    “${esc(t.text)}”${t.clip ? ` <a href="/clips/${encodeURIComponent(t.clip)}" target="_blank">▶ audio</a>` : ''}</div>`;
+}
+const hitButtons = hits => hits.map(h => `<button class="planehit${h.sure ? '' : ' maybe'}" data-hex="${esc(h.hex)}" title="${h.sure ?
+  `Heard “${esc(h.said)}”: ${esc(h.call)} on ADS-B. Click to show it on the map` :
+  `Probably ${esc(h.call)}: heard “${esc(h.said)}”, the only close match on ADS-B. Click to show it on the map`}">✈ ${esc(h.call)}${h.sure ? '' : '?'}</button>`).join('');
+function showPlane(hex) {
+  const m = planeMarkers[hex];
+  if (!m) return false;
+  map.setView(m.getLatLng(), Math.max(map.getZoom(), 10)); m.openPopup();
+  return true;
+}
 const zoomLabels = () => $('map').classList.toggle('far', map.getZoom() < 10);
 map.on('zoomend', zoomLabels); zoomLabels();
 map.on('click', e => {
@@ -1012,7 +1146,7 @@ function chipsHtml(counts) {
 function feedRow(p) {
   const c = CATS[p.cat] || CATS.other;
   return `<div class="row${p.dup ? ' dup' : ''}${p.cat === 'emergency' || isWarning(p) ? ' emergency' : ''}${opened.has(p.id) ? ' open' : ''}" data-id="${p.id}" data-name="${esc(p.name)}" style="--c:${c.c}">
-    <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${p.dup ? '<span class="meta">repeat</span>' : ''}
+    <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${p.dup ? '<span class="meta">repeat</span>' : ''}${planeHits[p.id] ? hitButtons(planeHits[p.id]) : ''}
       <span class="time" title="${new Date(p.ts*1000).toLocaleString()}">${clock(p.ts)}</span></div>
     <div class="sum">${esc(summarize(p))}</div>
     <div class="meta">${p.freq ? `${esc(p.freq)} · ` : ''}via ${esc(p.via)}${p.device ? ` · ${esc(p.device)}` : ''}${p.gated_by ? ` · gated by ${esc(p.gated_by)}` : ''}${p.voice?.clip ? ` · <a href="/clips/${encodeURIComponent(p.voice.clip)}" target="_blank">▶ audio</a>` : ''}</div>
@@ -1047,7 +1181,7 @@ function paintFeedFreqs(pool) {
 let liveVoice = [];
 function liveRow(t) {
   return `<div class="row live" style="--c:${CATS.voice.c}">
-    <div class="top"><span>${CATS.voice.icon}</span><span class="call">${esc(t.call || t.freq || 'Voice')}</span>${t.call && opName(stationMap[t.call]) ? `<span class="meta">${esc(opName(stationMap[t.call]))}</span>` : ''}${t.call ? `<span class="meta">${esc(t.freq || '')}</span>` : ''}<span class="livedot">● live</span>
+    <div class="top"><span>${CATS.voice.icon}</span><span class="call">${esc(t.call || t.freq || 'Voice')}</span>${t.call && opName(stationMap[t.call]) ? `<span class="meta">${esc(opName(stationMap[t.call]))}</span>` : ''}${t.call ? `<span class="meta">${esc(t.freq || '')}</span>` : ''}${planeLayer._map && airbandFreq(t.freq) ? hitButtons(hitList(matchVoice(t.text || ''))) : ''}<span class="livedot">● live</span>
       <span class="time" title="Started ${new Date(t.ts*1000).toLocaleString()}">${clock(t.ts)} · ${t.secs}s so far</span></div>
     <div class="sum">“${esc(t.text)}”</div>
     <div class="meta">Still transmitting; this becomes a normal entry when it ends.</div></div>`;
@@ -1101,7 +1235,7 @@ function renderPanes() {
   // Rebuild only when something shown changed (or every 30 s, for the "x min ago" times)
   const key = JSON.stringify([tab, lastSeq, feed.length, q, showDups, $('sort').value, $('fsort').value, feedFreq, filters,
     liveVoice.map(t => t.text), [...opened], selected, days, home, target, serverFreq, running, decoders,
-    Object.values(stationMap).filter(s => s.op).length, Math.floor(Date.now() / 30000)]);
+    Object.values(stationMap).filter(s => s.op).length, Object.keys(planeHits).length, !!planeLayer._map, Math.floor(Date.now() / 30000)]);
   if (key === rendered) return;
   rendered = key;
   const stations = Object.values(stationMap);
@@ -1157,7 +1291,7 @@ async function tick() {
   let d;
   try { d = await (await fetch(`/api/state?since=${lastSeq}`)).json(); }
   catch { $('status').textContent = '⚠ map server offline: start aprs_map.py'; return; }
-  if (d.seq < lastSeq) { allFeed = []; lastSeq = 0; first = true; return tick(); }  // server restarted
+  if (d.seq < lastSeq) { allFeed = []; lastSeq = 0; first = true; for (const k in planeHits) delete planeHits[k]; return tick(); }  // server restarted
   serverFreq = d.freq; target = d.target in TARGETS || d.target === 'custom' ? d.target : null; decoders = d.decoders || {};
   running = d.listening !== false; paintRun(); paintTarget();
   liveVoice = d.live || [];
@@ -1179,6 +1313,7 @@ async function tick() {
   paintStatus();
   updateMap(Object.values(stationMap));
   render();
+  listenForPlanes();
 }
 
 // ---------- radio watchdog ----------
@@ -1378,6 +1513,8 @@ function showTab() {
   document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== tab);
 }
 document.querySelector('aside').addEventListener('click', e => {
+  const ph = e.target.closest('[data-hex]');
+  if (ph) { if (!showPlane(ph.dataset.hex)) ph.title = 'That plane is no longer in the ADS-B list (or ✈ Planes is off)'; return; }
   const r = e.target.closest('.pane .row'); if (!r) return;
   if (r.dataset.id) { const id = +r.dataset.id; opened.has(id) ? opened.delete(id) : opened.add(id); r.classList.toggle('open'); }
   focus(r.dataset.name);
@@ -1388,6 +1525,7 @@ $('clear').onclick = async () => {
   for (const l of Object.values(layers)) { l.m.remove(); l.t.remove(); l.dots.remove(); }
   for (const k in layers) delete layers[k];
   feed = []; stationMap = {}; allFeed = []; allStations = []; opened.clear(); selected = null;
+  for (const k in planeHits) delete planeHits[k];
   await tick();
 };
 showTab(); tick(); setInterval(tick, 3000);
