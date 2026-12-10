@@ -1,0 +1,112 @@
+{
+ "sources": [
+  {
+   "name": "RepeaterBook: N0BVE 145.450 Minnetonka",
+   "url": "https://www.repeaterbook.com/repeaters/details.php?ID=41&state_id=27"
+  },
+  {
+   "name": "Handiham Radio Club nets",
+   "url": "https://handiham.org/wordpress1/?p=18"
+  },
+  {
+   "name": "ARRL Audio News rebroadcast list",
+   "url": "https://www.arrl.org/arrl-audio-news"
+  },
+  {
+   "name": "KB0ULA area nets (Siouxland)",
+   "url": "https://www.qsl.net/kb0ula/nets.htm"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "11:00",
+   "145.450",
+   "Handiham Radio Club net, Twin Cities"
+  ],
+  [
+   "daily",
+   "11:00",
+   "146.685",
+   "Handiham Radio Club net, NX0P near Albert Lea"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "145.450",
+   "Handiham Radio Club Trivia Net, Twin Cities"
+  ],
+  [
+   "Mon",
+   "08:30",
+   "145.450",
+   "The Drive on 45, Minnetonka"
+  ],
+  [
+   "Tue",
+   "08:30",
+   "145.450",
+   "The Drive on 45, Minnetonka"
+  ],
+  [
+   "Wed",
+   "08:30",
+   "145.450",
+   "The Drive on 45, Minnetonka"
+  ],
+  [
+   "Thu",
+   "08:30",
+   "145.450",
+   "The Drive on 45, Minnetonka"
+  ],
+  [
+   "Fri",
+   "08:30",
+   "145.450",
+   "The Drive on 45, Minnetonka"
+  ],
+  [
+   "Sun",
+   "16:00",
+   "145.450",
+   "American Legion ARC net, Minnetonka"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "145.450",
+   "TALARC Chester Bird Post 523 net, Minnetonka"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.450",
+   "Rock County Round Table, Minnetonka repeater"
+  ],
+  [
+   "Sat",
+   "09:30",
+   "145.450",
+   "TCFM Swap Shop, Minnetonka"
+  ],
+  [
+   "Sat",
+   "19:00",
+   "145.450",
+   "Ham Talk, Minnetonka"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.255",
+   "Rochester ARC (ARRL Audio News)"
+  ],
+  [
+   "Tue",
+   "18:45",
+   "146.760",
+   "Worthington ARC net"
+  ]
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "sources": [
+  {
+   "name": "RepeaterBook: BARC 146.670 Towson",
+   "url": "https://www.repeaterbook.com/repeaters/details.php?ID=25&state_id=24"
+  },
+  {
+   "name": "Baltimore Amateur Television Society nets",
+   "url": "https://www.qsl.net/w3bab/netmeet.html"
+  },
+  {
+   "name": "Anne Arundel County ARES/RACES",
+   "url": "https://sites.google.com/site/aacaresraces/information"
+  },
+  {
+   "name": "ARRL Audio News rebroadcast list",
+   "url": "https://www.arrl.org/arrl-audio-news"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "18:30",
+   "146.670",
+   "Baltimore Traffic Net (BARC, Towson)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.670",
+   "Baltimore Amateur Television Society net"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "146.805",
+   "Anne Arundel County ARES 2 m net, Millersville"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "147.075",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "147.075",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "147.105",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "147.105",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "444.400",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "444.400",
+   "Anne Arundel Radio Club (ARRL Audio News)"
+  ]
+ ]
+}

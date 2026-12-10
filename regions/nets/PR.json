@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {"name": "RepeaterBook KP4NET Lares", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=83&state_id=72"}
+  ],
+  "nets": [
+    ["Sat", "19:00", "147.130", "Los Amigos Net, KP4NET Monte del Estado, Lares"]
+  ]
+}

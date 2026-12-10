@@ -1,0 +1,96 @@
+{
+ "sources": [
+  {
+   "name": "Black Diamond ARC nets & schedules (Beckley)",
+   "url": "https://qsl.net/wv8bd/nets.html"
+  },
+  {
+   "name": "WV ARRL section traffic nets (KC8CON, 2003)",
+   "url": "https://www.qsl.net/kc8con/newpage/wvtrafficnets.htm"
+  },
+  {
+   "name": "KC8VAE north-central WV nets (2004)",
+   "url": "https://www.qsl.net/kc8vae/nets.htm"
+  }
+ ],
+ "nets": [
+  [
+   "Fri",
+   "21:00",
+   "145.370",
+   "Black Diamond Service & Information Net (Beckley)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "145.370",
+   "District 7 ARES Net (Raleigh County)"
+  ],
+  [
+   "Mon",
+   "10:30",
+   "146.730",
+   "Pocahontas County Coffee Net"
+  ],
+  [
+   "Wed",
+   "10:30",
+   "146.730",
+   "Pocahontas County Coffee Net"
+  ],
+  [
+   "Fri",
+   "10:30",
+   "146.730",
+   "Pocahontas County Coffee Net"
+  ],
+  [
+   "Tue",
+   "18:45",
+   "147.255",
+   "Eastern Panhandle Traffic Net (EPTN)"
+  ],
+  [
+   "Thu",
+   "18:45",
+   "147.255",
+   "Eastern Panhandle Traffic Net (EPTN)"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "146.760",
+   "Ohio County ARES/RACES/SKYWARN Net"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "444.900",
+   "Barbour County Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "147.210",
+   "Clarksburg Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.685",
+   "Ham Talk Net"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "146.775",
+   "Elkins Net"
+  ],
+  [
+   "Sat",
+   "21:00",
+   "145.370",
+   "Parsons Net"
+  ]
+ ]
+}

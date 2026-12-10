@@ -1,0 +1,162 @@
+{
+ "sources": [
+  {
+   "name": "Columbia ARC (W4CAE) area nets",
+   "url": "https://w4cae.com/area-nets"
+  },
+  {
+   "name": "Kershaw County ARC net",
+   "url": "https://qsl.net/kc4rc/net.html"
+  },
+  {
+   "name": "Lowcountry SKYWARN Net",
+   "url": "https://www.qsl.net/lcecarc/skywarnnet.html"
+  }
+ ],
+ "nets": [
+  [
+   "Mon",
+   "19:30",
+   "147.000",
+   "Little Mountain Repeater Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.775",
+   "Kershaw County ARC Monday Night Net (Fort Jackson)"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.820",
+   "Kershaw County ARC Monday Night Net (Lugoff backup)"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "443.900",
+   "Greenwood Net (UHF)"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "147.255",
+   "Ridge Club Cookie Jar Crew"
+  ],
+  [
+   "Tue",
+   "11:44",
+   "147.000",
+   "Hope 4 Hams"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "145.000",
+   "Absolute Tech Net"
+  ],
+  [
+   "Wed",
+   "09:00",
+   "147.000",
+   "Radio Rag Chew Round-up"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.000",
+   "Radio Rag Chew Round-up"
+  ],
+  [
+   "Thu",
+   "09:00",
+   "146.715",
+   "SC HEART Net, Columbia"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "444.875",
+   "GSP SKYWARN Net, Upstate"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "147.165",
+   "Greenwood Net"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "146.670",
+   "Edisto Amateur Radio Society Net"
+  ],
+  [
+   "Sat",
+   "21:00",
+   "145.190",
+   "6600 Net (Mt. Mitchell repeater)"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "147.330",
+   "Columbia ARC 2-meter Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "145.490",
+   "August Club Net"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "145.490",
+   "August Club Net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "145.490",
+   "August Club Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.490",
+   "August Club Net"
+  ],
+  [
+   "Fri",
+   "20:00",
+   "145.490",
+   "August Club Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "146.790",
+   "Lowcountry SKYWARN Net, CARS linked system (Mt. Pleasant)"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.250",
+   "Lowcountry SKYWARN Net, CARS linked system (Summerville)"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.410",
+   "Lowcountry SKYWARN Net, CARS linked system (Seabrook Island)"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "147.045",
+   "Lowcountry SKYWARN Net, CARS linked system (St. George)"
+  ]
+ ]
+}

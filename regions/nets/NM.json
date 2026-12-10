@@ -1,0 +1,190 @@
+{
+ "sources": [
+  {
+   "name": "ARRL New Mexico section net list (3/2026)",
+   "url": "https://www.arrl-nm.org/wp/wp-content/uploads/2026/03/ARRL-NM-NETS-2.pdf"
+  }
+ ],
+ "nets": [
+  [
+   "Mon",
+   "06:30",
+   "146.850",
+   "Four Corners Breakfast Net (linked NW NM repeaters, Farmington)"
+  ],
+  [
+   "Tue",
+   "06:30",
+   "146.850",
+   "Four Corners Breakfast Net (linked NW NM repeaters, Farmington)"
+  ],
+  [
+   "Wed",
+   "06:30",
+   "146.850",
+   "Four Corners Breakfast Net (linked NW NM repeaters, Farmington)"
+  ],
+  [
+   "Thu",
+   "06:30",
+   "146.850",
+   "Four Corners Breakfast Net (linked NW NM repeaters, Farmington)"
+  ],
+  [
+   "Fri",
+   "06:30",
+   "146.850",
+   "Four Corners Breakfast Net (linked NW NM repeaters, Farmington)"
+  ],
+  [
+   "daily",
+   "08:30",
+   "145.430",
+   "Valencia County ARES Daily Net"
+  ],
+  [
+   "daily",
+   "19:00",
+   "147.320",
+   "The Yucca Net"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "Fri",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "Sat",
+   "19:00",
+   "146.850",
+   "Glynn's Four Corners 2-Meter Net, TOTAH ARC (linked, Farmington)"
+  ],
+  [
+   "daily",
+   "19:30",
+   "443.750",
+   "High Desert Tonight, High Desert ARC"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "444.775",
+   "Los Alamos ARC Net"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "145.330",
+   "Caravan Club Net (also 444.000)"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "444.150",
+   "Lea County Amateur Radio Net"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "147.100",
+   "Sandoval County ARES Net (not 3rd Monday)"
+  ],
+  [
+   "Tue",
+   "18:30",
+   "146.760",
+   "Dona Ana County ARES Net, Caballo Mtn"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.760",
+   "Portales Mountain Net"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "145.330",
+   "Tailgate Tuesday Net, Caravan Club"
+  ],
+  [
+   "Wed",
+   "18:45",
+   "146.640",
+   "Mesilla Valley Radio Club Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.920",
+   "Lincoln County ARES Net, Alto Crest"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.680",
+   "Socorro ARES Net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "145.430",
+   "Valencia County Amateur Radio Association Net"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "145.130",
+   "Bernalillo County ARES Net (also 145.150, 442.050)"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "443.300",
+   "Bosque ARC Net"
+  ],
+  [
+   "Sat",
+   "10:00",
+   "442.750",
+   "Bosque ARC Net, Sandia Crest (not 1st Saturday)"
+  ],
+  [
+   "Sat",
+   "19:00",
+   "147.220",
+   "Sacramento Mountains Radio Club Net (linked)"
+  ],
+  [
+   "Sat",
+   "19:00",
+   "147.180",
+   "Cibola County ARC Net, Grants/Milan"
+  ]
+ ]
+}

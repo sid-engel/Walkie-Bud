@@ -17,3 +17,6 @@ CLAUDE.md
 .venv/
 __pycache__/
 *.pyc
+
+# Generated state channel lists and their downloaded sources (regions.py rebuilds them)
+regions/cache/

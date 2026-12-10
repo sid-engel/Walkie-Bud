@@ -1,0 +1,250 @@
+{
+  "sources": [
+    {
+      "name": "K0IRO Iowa Radio Operators, Local Area Radio Nets",
+      "url": "https://k0iro-web-v2.jutting-c.workers.dev/community/nets/"
+    },
+    {
+      "name": "Warren County ARES, Area Radio Nets",
+      "url": "https://sites.google.com/view/warren-county-ares/area-radio-nets"
+    },
+    {
+      "name": "Linn County ARES, Local Nets",
+      "url": "https://sites.google.com/view/linn-county-ia-ares/local-nets"
+    },
+    {
+      "name": "Siouxland area nets (KB0ULA)",
+      "url": "https://www.qsl.net/kb0ula/nets.htm"
+    }
+  ],
+  "nets": [
+    [
+      "Sun",
+      "15:00",
+      "145.190",
+      "Blind Ham's Net, Central Iowa"
+    ],
+    [
+      "Sun",
+      "18:00",
+      "146.745",
+      "New Ham Net, Cedar Rapids (Linn Co.)"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.610",
+      "Polk County SkyWarn Weekly Net, Des Moines"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "147.240",
+      "Story County ARES Net, Ames"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.745",
+      "Linn County ARES Net, Cedar Rapids"
+    ],
+    [
+      "Sun",
+      "19:30",
+      "146.850",
+      "Johnson County Sunday Net, Iowa City"
+    ],
+    [
+      "Sun",
+      "19:30",
+      "146.835",
+      "Chariton Sunday Night Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.610",
+      "Central Iowa ARES Net (and linked repeaters)"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.850",
+      "Boone County ARC Net, Boone"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "145.390",
+      "Jones County ARES Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "147.150",
+      "Johnson County ARES Net, Iowa City"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "147.300",
+      "Delaware County ARES Net"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "146.835",
+      "Southern Iowa Repeater Association Net"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "146.910",
+      "Muscatine Amateur Radio Service Net"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "443.400",
+      "SW Iowa Amateur Radio Assn. Net, Creston"
+    ],
+    [
+      "Sun",
+      "20:45",
+      "146.985",
+      "Louisa County Service Net"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.910",
+      "Muscatine, Louisa and Cedar County ARES Net"
+    ],
+    [
+      "Mon",
+      "18:30",
+      "145.230",
+      "Benton County ARES Net"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "146.940",
+      "DMRAA Informational Net, Des Moines"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "147.045",
+      "Washington Area Amateur Radio Club Net"
+    ],
+    [
+      "Mon",
+      "19:30",
+      "147.045",
+      "Washington County ARES Net"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "145.190",
+      "Dallas County ARES Net"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "145.190",
+      "Hiawatha Amateur Radio Club Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.030",
+      "Newton Amateur Radio Club 2m Net"
+    ],
+    [
+      "Wed",
+      "18:00",
+      "444.150",
+      "Smoking Hot Amateur Radio Club Wednesday Net, Eastern Iowa"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "146.940",
+      "Polk County ARES Net, Des Moines"
+    ],
+    [
+      "Sat",
+      "07:30",
+      "147.195",
+      "Warren County ARES Net, Indianola"
+    ],
+    [
+      "Sat",
+      "07:30",
+      "444.125",
+      "Warren County ARES Net, Indianola"
+    ],
+    [
+      "daily",
+      "07:45",
+      "146.970",
+      "Sooland ARA Morning Net, Le Mars"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "146.970",
+      "Sooland ARA Monday Night Net, Le Mars"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "146.610",
+      "Iowa Great Lakes ARC Net"
+    ],
+    [
+      "Tue",
+      "19:15",
+      "147.300",
+      "Osceola County ARES Net, Sibley"
+    ],
+    [
+      "Tue",
+      "19:25",
+      "145.310",
+      "Midland ARC / Lyon County ARES Net, Rock Rapids"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "146.700",
+      "Emmet County Net, Estherville"
+    ],
+    [
+      "Tue",
+      "20:45",
+      "146.970",
+      "LeMars Area Amateur Radio Club Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.970",
+      "KB0STE's net, Le Mars"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.910",
+      "Sooland ARES Sunday Night Stormwatch Net, Sioux City"
+    ],
+    [
+      "Sun",
+      "21:30",
+      "146.970",
+      "Sooland ARA Sunday Night Net, Le Mars"
+    ]
+  ]
+}

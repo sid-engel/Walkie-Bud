@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {"name": "ARRL Delaware Section", "url": "https://www.arrl.org/Groups/view/delaware"}
+  ],
+  "nets": [
+    ["Mon", "20:00", "146.715", "Nanticoke ARC Net (N3KNT)"],
+    ["Tue", "20:00", "448.825", "CARES Net, Christiana ARES (N3JLH)"],
+    ["Wed", "19:30", "147.330", "Lewes ARS (LARS) 2 m Net"],
+    ["Sat", "09:00", "146.970", "Kent County ARES Net"]
+  ]
+}

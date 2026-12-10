@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {"name": "Lincoln ARC local nets", "url": "https://k0kkv.org/nightly-nets/"},
+    {"name": "Ak-Sar-Ben ARC (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Ak-Sar-Ben_Amateur_Radio_Club"},
+    {"name": "W0JJK Friday Technical Ragchew Net", "url": "https://235-bd8.pages.dev/"},
+    {"name": "Elkhorn Valley ARC (Norfolk)", "url": "https://www.qsl.net/evarc/index.html"},
+    {"name": "Pawnee ARC (Columbus)", "url": "https://sites.google.com/site/pawneearc/"}
+  ],
+  "nets": [
+    ["daily", "21:00", "146.760", "Lincoln ARES Net, K0KKV"],
+    ["Sun", "21:00", "146.940", "Douglas County ARES training and information net, K0USA Omaha"],
+    ["Mon", "21:00", "146.940", "Ak-Sar-Ben ARC member net, K0USA Omaha"],
+    ["Fri", "21:00", "145.235", "Friday Technical Ragchew Net, W0JJK Omaha"],
+    ["Mon", "19:30", "146.730", "Elkhorn Valley ARC Net, W0OFK Norfolk"],
+    ["Sat", "09:00", "146.775", "Pawnee ARC Saturday Morning Coffee and Tea Net, N0RHM Columbus"],
+    ["Sun", "19:30", "146.775", "Pawnee ARC Club Net, N0RHM Columbus"]
+  ]
+}

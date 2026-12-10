@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {"name": "RepeaterBook WL7CVG Palmer", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=68&state_id=02"},
+    {"name": "ARRL Audio News net list", "url": "https://www.arrl.org/arrl-audio-news"}
+  ],
+  "nets": [
+    ["Sun", "19:30", "147.330", "ERC net (WL7CVG Grubstake Mtn, Palmer)"],
+    ["Thu", "20:00", "147.330", "ARES net (WL7CVG Grubstake Mtn, Palmer)"],
+    ["Thu", "19:00", "147.030", "Delta Amateur Radio Club net, Delta Junction"]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {"name": "Utah ARC: other clubs' nets", "url": "https://user.xmission.com/~uarc/other_clubs.html"},
+    {"name": "Utah ARC: activities", "url": "https://user.xmission.com/~uarc/activities.html"}
+  ],
+  "nets": [
+    ["Sun", "20:30", "146.620", "UARC Information Net (Salt Lake, Farnsworth Peak)"],
+    ["Wed", "19:00", "146.760", "Utah 76ers Net (Salt Lake)"],
+    ["Tue", "21:00", "146.720", "Bridgerland ARC (Mt. Logan)"],
+    ["Thu", "20:00", "145.550", "Cottonwood Heights ARC (simplex)"],
+    ["Thu", "19:00", "147.420", "Davis County ARES (simplex)"],
+    ["Sun", "19:00", "146.910", "Dixie ARC"],
+    ["Wed", "20:00", "145.430", "Golden Spike ARC"],
+    ["Wed", "21:00", "146.740", "Mercury ARA (Salt Lake)"],
+    ["Sun", "19:00", "147.040", "Northern Utah Youth ARC (Antelope Island)"],
+    ["Sun", "20:00", "146.660", "Skyline Radio Club net (Skyline system)"],
+    ["Tue", "21:00", "147.340", "Utah County ARES training net"],
+    ["Tue", "20:00", "147.180", "Utah VHF Society Swap & Traffic Net"],
+    ["Sun", "15:30", "146.780", "Utah Valley ARC Family Net"],
+    ["Mon", "19:00", "146.780", "Utah Valley ARC Maker Net"],
+    ["Tue", "10:00", "146.780", "Utah Valley ARC Preparedness Net"],
+    ["Tue", "19:00", "146.780", "Utah Valley ARC Ladies' Net"],
+    ["Thu", "19:00", "146.780", "Utah Valley ARC New Ham Net"],
+    ["Sat", "20:00", "146.780", "Utah Valley ARC Family History Net"],
+    ["Thu", "13:00", "147.300", "West Desert ARC"],
+    ["Thu", "20:00", "147.300", "West Desert ARC"]
+  ]
+}

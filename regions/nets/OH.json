@@ -1,0 +1,126 @@
+{
+ "sources": [
+  {
+   "name": "W8WKY SARA local nets, Akron/Wooster area",
+   "url": "https://w8wky.org/local-nets/"
+  },
+  {
+   "name": "Central Ohio Traffic Net",
+   "url": "https://sites.google.com/site/centralohiotrafficnet/purpose"
+  },
+  {
+   "name": "Warren County ARA on the air",
+   "url": "https://sites.google.com/wc8ema.org/wcara/home/on-the-air"
+  }
+ ],
+ "nets": [
+  [
+   "Mon",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "Tue",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "Wed",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "Thu",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "Fri",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "Sat",
+   "07:00",
+   "147.390",
+   "SARA Barometer Net, Doylestown"
+  ],
+  [
+   "daily",
+   "19:30",
+   "444.200",
+   "Pajama Net, Akron"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "444.550",
+   "Summit County ARES Net, Akron"
+  ],
+  [
+   "Mon",
+   "20:30",
+   "147.270",
+   "CFARC Weekly Net, Cuyahoga Falls"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "147.390",
+   "SARA Tuesday Night Net, Doylestown"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "146.670",
+   "The Watch Net, Millersburg"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "147.210",
+   "Wayne Amateur Radio Club Net, Wooster"
+  ],
+  [
+   "Wed",
+   "22:00",
+   "147.390",
+   "SARA Beacon Net, Doylestown"
+  ],
+  [
+   "Sun",
+   "22:00",
+   "147.390",
+   "SARA Beacon Net, Doylestown"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.895",
+   "Portage County Amateur Radio Service Net, Kent"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "147.180",
+   "West Stark Information Net, Massillon (not 1st Friday)"
+  ],
+  [
+   "daily",
+   "19:15",
+   "146.970",
+   "Central Ohio Traffic Net (COTN, NTS), Columbus"
+  ],
+  [
+   "Mon",
+   "20:30",
+   "146.865",
+   "Warren County ARA Weekly Training Net"
+  ]
+ ]
+}

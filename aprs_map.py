@@ -27,6 +27,7 @@ import numpy as np
 import yaml
 
 import reception
+import regions
 import same
 
 try:
@@ -959,6 +960,17 @@ def load_config():
     return json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
 
 
+def apply_region():
+    """Point the voice prompts at the configured state's places (may build the state lists the first time)."""
+    try:
+        region = regions.load(load_config().get("region", regions.DEFAULT))
+    except Exception as e:  # offline on first use: keep the built-in Colorado hints
+        print(f"regions: {e}")
+        return
+    if voice:
+        voice.set_region(region)
+
+
 def tuned_freq():
     """What the radio is tuned to: as last set in the web UI, else the --freq label."""
     return load_config().get("freq") or FREQ
@@ -1224,6 +1236,16 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/reception":
             freq = parse_qs(url.query).get("freq", [""])[0] or tuned_freq()
             body, ctype = json.dumps(reception_card(freq)).encode(), "application/json"
+        elif url.path == "/api/regions":
+            body, ctype = json.dumps(regions.listing()).encode(), "application/json"
+        elif url.path == "/api/region":  # ?code=XX, default the configured state
+            code = parse_qs(url.query).get("code", [""])[0] or load_config().get("region", regions.DEFAULT)
+            try:
+                body = json.dumps(regions.load(code), ensure_ascii=False).encode()
+            except Exception as e:  # first build needs the internet
+                self.send_error(503, f"could not build the channel list: {e}")
+                return
+            ctype = "application/json"
         elif url.path == "/api/state":
             since = int(parse_qs(url.query).get("since", ["0"])[0])
             with lock:
@@ -1231,7 +1253,8 @@ class Handler(BaseHTTPRequestHandler):
                 sts = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))} for st in stations.values()]
                 body = json.dumps({"seq": seq, "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
                                    "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
-                                   "home": cfg.get("home"), "target": cfg.get("target"), "squelch": squelch_state(),
+                                   "home": cfg.get("home"), "target": cfg.get("target"),
+                                   "region": cfg.get("region", regions.DEFAULT), "squelch": squelch_state(),
                                    "decoders": decoders, "stations": sts,
                                    "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
                                    "sstv": sstv_now["sstv"],
@@ -1356,6 +1379,32 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if path == "/api/region":  # {"code": "TX"}: switch state; each state keeps its own home position
+            try:
+                code = str(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["code"]).upper()
+                if code not in regions.STATES:
+                    raise ValueError(code)
+                region = regions.load(code)
+            except (ValueError, TypeError, KeyError):
+                self.send_error(400)
+                return
+            except Exception as e:
+                self.send_error(503, f"could not build the channel list: {e}")
+                return
+            cfg = load_config()
+            old = cfg.get("region", regions.DEFAULT)
+            if code != old:
+                homes = cfg.setdefault("homes", {})
+                if cfg.get("home"):
+                    homes[old] = cfg["home"]
+                cfg["home"] = homes.get(code) or region["center"]
+                cfg["region"] = code
+                CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+                if voice:
+                    voice.set_region(region)
+            self.send_response(204)
+            self.end_headers()
+            return
         if path not in ("/api/home", "/api/target"):
             self.send_error(404)
             return
@@ -1429,7 +1478,8 @@ def main():
                 voice.recent.remember(t.get("freq"), t["text"], t["ts"])
 
     threading.Thread(target=ops_loop, daemon=True).start()
-    threading.Thread(target=load_airports, daemon=True).start()  # first run downloads it; ready before a click
+    threading.Thread(target=load_airports, daemon=True).start()
+    threading.Thread(target=apply_region, daemon=True).start()  # first run downloads it; ready before a click
     threading.Thread(target=status_loop, daemon=True).start()
     threading.Thread(target=kiss_loop, args=(args.kiss_host, args.kiss_port), daemon=True).start()
     if eot and not args.no_eot:

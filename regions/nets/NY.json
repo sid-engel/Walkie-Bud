@@ -1,0 +1,152 @@
+{
+ "sources": [
+  {
+   "name": "NYC-ARECS weekly net",
+   "url": "https://www.nyc-arecs.org/net.html"
+  },
+  {
+   "name": "Suffolk County ARES/RACES net schedule",
+   "url": "https://www.qsl.net/scliares/netsched.htm"
+  },
+  {
+   "name": "Monroe County ARES/RACES",
+   "url": "https://www.qsl.net/mc-ares/index.html"
+  },
+  {
+   "name": "N2SQO nets list, Capital District / Hudson Valley (2015)",
+   "url": "https://www.qsl.net/n2sqo/nets.htm"
+  },
+  {
+   "name": "W2SRC local ham info, Mohawk Valley",
+   "url": "https://www.qsl.net/w2src/local%20ham.htm"
+  }
+ ],
+ "nets": [
+  [
+   "Mon",
+   "20:30",
+   "441.100",
+   "NYC-ARECS Weekly Emergency Communications Net (also 449.025, backup 147.360)"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "146.820",
+   "Suffolk County ARES/RACES Net"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "146.865",
+   "Monroe County ARES/RACES/Skywarn Net, Rochester"
+  ],
+  [
+   "daily",
+   "07:00",
+   "146.730",
+   "Capitol District Weather Net (also 147.135, 146.775)"
+  ],
+  [
+   "daily",
+   "18:30",
+   "145.170",
+   "Capitol District Traffic Net"
+  ],
+  [
+   "daily",
+   "19:30",
+   "146.970",
+   "Hudson Valley Traffic Net"
+  ],
+  [
+   "Sun",
+   "13:00",
+   "444.200",
+   "Schenectady County Emergency Net"
+  ],
+  [
+   "Sun",
+   "13:30",
+   "147.060",
+   "Schenectady County Emergency Net"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "147.000",
+   "Saratoga County Emergency Net (also 147.240)"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "145.170",
+   "Troy ARA Trader Net"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "147.150",
+   "Greene County ARES/RACES Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "147.210",
+   "RVWARS Roundtable"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.700",
+   "Tryon (Fulton County) ARES/RACES Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.730",
+   "Warren County RACES Net (also 147.135, 146.775)"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "147.120",
+   "Albany Emergency Services Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.730",
+   "Warren County Tech Net"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.730",
+   "Warren County Club Net"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "145.170",
+   "Rensselaer County ARES/RACES Net (not 3rd Thursday)"
+  ],
+  [
+   "daily",
+   "18:30",
+   "145.450",
+   "Oneida County Traffic and Emergency Net (OCTEN, NTS)"
+  ],
+  [
+   "daily",
+   "21:30",
+   "145.170",
+   "Oneida County Traffic and Emergency Net (OCTEN, NTS)"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "145.170",
+   "Madison-Oneida ARC Information Net"
+  ]
+ ]
+}

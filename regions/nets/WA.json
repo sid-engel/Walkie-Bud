@@ -1,0 +1,240 @@
+{
+ "sources": [
+  {
+   "name": "ARES/RACES of King County: team nets",
+   "url": "https://sites.google.com/aresofkingcounty.org/site/resources/team-contact-information"
+  },
+  {
+   "name": "ARES/RACES of King County",
+   "url": "https://sites.google.com/aresofkingcounty.org/site"
+  },
+  {
+   "name": "WW District 3 ARES & RACES",
+   "url": "https://www.qsl.net/wa7pc/index.html"
+  },
+  {
+   "name": "Pierce County ARES nets",
+   "url": "https://piercecountyares.net/web/nets"
+  },
+  {
+   "name": "Stevens County ARES",
+   "url": "https://www.qsl.net/stevenscntyares/A.R.E.S.Stevens%20County%20Washington.html"
+  },
+  {
+   "name": "Radio Mukilteo weekly nets",
+   "url": "https://sites.google.com/view/radiomukilteo/events"
+  }
+ ],
+ "nets": [
+  [
+   "Sun",
+   "20:00",
+   "147.080",
+   "King County ARES/RACES weekly net"
+  ],
+  [
+   "Thu",
+   "19:45",
+   "441.775",
+   "Washington State Guard (ARES District G), PSE system"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "441.550",
+   "American Red Cross (King County)"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "147.240",
+   "Auburn"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "440.250",
+   "Eastside Fire and Rescue ARC"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "147.040",
+   "Federal Way"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.660",
+   "Highline ARC"
+  ],
+  [
+   "Sun",
+   "18:50",
+   "442.125",
+   "Issaquah"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "145.490",
+   "Kirkland"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.540",
+   "Maple Valley (simplex)"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "146.900",
+   "King County Medical Services Team"
+  ],
+  [
+   "Sun",
+   "19:05",
+   "146.560",
+   "Medina (simplex)"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "147.340",
+   "Mercury Northwest"
+  ],
+  [
+   "Mon",
+   "18:00",
+   "441.775",
+   "North Bend"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "443.725",
+   "Northshore Emergency Management Coalition"
+  ],
+  [
+   "Tue",
+   "10:00",
+   "147.080",
+   "Public Health Amateur Radio (King County)"
+  ],
+  [
+   "Tue",
+   "12:30",
+   "441.775",
+   "Puget Sound Energy ARES Team"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "443.325",
+   "Redmond"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "443.600",
+   "Renton (except meeting night)"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "146.960",
+   "Seattle"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "442.825",
+   "Shoreline"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "441.825",
+   "Snoqualmie Valley ARC (SnoVARC)"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "147.340",
+   "Woodinville (except 2nd Monday)"
+  ],
+  [
+   "Sun",
+   "19:15",
+   "145.470",
+   "District 3 ARES net (Capitol Peak)"
+  ],
+  [
+   "Sun",
+   "18:45",
+   "147.060",
+   "Lewis County ARES (Baw Faw)"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "146.540",
+   "Pierce County FIARC group net (simplex)"
+  ],
+  [
+   "Mon",
+   "18:45",
+   "442.450",
+   "Pierce County ARES Central team"
+  ],
+  [
+   "Tue",
+   "18:30",
+   "442.725",
+   "Pierce County ARES South team"
+  ],
+  [
+   "Tue",
+   "18:30",
+   "146.640",
+   "Pierce County ARES East team"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "145.370",
+   "Pierce County ARES District Net (all teams)"
+  ],
+  [
+   "Fri",
+   "19:00",
+   "147.420",
+   "Pierce County ARES Roy Area team (simplex start)"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "146.620",
+   "Stevens County ARES (Colville)"
+  ],
+  [
+   "Tue",
+   "09:15",
+   "444.200",
+   "Mukilteo OPS3 Net"
+  ],
+  [
+   "Tue",
+   "09:30",
+   "146.925",
+   "Snohomish County OPS2 Net (Granite Falls)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.925",
+   "Snohomish County ACS Member Net (Granite Falls)"
+  ]
+ ]
+}

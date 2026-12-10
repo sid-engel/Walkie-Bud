@@ -1,0 +1,112 @@
+{
+ "sources": [
+  {
+   "name": "LMARC nets and repeaters (Chattanooga)",
+   "url": "https://lmarc.net/club/?p=6908"
+  },
+  {
+   "name": "KE4UHZ area ARES nets (East TN)",
+   "url": "https://www.qsl.net/ke4uhz/nets.htm"
+  },
+  {
+   "name": "McMinn ARC weekly net schedule",
+   "url": "https://mcminnarc.github.io/mcarc-website/nets"
+  },
+  {
+   "name": "W5GWD Memphis area repeaters",
+   "url": "https://qsl.net/w5gwd/area_repeaters.html"
+  }
+ ],
+ "nets": [
+  [
+   "Sun",
+   "19:00",
+   "146.790",
+   "Chattanooga Amateur Radio Club (W4AM) Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.610",
+   "TAG SKYWARN Net, Chattanooga"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.790",
+   "Tennessee ARES Net (19:30 CT on first Thursdays)"
+  ],
+  [
+   "Thu",
+   "18:00",
+   "147.000",
+   "Collegedale Net"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "147.030",
+   "Lakeway Emergency Net, Hamblen County"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.015",
+   "Roane County ARC Net"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.625",
+   "District 8 ARES Net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "147.300",
+   "M.E.T.E.R.S. Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.625",
+   "Morgan County ARES Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.940",
+   "Blount County ARES Net"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "441.800",
+   "McMinn County Ladies Net"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "146.820",
+   "McMinn ARC Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "147.030",
+   "MARA Elmer Night, Memphis"
+  ],
+  [
+   "Wed",
+   "12:00",
+   "146.730",
+   "MedMERS Wednesday Net, Memphis"
+  ],
+  [
+   "daily",
+   "20:00",
+   "146.820",
+   "Delta Club nightly net, Brunswick"
+  ]
+ ]
+}

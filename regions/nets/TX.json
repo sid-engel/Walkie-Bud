@@ -1,0 +1,43 @@
+{
+  "sources": [
+    {"name": "South Texas District 14 ARES wide-area nets (Houston)", "url": "https://stxd14ares.org/?p=66"},
+    {"name": "UT Austin ARC local nets (Austin)", "url": "https://sites.utexas.edu/n5xu/?p=200"},
+    {"name": "San Antonio Area Radio Nets (KC5PYG)", "url": "https://www.qsl.net/kc5pyg/nets.htm"},
+    {"name": "W5AC Texas A&M nets (College Station)", "url": "https://w5ac.tamu.edu/nets"}
+  ],
+  "nets": [
+    ["Mon", "18:30", "146.940", "Houston Local Traffic Net (NTS)"],
+    ["Thu", "18:30", "147.000", "Houston Local Traffic Net (NTS)"],
+    ["Thu", "20:00", "147.280", "Houston NE Unit ARES"],
+    ["Tue", "20:00", "146.640", "Houston SE Unit ARES"],
+    ["Mon", "20:00", "147.180", "Brazoria County ARES"],
+    ["Mon", "19:30", "146.880", "Fort Bend EOC (EMROG)"],
+    ["Mon", "21:00", "145.410", "Galveston EmComm"],
+    ["Tue", "20:00", "147.020", "Montgomery County ARES"],
+    ["Thu", "18:30", "146.740", "Grimes County ARG"],
+    ["Thu", "20:00", "146.720", "Waller County ARES"],
+    ["Thu", "20:00", "146.640", "Clear Lake Skywarn"],
+    ["Thu", "20:30", "146.900", "Liberty County EOC"],
+    ["Sun", "21:00", "147.220", "Pearland ARC"],
+    ["Mon", "20:00", "146.940", "Brazos Valley ARC"],
+    ["Mon", "20:00", "147.140", "Montgomery County ARC"],
+    ["Tue", "20:00", "147.200", "Katy ARS"],
+    ["Tue", "20:00", "147.140", "Tidelands ARS"],
+    ["Tue", "20:30", "146.780", "Baytown ARC"],
+    ["Wed", "20:00", "146.660", "Northwest ARS (Houston)"],
+    ["Wed", "20:00", "146.860", "Clear Lake ARC"],
+    ["Wed", "20:00", "441.325", "UT Austin ARC weekly net (University-Link)"],
+    ["Sat", "19:00", "146.940", "Austin AARC Elmer Net"],
+    ["Mon", "20:00", "146.640", "Williamson County ARC New Hams Net"],
+    ["Thu", "20:00", "147.320", "Oak Hill ARC net (Austin)"],
+    ["daily", "18:30", "145.230", "Central Texas Traffic Net (San Antonio)"],
+    ["Mon", "21:00", "147.380", "Infonet (San Antonio)"],
+    ["Mon", "20:30", "147.380", "Newsline (San Antonio)"],
+    ["Sat", "22:30", "147.380", "Night Owl Net (San Antonio)"],
+    ["daily", "20:00", "146.940", "Rainfall Net (San Antonio)"],
+    ["Sun", "21:00", "147.180", "San Antonio Emergency Operations Training Net"],
+    ["Sun", "12:00", "146.960", "Statewide Emergency Traffic Practice Net (San Antonio)"],
+    ["Mon", "21:00", "146.820", "W5AC Texas A&M weekly net (College Station)"],
+    ["Tue", "20:00", "146.680", "W5BCS weekly net (Bryan/College Station)"]
+  ]
+}

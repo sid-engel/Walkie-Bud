@@ -1,0 +1,31 @@
+{
+  "sources": [
+    {"name": "Maine ARES nets", "url": "https://www.qsl.net/maineares/nets.htm"},
+    {"name": "N1EP notable nets", "url": "https://www.qsl.net/n1ep/nets.html"},
+    {"name": "Maine On-The-Air Nets (KA1EKS)", "url": "https://www.qsl.net/ka1eks/ontheairnet.html"}
+  ],
+  "nets": [
+    ["Sun", "19:00", "145.390", "Kennebec County ARES"],
+    ["Sun", "19:00", "146.960", "Lincoln County ARES"],
+    ["Sun", "19:30", "146.730", "Cumberland County Emergency Net, Falmouth"],
+    ["Mon", "17:00", "146.640", "St. John Valley ARES"],
+    ["Mon", "19:00", "147.330", "Washington County ARES, Cooper Mountain"],
+    ["Mon", "19:30", "147.210", "Sagadahoc County ARES"],
+    ["Mon", "19:30", "146.730", "Somerset County ARES"],
+    ["Mon", "19:30", "147.270", "Waldo County ARES/RACES, Aborn Hill"],
+    ["Mon", "20:00", "146.730", "Aroostook County ARES"],
+    ["Mon", "20:00", "146.880", "Oxford County CERT Com"],
+    ["Tue", "18:30", "146.595", "DownEast Information & Emergency Net (simplex), Milbridge"],
+    ["Tue", "19:00", "146.910", "Hancock County EMCOMM Net, Ellsworth"],
+    ["Tue", "19:00", "147.000", "Bagley ARC Net"],
+    ["Tue", "20:00", "146.940", "Pine State ARC Net"],
+    ["Wed", "19:00", "146.940", "Penobscot County ARES"],
+    ["Wed", "19:00", "147.030", "Ellsworth Amateur Wireless Assn, Bar Harbor"],
+    ["Wed", "19:00", "145.110", "Piscataquis ARC Net"],
+    ["Wed", "19:30", "146.835", "Hancock Barefoot Farms Net"],
+    ["Thu", "19:00", "145.210", "York County ARES"],
+    ["Thu", "19:00", "146.775", "Maine Ham Radio Society Net, Marshfield"],
+    ["Thu", "19:30", "146.610", "Androscoggin County ARES, Lewiston"],
+    ["Fri", "19:00", "146.790", "Katahdin ARC Net"]
+  ]
+}

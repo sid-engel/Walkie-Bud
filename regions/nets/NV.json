@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {"name": "LVRAC nets (Las Vegas)", "url": "https://www.lvrac.org/?p=3823"},
+    {"name": "Clark County NV ARES", "url": "https://ccnvares.org"}
+  ],
+  "nets": [
+    ["Mon", "19:00", "146.940", "American Legion Check-In Net, K7UGE Las Vegas"],
+    ["Tue", "19:00", "146.940", "LVRAC Check-In Net, K7UGE Las Vegas"],
+    ["Wed", "19:20", "146.910", "Amargosa Net, K7UGE Las Vegas EOC"],
+    ["Wed", "19:20", "447.200", "Amargosa Net, K7UGE Amargosa EOC"],
+    ["Thu", "19:00", "146.940", "LVRAC Thursday Roundtable Net, K7UGE Las Vegas"],
+    ["Mon", "19:30", "147.180", "Clark County ARES Net, Las Vegas"],
+    ["Mon", "19:30", "145.300", "Clark County ARES Net, Las Vegas"],
+    ["Mon", "19:30", "447.325", "Clark County ARES Net, Las Vegas"]
+  ]
+}

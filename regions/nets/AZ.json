@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {"name": "NWS Phoenix SKYWARN nets", "url": "https://www.weather.gov/psr/skywarn.html"},
+    {"name": "RepeaterBook W7ARA 147.240 Shaw Butte", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=122&state_id=04"},
+    {"name": "RepeaterBook W7ARA 146.760 Scottsdale", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=62&state_id=04"},
+    {"name": "RepeaterBook W7ARA 442.850 Shaw Butte", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=245&state_id=04"},
+    {"name": "Chandler Ham Radio Club (ARRL)", "url": "https://www.arrl.org/Groups/view/chandler-ham-radio-club"},
+    {"name": "RepeaterBook W7AI Keystone Peak", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=6761&state_id=04"},
+    {"name": "RepeaterBook W7SA Tucson", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=174&state_id=04"},
+    {"name": "RepeaterBook N7OEM Mt Lemmon", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=84&state_id=04"},
+    {"name": "RepeaterBook N7OEM PECOC", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=127&state_id=04"}
+  ],
+  "nets": [
+    ["Mon", "21:00", "147.240", "AZ Emergency net (W7ARA Shaw Butte, Phoenix)"],
+    ["Thu", "07:00", "147.240", "Daisy Mountain Fire & Medical CERT comms net (W7ARA Shaw Butte)"],
+    ["Thu", "07:00", "146.760", "Daisy Mountain Fire & Medical CERT comms net (W7ARA Scottsdale)"],
+    ["Tue", "07:00", "442.850", "Daisy Mountain Fire & Medical CERT comms net (W7ARA Shaw Butte)"],
+    ["Thu", "19:00", "146.760", "Maricopa New Ham Operator net (W7ARA Scottsdale)"],
+    ["Thu", "20:00", "443.050", "Chandler Ham Radio Club net"],
+    ["Tue", "20:00", "147.200", "Southern Gila County SKYWARN routine net (Sector 6)"],
+    ["Wed", "19:00", "146.780", "Yuma County SKYWARN routine net (Sector 7)"],
+    ["Wed", "19:00", "145.310", "La Paz County / Blythe SKYWARN routine net (Sector 9)"],
+    ["Wed", "19:00", "147.060", "La Paz County / Blythe SKYWARN routine net (Sector 9)"],
+    ["Sun", "18:30", "146.620", "Green Valley ARC net (W7AI Keystone Peak, Tucson)"],
+    ["Sun", "19:30", "146.620", "Oro Valley ARC net (W7AI Keystone Peak, Tucson)"],
+    ["Wed", "11:30", "147.340", "ECT net (W7SA Tucson)"],
+    ["Sat", "13:00", "146.880", "Pima County VHF net (N7OEM Mt Lemmon)"],
+    ["Sat", "13:00", "147.300", "Pima County VHF net (N7OEM PECOC, Tucson)"]
+  ]
+}

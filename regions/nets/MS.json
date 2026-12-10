@@ -1,0 +1,156 @@
+{
+ "sources": [
+  {
+   "name": "RepeaterBook: MCARA 146.730 Biloxi",
+   "url": "https://www.repeaterbook.com/repeaters/details.php?ID=12&state_id=28"
+  },
+  {
+   "name": "ARRL Audio News rebroadcast list",
+   "url": "https://www.arrl.org/arrl-audio-news"
+  },
+  {
+   "name": "Mississippi Nets (W5XX list, 1999)",
+   "url": "https://www.qsl.net/w5mav/msnets.htm"
+  }
+ ],
+ "nets": [
+  [
+   "Sun",
+   "20:30",
+   "146.760",
+   "Capitol Area Emergency Net, Jackson"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.190",
+   "District 7 SKYWARN Net"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "146.775",
+   "Hattiesburg Area Emergency Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "146.940",
+   "Jackson ARC Emergency Net"
+  ],
+  [
+   "daily",
+   "20:00",
+   "145.110",
+   "Jackson County Emergency Net"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.610",
+   "Laurel ARC Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.700",
+   "Meridian ARC Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.730",
+   "Mississippi Coast ARA net (tech topic / swap), Biloxi"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "147.270",
+   "Miss/Lou Emergency Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.380",
+   "NE Mississippi SKYWARN Weather Net"
+  ],
+  [
+   "Thu",
+   "20:30",
+   "147.330",
+   "Neshoba Area ARES Net"
+  ],
+  [
+   "daily",
+   "20:00",
+   "147.090",
+   "Pine Belt Repeater Association net"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "145.270",
+   "Stone County ARES Net"
+  ],
+  [
+   "Fri",
+   "18:30",
+   "147.270",
+   "KD5NDU repeater (ARRL Audio News), Water Valley"
+  ],
+  [
+   "Sun",
+   "16:30",
+   "147.270",
+   "KD5NDU repeater (ARRL Audio News), Water Valley"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "147.180",
+   "Delta ARA Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "147.180",
+   "Delta ARA Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "147.180",
+   "Delta ARA Net"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "147.180",
+   "Delta ARA Net"
+  ],
+  [
+   "Fri",
+   "19:00",
+   "147.180",
+   "Delta ARA Net"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "146.580",
+   "Hancock County ARES Net (simplex)"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.580",
+   "Hancock County ARES Net (simplex)"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "146.580",
+   "Hancock County ARES Net (simplex)"
+  ]
+ ]
+}

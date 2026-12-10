@@ -1,0 +1,36 @@
+{
+  "sources": [
+    {"name": "Southeastern Wisconsin VHF/UHF Net Directory (W9RH)", "url": "https://www.w9rh.org/resources-lists/southeast-wisconsin-vhf-and-uhf-nets/"},
+    {"name": "MRAC club nets", "url": "https://www.w9rh.org/join-our-fun/club-nets/"}
+  ],
+  "nets": [
+    ["daily", "17:00", "147.270", "Lakeshore Repeater Assn Happy Hour Net, Racine"],
+    ["daily", "17:00", "145.130", "MAARS Happy Hour Net, Milwaukee (linked to Lakeshore)"],
+    ["daily", "00:00", "146.910", "Milwaukee Repeater Club After Dark Net, New Berlin"],
+    ["Sun", "10:30", "147.060", "Sheboygan County ARC Sunday Morning Net"],
+    ["Sun", "20:00", "146.910", "Milwaukee Repeater Club PSA Net"],
+    ["Sun", "20:15", "146.910", "Milwaukee Repeater Club Swap Net"],
+    ["Mon", "19:00", "443.800", "FM-38 Sounds Good Net, Milwaukee"],
+    ["Mon", "20:00", "145.270", "MSOE W9HHX 2 m Net, Milwaukee"],
+    ["Mon", "20:00", "146.865", "Walworth County ARES Net, Elkhorn"],
+    ["Mon", "20:00", "146.910", "Milwaukee Repeater Club Open Topic Net"],
+    ["Mon", "20:00", "147.060", "Sheboygan County ARC Fun Net"],
+    ["Mon", "20:00", "442.875", "Wisconsin Amateur Radio Club W9CQ Net, Germantown"],
+    ["Mon", "20:30", "147.165", "Milwaukee/Waukesha County ARES Net"],
+    ["Tue", "18:00", "443.800", "FM-38 Absolute Tech-Net, Milwaukee"],
+    ["Tue", "18:30", "146.910", "Kids Corner Net, Milwaukee Repeater Club"],
+    ["Tue", "20:00", "145.390", "MRAC Rookie Net, Milwaukee"],
+    ["Tue", "20:00", "146.910", "Milwaukee Repeater Club Tasty Net"],
+    ["Tue", "20:00", "146.970", "Ozaukee Radio Club Tuesday Net, Cedarburg"],
+    ["Wed", "20:00", "146.910", "Milwaukee Repeater Club Elmer Net"],
+    ["Wed", "20:00", "147.150", "Dane/Iowa County ARES/RACES Net, Madison"],
+    ["Wed", "20:00", "440.200", "Westside Radio Club FM Net, Waukesha"],
+    ["Wed", "21:00", "145.130", "MAARS SwapNet / Amateur News, Milwaukee"],
+    ["Thu", "12:00", "443.800", "FM-38 Chippewa Valley Information Net"],
+    ["Thu", "20:00", "146.910", "Milwaukee Repeater Club Ham Trivia Net"],
+    ["Thu", "20:15", "147.210", "Washington County ARES Net, Slinger"],
+    ["Fri", "20:00", "146.910", "Pink Hamsters Net, Milwaukee Repeater Club"],
+    ["Fri", "21:00", "145.390", "MRAC Club Roundtable 2 m Net, Milwaukee"],
+    ["Sat", "20:00", "146.910", "Milwaukee Repeater Club What's Up Net"]
+  ]
+}

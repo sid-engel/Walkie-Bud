@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {"name": "Casper ARC club net", "url": "https://casperarc.net/wiki/index.php/Club_Net"},
+    {"name": "Albany County ARES / Laramie Area Net", "url": "https://www.uwyo.edu/uarc/laarn.htm"},
+    {"name": "RepeaterBook WY7HR Cheyenne", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=27&state_id=56"},
+    {"name": "Sweetwater Amateur Radio Club", "url": "https://wy7u.org/"}
+  ],
+  "nets": [
+    ["Sun", "18:15", "146.610", "Laramie Area Amateur Radio Net (Albany County ARES), UARC repeater; 1st Sunday on Jelm 147.015"],
+    ["Sun", "19:20", "146.775", "Laramie County ARES Net, Cheyenne WY7HR"],
+    ["Sun", "19:30", "146.940", "Green River Basin Net, Sweetwater ARC, Aspen Mountain"],
+    ["Sun", "20:00", "146.940", "Casper ARC Weekly VHF Net, W7VNJ (WyoComm)"],
+    ["Mon", "20:00", "146.775", "Shy-Wy Net, Cheyenne WY7HR"]
+  ]
+}

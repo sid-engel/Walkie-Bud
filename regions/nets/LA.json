@@ -1,0 +1,132 @@
+{
+  "sources": [
+    {
+      "name": "Baton Rouge area nets (qsl.net/ccac)",
+      "url": "https://www.qsl.net/ccac/brnets.html"
+    },
+    {
+      "name": "Northwest Louisiana Amateur Radio News, Nets",
+      "url": "https://www.qsl.net/nwlarn/nets.htm"
+    },
+    {
+      "name": "Thibodaux ARC / Bayou Region (W5YL)",
+      "url": "https://www.qsl.net/w5yl/promotions/default.html"
+    }
+  ],
+  "nets": [
+    [
+      "Sun",
+      "21:00",
+      "145.490",
+      "Baton Rouge Radio Amateur Service Club Net (Newsline first)"
+    ],
+    [
+      "Mon",
+      "18:30",
+      "145.230",
+      "Baton Rouge ARES Emergency Net (linked to Lafayette/Opelousas)"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.850",
+      "New Orleans VHF Club Net"
+    ],
+    [
+      "Mon",
+      "20:30",
+      "146.730",
+      "Livingston Amateur Radio Club Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "146.985",
+      "Ascension ARC DX Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.345",
+      "Tangipahoa ARES Net"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "147.240",
+      "Jefferson Amateur Radio Club Net, New Orleans area"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "145.450",
+      "Capitol Area OMIK Net, Baton Rouge"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.225",
+      "Ascension ARC Net"
+    ],
+    [
+      "Fri",
+      "21:00",
+      "146.940",
+      "TGIF Net, Baton Rouge area"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.670",
+      "QCWA Net, Shreveport"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "147.150",
+      "K5BMO Bossier Parish Emergency Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "145.430",
+      "MARA/North LA Link System Net, Shreveport"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.300",
+      "MARA/North LA Link System Net, Bryceland"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.210",
+      "MARA/North LA Link System Net, Calhoun"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "145.350",
+      "MARA/North LA Link System Net, Delhi"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "146.940",
+      "DeSoto Parish ARES Net, Mansfield"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.670",
+      "ARCOS Net, Shreveport"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.390",
+      "Terrebonne/Lafourche ARES Net, Gray (backup 147.300 Theriot)"
+    ]
+  ]
+}

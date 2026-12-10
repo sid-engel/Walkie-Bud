@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {"name": "RepeaterBook W5DI Little Rock", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=173&state_id=05"},
+    {"name": "Northwest Arkansas nets (K5LRS)", "url": "https://www.qsl.net/k5lrs/PAGE7~1.HTM"},
+    {"name": "ARRL Audio News net list", "url": "https://www.arrl.org/arrl-audio-news"}
+  ],
+  "nets": [
+    ["Tue", "19:00", "146.940", "CAREN training net (W5DI Little Rock, Shinall Mtn)"],
+    ["Thu", "19:00", "146.940", "CAREN traffic net (W5DI Little Rock; not 1st Thursday)"],
+    ["Mon", "20:00", "146.760", "NWAARC ARES net, Northwest Arkansas"],
+    ["Tue", "20:00", "146.670", "SSARC general info net, Northwest Arkansas"],
+    ["Wed", "20:00", "147.255", "BVRG conversational net, Northwest Arkansas"],
+    ["Thu", "20:00", "147.030", "Benton County comm net"],
+    ["Fri", "20:00", "146.865", "Friday Nite Traders net, Northwest Arkansas (linked to Tulsa)"],
+    ["Sat", "19:00", "145.290", "Benton County Radio Operators Club net"],
+    ["Sat", "19:00", "443.025", "Benton County Radio Operators Club net"],
+    ["Tue", "18:45", "146.805", "Helena ARC net"],
+    ["Tue", "18:45", "444.875", "Helena ARC net"],
+    ["Tue", "18:45", "444.975", "Helena ARC net"]
+  ]
+}

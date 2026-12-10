@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {"name": "South West Idaho ARC: Local Ham Radio & HF Nets in Idaho", "url": "https://docs.google.com/document/d/1W_ic0mpp41YF323Qp5J3Tqp5E5DSZ70iVaJMO9eV0r8/export?format=pdf"}
+  ],
+  "nets": [
+    ["Mon", "07:10", "147.040", "Over The Hill Commute Group Net (War Eagle)"],
+    ["Tue", "07:10", "147.040", "Over The Hill Commute Group Net (War Eagle)"],
+    ["Wed", "07:10", "147.040", "Over The Hill Commute Group Net (War Eagle)"],
+    ["Thu", "07:10", "147.040", "Over The Hill Commute Group Net (War Eagle)"],
+    ["Fri", "07:10", "147.040", "Over The Hill Commute Group Net (War Eagle)"],
+    ["Sun", "19:00", "146.940", "Idaho Society of Radio Amateurs Net (Shafer Butte)"],
+    ["Sun", "21:00", "443.250", "Treasure Valley 2 meter net (also 145.440 simplex)"],
+    ["Mon", "19:00", "145.250", "Boise County ARC Net"],
+    ["Mon", "20:00", "443.250", "Mt Harrison ARC Net (also 147.000)"],
+    ["Mon", "20:30", "146.940", "ARES emergency communication net (also 443.300, 145.310, 146.900, 147.020)"],
+    ["Tue", "19:00", "146.760", "Magic Valley ARC Net"],
+    ["Tue", "19:30", "145.390", "Treasure Valley Radio Association Net"],
+    ["Tue", "20:00", "147.360", "Snake River ARC Net (Marsing)"],
+    ["Tue", "20:00", "145.130", "Utah VHF Society Swap Net (Intermountain Intertie)"],
+    ["Wed", "08:40", "146.940", "Idaho Office of Emergency Management Net"],
+    ["Wed", "11:00", "146.840", "Voice of Idaho New Hams Net"],
+    ["Wed", "20:00", "145.310", "Boise County ARES Net (Pilot Peak)"],
+    ["Wed", "20:00", "145.190", "Elmore County ARC Net"],
+    ["Wed", "20:30", "146.880", "AmRRON Net (also 443.300, 443.550)"],
+    ["Thu", "18:30", "146.760", "Magic Valley ARC Elmer's Net"],
+    ["Thu", "19:00", "146.940", "American Legion Post 113 ARC Net"],
+    ["Thu", "20:00", "146.840", "Voice of Idaho Club Net (also 444.900, 146.620)"],
+    ["Thu", "20:30", "444.525", "Star Ham Radio Group Net"],
+    ["Thu", "21:00", "145.250", "OathKeepers Net"],
+    ["Sat", "19:00", "146.840", "Fight Club Net (Shafer Butte)"]
+  ]
+}

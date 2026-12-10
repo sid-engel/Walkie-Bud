@@ -1,0 +1,216 @@
+{
+ "sources": [
+  {
+   "name": "W3TCW Western PA frequencies and nets",
+   "url": "https://www.qsl.net/w3tcw/wpafreqs.htm"
+  },
+  {
+   "name": "K3FS amateur radio nets",
+   "url": "https://www.qsl.net/k3fs/amat.html"
+  },
+  {
+   "name": "N3ZZI Western PA traffic nets",
+   "url": "https://www.qsl.net/n3zzi/trafficnet.html"
+  },
+  {
+   "name": "Reading Radio Club nets",
+   "url": "https://www.qsl.net/w3bn/nets.htm"
+  },
+  {
+   "name": "ARRL: Red Rose Repeater Assn",
+   "url": "https://www.arrl.org/Groups/view/red-rose-repeater-assn"
+  },
+  {
+   "name": "Southern Pennsylvania ARC weekly nets",
+   "url": "https://www.k3ir.org/old-weekly-radio-nets-page"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "20:00",
+   "146.880",
+   "Western Pennsylvania 2 Meter Traffic Net"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "147.015",
+   "SW PA South ARES Net"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "147.090",
+   "Southwestern PA District One ARES Net"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "146.850",
+   "SW PA District ARES Net (alternate listing)"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.955",
+   "Wireless Association of South Hills Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "443.650",
+   "Wireless Association of South Hills Net (UHF)"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.730",
+   "Two Rivers Amateur Radio Club Net"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.610",
+   "SATERN Net of Western Pennsylvania"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "444.950",
+   "SATERN Net of Western Pennsylvania (UHF)"
+  ],
+  [
+   "Tue",
+   "20:30",
+   "147.090",
+   "North Hills Amateur Radio Club Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "147.225",
+   "Tri County CW Amateur Radio Club Net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "145.150",
+   "Westmoreland County Public Service Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.090",
+   "Allegheny County Public Service Net"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "146.640",
+   "Skyview Radio Society Net"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "146.700",
+   "Erie Area Mailbag Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.700",
+   "Erie Area Mailbag Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.700",
+   "Erie Area Mailbag Net"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.700",
+   "Erie Area Mailbag Net"
+  ],
+  [
+   "Fri",
+   "19:00",
+   "146.700",
+   "Erie Area Mailbag Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Sat",
+   "21:00",
+   "145.130",
+   "Northwestern PA 2 Meter Traffic Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.180",
+   "Berks County ARES/RACES Weekly Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "146.910",
+   "QCWA Reading Chapter 31 Net"
+  ],
+  [
+   "Fri",
+   "20:00",
+   "146.910",
+   "Reading Radio Club Meeting on the Air Net"
+  ],
+  [
+   "daily",
+   "19:45",
+   "147.015",
+   "Red Rose Repeater Association Welfare Net, Lancaster"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.015",
+   "Red Rose Repeater Association Weekly Net, Lancaster"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.230",
+   "Southern Pennsylvania ARC Weekly Net"
+  ]
+ ]
+}

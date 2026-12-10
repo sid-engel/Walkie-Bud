@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {"name": "WORC nets", "url": "https://worc.info/Nets/Nets"},
+    {"name": "Portland NET radio (PBEM)", "url": "https://www.portland.gov/pbem/neighborhood-emergency-teams/crtradio"},
+    {"name": "Rogue Valley ARC nets", "url": "https://k7mfr-org.pages.dev/pages/local-info/nets"}
+  ],
+  "nets": [
+    ["Mon", "18:05", "145.270", "Northwest Oregon Traffic and Training Net"],
+    ["Wed", "18:05", "145.270", "Northwest Oregon Traffic and Training Net"],
+    ["Fri", "18:05", "145.270", "Northwest Oregon Traffic and Training Net"],
+    ["Sat", "18:05", "145.270", "Northwest Oregon Traffic and Training Net"],
+    ["Mon", "18:05", "441.825", "Northwest Oregon Traffic and Training Net (UHF)"],
+    ["Wed", "18:05", "441.825", "Northwest Oregon Traffic and Training Net (UHF)"],
+    ["Fri", "18:05", "441.825", "Northwest Oregon Traffic and Training Net (UHF)"],
+    ["Sat", "18:05", "441.825", "Northwest Oregon Traffic and Training Net (UHF)"],
+    ["Wed", "19:00", "443.850", "WORC Weekly User Net"],
+    ["Sun", "19:30", "146.800", "East Clackamas County ARES Weekly Net"],
+    ["Sun", "22:00", "443.850", "WORC New Hams Discussion Net"],
+    ["Tue", "19:00", "145.450", "Washington County ARES Net"],
+    ["Sun", "20:10", "147.040", "Portland NET weekly check-in (ARRG)"],
+    ["Sun", "19:00", "443.300", "Portland NET Chat Net"],
+    ["Thu", "18:45", "146.840", "Eyewarn Net, Rogue Valley"],
+    ["Thu", "19:30", "146.840", "Jackson County ARES Weekly Net"]
+  ]
+}

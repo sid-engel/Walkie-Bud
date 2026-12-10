@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {"name": "ARRL Vermont section: Vermont nets", "url": "https://www.arrl.org/Groups/view/vermont"},
+    {"name": "N2SQO area net list", "url": "https://www.qsl.net/n2sqo/nets.htm"},
+    {"name": "RepeaterBook: W1KOO Burlington", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=3483&state_id=50"}
+  ],
+  "nets": [
+    ["Mon", "19:30", "147.045", "Green Mountain Wireless Society ARES net (Rutland)"],
+    ["Mon", "19:00", "146.835", "Bennington ARES"],
+    ["Wed", "20:00", "146.610", "Burlington ARC Friendship net (W1KOO)"]
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "sources": [
+    {
+      "name": "RepeaterBook, W4CN 147.180 Louisville",
+      "url": "https://www.repeaterbook.com/repeaters/details.php?ID=127&state_id=21"
+    },
+    {
+      "name": "Lincoln County KY ARES/RACES",
+      "url": "https://www.qsl.net/ag4ty/offline.html"
+    },
+    {
+      "name": "NTAN, Local nets near Williamson WV (eastern KY entries; old page)",
+      "url": "https://www.qsl.net/ntan/localnet.html"
+    }
+  ],
+  "nets": [
+    [
+      "Thu",
+      "20:30",
+      "147.180",
+      "ARTS Net (W4CN), Louisville"
+    ],
+    [
+      "Thu",
+      "20:30",
+      "146.790",
+      "Lincoln County ARES/RACES Net"
+    ],
+    [
+      "daily",
+      "00:00",
+      "147.210",
+      "Black Mtn. Repeater Net, Harlan Co."
+    ],
+    [
+      "Sun",
+      "20:15",
+      "146.670",
+      "ARRL Bulletin Net, Perry Co."
+    ],
+    [
+      "Sun",
+      "20:30",
+      "146.670",
+      "Kentucky Mtn. Amateur Radio Emergency Net & Traders Net, Hazard"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "147.390",
+      "Lawrence Co. ARES Net, Louisa"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "146.940",
+      "River Cities ARES Radio Club, Boyd Co. (Ashland)"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "146.760",
+      "Bluegrass Amateur Radio Society Net, Lexington"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "147.390",
+      "Big Sandy Ladies Net, Louisa"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "146.895",
+      "Traders Net / ARES training & info net, Pike Co."
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.760",
+      "Fayette County ARES Net, Lexington"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "145.270",
+      "Johnson Co. ARES Net"
+    ],
+    [
+      "Thu",
+      "20:30",
+      "145.490",
+      "Jessamine Amateur Wireless Society, Nicholasville"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.390",
+      "Lawrence Co. KY & Wayne Co. WV ARES Net"
+    ]
+  ]
+}

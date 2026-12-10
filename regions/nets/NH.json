@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {"name": "ARRL New Hampshire Section", "url": "https://www.arrl.org/sections/view/new-hampshire"},
+    {"name": "Capital Area ARES nets (Concord)", "url": "https://concordfriendsmeeting.org/CA-ARES_Training"},
+    {"name": "Nashua Area Radio Society nets", "url": "https://www.n1fd.org/nets/"},
+    {"name": "N1IMO-N1IMN repeater system", "url": "https://n1imo-n1imn.us/n1imo-n1imn-1/"},
+    {"name": "GSARA nets", "url": "https://www.gsara.org/nco"},
+    {"name": "GSARA repeater", "url": "https://www.gsara.org/repeater-information"}
+  ],
+  "nets": [
+    ["daily", "21:00", "146.790", "Granite State Traffic Net, N1IMO Pittsfield"],
+    ["Mon", "19:00", "146.940", "Capital Area ARES Voice Net, W1ALE Concord"],
+    ["Sun", "19:30", "146.730", "Nashua Area Radio Society Weekly Repeater Net, N1IMN-N1IMO system (Hollis hub)"],
+    ["daily", "19:00", "146.685", "GSARA Daily 2 Meter Net, Bedford"]
+  ]
+}

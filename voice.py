@@ -77,6 +77,7 @@ CONTEXTS = [
     (0, 3000, "Amateur radio repeater conversation. Callsigns like K0ABC, W0CRA, N0XYZ, KD0QRS. This is, "
               "monitoring, clear, 73, QSL, QTH, copy, roger, net control, check-ins, over."),
 ]
+DEFAULT_CONTEXTS = list(CONTEXTS)
 REPEAT_WINDOW = 2 * 3600         # seconds a sentence is remembered per frequency
 REPEAT_WORDS = 5                 # shorter phrases ("73", "this is K0ABC") are never treated as repeats
 REPEAT_MATCH = 0.85              # Whisper words the same recording slightly differently each time
@@ -155,6 +156,25 @@ def mhz(freq):
         return float(str(freq).split()[0])
     except (ValueError, IndexError):
         return 146.0
+
+
+def set_region(region):
+    """Swap the airband, NOAA and repeater hints for a state's (regions.load). Colorado's file carries none, so the
+    hand-written Denver hints above stay."""
+    global CONTEXTS
+    d = region.get("call_digit", "0")
+    ham = (f"Amateur radio repeater conversation. Callsigns like K{d}ABC, W{d}XYZ, N{d}QRS, KD{d}TUV. This is, "
+           "monitoring, clear, 73, QSL, QTH, copy, roger, net control, check-ins, over.")
+    new = []
+    for lo, hi, text in DEFAULT_CONTEXTS:
+        if lo == 108 and region.get("air"):
+            text = region["air"]
+        elif lo == 162.4 and region.get("noaa"):
+            text = region["noaa"]
+        elif lo == 0 and region.get("call_digit"):
+            text = ham
+        new.append((lo, hi, text.strip()))
+    CONTEXTS = new
 
 
 def context(freq):

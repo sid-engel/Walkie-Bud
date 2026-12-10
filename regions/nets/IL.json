@@ -1,0 +1,584 @@
+{
+  "sources": [
+    {
+      "name": "CAND Chicago Area Net Directory (Google Sheet, updated Nov 4, 2026)",
+      "url": "https://docs.google.com/spreadsheets/d/1YdopCuQOizD7iSrC_PO3Tnn62rknWkQM_FJ0ASDg1V8/edit"
+    },
+    {
+      "name": "Sangamon Valley Radio Club, Tuesday Night Net",
+      "url": "https://www.svrc.org/nets/svrc-tuesday-night-net.html"
+    }
+  ],
+  "nets": [
+    [
+      "daily",
+      "07:00",
+      "145.210",
+      "Our 7 @ 7 Net, New Lenox, IL"
+    ],
+    [
+      "daily",
+      "19:30",
+      "147.330",
+      "Anti-Viral Net, Bolingbrook, IL"
+    ],
+    [
+      "daily",
+      "22:00",
+      "443.750",
+      "Night Watch, Chicago, IL"
+    ],
+    [
+      "daily",
+      "22:30",
+      "145.190",
+      "Nite Patrol, Argonne, IL"
+    ],
+    [
+      "Mon",
+      "08:45",
+      "146.970",
+      "Grumpy Net, DuPage Co, IL"
+    ],
+    [
+      "Tue",
+      "08:45",
+      "146.970",
+      "Grumpy Net, DuPage Co, IL"
+    ],
+    [
+      "Wed",
+      "08:45",
+      "146.970",
+      "Grumpy Net, DuPage Co, IL"
+    ],
+    [
+      "Thu",
+      "08:45",
+      "146.970",
+      "Grumpy Net, DuPage Co, IL"
+    ],
+    [
+      "Fri",
+      "08:45",
+      "146.970",
+      "Grumpy Net, DuPage Co, IL"
+    ],
+    [
+      "Mon",
+      "12:00",
+      "145.430",
+      "Lunch Bunch, Downers Grove, IL"
+    ],
+    [
+      "Tue",
+      "12:00",
+      "145.430",
+      "Lunch Bunch, Downers Grove, IL"
+    ],
+    [
+      "Wed",
+      "12:00",
+      "145.430",
+      "Lunch Bunch, Downers Grove, IL"
+    ],
+    [
+      "Thu",
+      "12:00",
+      "145.430",
+      "Lunch Bunch, Downers Grove, IL"
+    ],
+    [
+      "Fri",
+      "12:00",
+      "145.430",
+      "Lunch Bunch, Downers Grove, IL"
+    ],
+    [
+      "Sat",
+      "08:00",
+      "147.090",
+      "NORA net, Hawthorne Woods, IL"
+    ],
+    [
+      "Sat",
+      "19:00",
+      "147.135",
+      "AREA Saturday Net, Markham, IL"
+    ],
+    [
+      "Sat",
+      "19:00",
+      "147.375",
+      "Kendall County Amateur Radio Club Net, Yorkville, IL"
+    ],
+    [
+      "Sat",
+      "20:00",
+      "146.610",
+      "RARA Ragchew Net, Rockford, IL"
+    ],
+    [
+      "Sat",
+      "20:00",
+      "442.175",
+      "ILYH Youth Net, Schaumburg, IL"
+    ],
+    [
+      "Sun",
+      "18:30",
+      "145.210",
+      "Will County ARES Net, New Lenox, IL"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "443.750",
+      "CFMC YL and Young Hams Net, Chicago, IL"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.640",
+      "STARS General Check In Net, Blue Island, IL"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "147.375",
+      "Boone County Big Thunder net, Boone County, IL"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "441.900",
+      "Chicago Sunday Night Net, Chicago, IL"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "442.400",
+      "K9NBC Tech and Info net, Chicago, IL"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "145.410",
+      "Informal Net, McHenry, IL"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.805",
+      "Tri-Town Weather Net, Homewood, IL"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.850",
+      "Whiteside County ARES net, Whiteside Co, IL"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "147.345",
+      "Northern Cook County Skywarn Info Net, Cook Co. IL"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "442.550",
+      "Dupage Slowscan net, Downers Grove, IL"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "145.430",
+      "DARC Sunday Night Net, Downers Grove, IL"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "147.315",
+      "Metro Amateur Radio Club Net, Lincolnwood, IL"
+    ],
+    [
+      "Sun",
+      "21:07",
+      "443.250",
+      "SUHFARS Nothing Net, Lake Zurich, IL"
+    ],
+    [
+      "Mon",
+      "17:00",
+      "443.750",
+      "Drive at Five, Chicago, IL"
+    ],
+    [
+      "Mon",
+      "18:30",
+      "146.670",
+      "WAFAR Checkin Net, Melrose Park, IL"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "147.270",
+      "GCARC 2 Meter Net, Grundy Co."
+    ],
+    [
+      "Mon",
+      "19:00",
+      "145.230",
+      "Chicago Area SATERN Net, Schaumburg, IL"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "146.880",
+      "CSRA Weekly Info Net, Chicago, IL"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "146.610",
+      "RARA Info Net & CW Lesson, Rockford, IL"
+    ],
+    [
+      "Mon",
+      "19:30",
+      "147.135",
+      "ESDA NET, Markham, IL"
+    ],
+    [
+      "Mon",
+      "19:30",
+      "147.360",
+      "Bellwood ECOMM Net, Wheaton, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "145.210",
+      "Skywarn, New Lenox, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "145.430",
+      "Technical Net, Downers Grove, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.790",
+      "VARA 2m net, Elgin, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.835",
+      "McHenry County RACES Net, Woodstock, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.940",
+      "KARS Monday Night Net, Kankakee, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "146.970",
+      "Lee County ARES net, Dixon, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "147.180",
+      "The Lake Co. IL RACES Net, Libertyville, IL"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "444.550",
+      "Will County Skywarn, Frankfort, IL"
+    ],
+    [
+      "Mon",
+      "20:30",
+      "146.730",
+      "KARC Net, DeKalb, IL"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "147.315",
+      "Windy City Chaverim Net, Lincolnwood, IL"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "146.640",
+      "Hamfesters 2 Meter Net, Blue Island, IL"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "147.360",
+      "NIDXA 2 Meter Net, Wheaton, IL"
+    ],
+    [
+      "Tue",
+      "18:30",
+      "145.490",
+      "Westmont EMA Net, Westmont, IL"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "146.610",
+      "RARA Tuesday Night Net; CW Lesson, Rockford, IL"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "443.575",
+      "East Coast IRLP Tech Net, Schaumburg, IL"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "444.875",
+      "WCARS Tuesday Tech Net, Glendale Heights, IL"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "145.230",
+      "SARC Tech Net, Schaumburg, IL"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "147.210",
+      "FRRL Tuesday Night 2 Meter Net, Elburn, IL"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "146.760",
+      "CFMC Weekly Info Net, Chicago, IL"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "145.390",
+      "ARES Net, Wheaton, IL"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "146.970",
+      "Two Meter FM Information Net, Hinsdale, IL"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "147.165",
+      "Ogle County ARES Net, Oregon, IL"
+    ],
+    [
+      "Wed",
+      "18:30",
+      "145.470",
+      "Kane County OEM & ARES Skywarn Weather Net, St. Charles, IL"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "145.230",
+      "New Ham Net, Schaumburg, IL"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "146.610",
+      "Wednesday Chat Net, Rockford, IL"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "146.640",
+      "STARS Weekly Skywarn Net, Blue Island, IL"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "147.390",
+      "Stephenson County ARES net, Stephenson Co, IL"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "145.210",
+      "IRL General Interest Net, New Lenox, IL"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "147.360",
+      "Melrose Park Auxcomm, Melrose Park, IL"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "444.600",
+      "Will Co. Skywarn, Frankfort, IL"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "146.805",
+      "49er Net, Homewood, IL"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "147.135",
+      "AREA Net, Markham, IL"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "147.375",
+      "Kendall County ARES, Yorkville, Illinois"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "147.390",
+      "Stephenson County ARES Swap Net, Stephenson Co."
+    ],
+    [
+      "Wed",
+      "20:00",
+      "442.875",
+      "York Radio Club 70cm Net, Downers Grove, IL"
+    ],
+    [
+      "Wed",
+      "20:30",
+      "147.090",
+      "NORA net, Hawthorne Woods, IL"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "147.315",
+      "Hobby Corner, Niles, IL"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "147.360",
+      "Melrose Park EMA ARES Net (MPPS), Melrose Park, IL"
+    ],
+    [
+      "Thu",
+      "16:00",
+      "147.270",
+      "1600 hrs Health and Wellness Net, Grundy Co."
+    ],
+    [
+      "Thu",
+      "19:00",
+      "145.230",
+      "NORTHERN ILLINOIS Emergency Communications NET, Schaumburg, IL"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "146.880",
+      "WCARS Thursday Night Net, Chicago, IL"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "146.730",
+      "DeKalb County ARES Net, DeKalb Co, IL"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "146.970",
+      "YL Net, Hinsdale, IL"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "147.330",
+      "BARS Weekly Information & Traffic Net, Bolingbrook, IL"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.610",
+      "Rockford Area Ragchewers Net, Rockford Area"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.390",
+      "Stephenson County SATERN Net, Freeport, IL"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "442.525",
+      "Thursday Night Social Net, Lake Co, IL"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "442.725",
+      "NSRC Net, NS. Chicago, IL"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.760",
+      "CFMC Thursday Tech Net, Chicago, IL"
+    ],
+    [
+      "Thu",
+      "20:30",
+      "145.430",
+      "Astronomy Net, Downers Grove, IL"
+    ],
+    [
+      "Thu",
+      "20:30",
+      "147.330",
+      "BARS SKYWARN TRAINING NET, Bolingbrook, IL"
+    ],
+    [
+      "Fri",
+      "20:00",
+      "146.610",
+      "Friday Night Fun Net With Jimmy Dorsey, Rockford Area"
+    ],
+    [
+      "Fri",
+      "20:30",
+      "147.330",
+      "BARS SSTV Net, Bolingbrook, IL"
+    ],
+    [
+      "Tue",
+      "20:30",
+      "443.000",
+      "SVRC Tuesday Night Net, Springfield, IL"
+    ]
+  ]
+}

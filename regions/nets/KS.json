@@ -1,0 +1,160 @@
+{
+  "sources": [
+    {
+      "name": "Kaw Valley ARC, Topeka Area Nets",
+      "url": "https://www.kvarc.org/NetSked.html"
+    },
+    {
+      "name": "Kansas Amateur Radio (complete.org, central Kansas)",
+      "url": "https://www.complete.org/kansas-amateur-radio/"
+    },
+    {
+      "name": "ARRL club page, Jayhawk ARS",
+      "url": "https://www.arrl.org/Groups/view/jayhawk-ars"
+    },
+    {
+      "name": "ARRL club page, Johnson County Radio Amateurs Club",
+      "url": "https://www.arrl.org/Groups/view/johnson-county-radio-amateurs-club-inc"
+    }
+  ],
+  "nets": [
+    [
+      "Tue",
+      "20:00",
+      "147.255",
+      "MAARS Net, Manhattan"
+    ],
+    [
+      "Tue",
+      "20:30",
+      "145.270",
+      "Alpha 1 ARES Net, Topeka"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "146.775",
+      "Jackson ARC Net, Holton"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "146.955",
+      "Pottawatomie/Jackson Co. ARES Net"
+    ],
+    [
+      "Thu",
+      "21:00",
+      "146.985",
+      "Emporia EARS Net"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.985",
+      "Emporia ARES Net"
+    ],
+    [
+      "Sat",
+      "21:00",
+      "444.525",
+      "K-Link Net (Alma repeater)"
+    ],
+    [
+      "Sun",
+      "18:30",
+      "146.940",
+      "Sedgwick Co. RACES Net, Wichita"
+    ],
+    [
+      "Sun",
+      "18:45",
+      "146.940",
+      "Tec-Ni-Chat Net, Wichita"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.940",
+      "ICUC ATV discussion net, Wichita"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.850",
+      "Wichita ARC Net (Kan-Okla network)"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.850",
+      "Kan-Okla Intertie Net, Wichita"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "146.895",
+      "BEARS (Boeing employees) Net, Wichita"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "145.270",
+      "VFW Veterans Net, Wichita"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.610",
+      "Amateur Radio Newsline, Newton"
+    ],
+    [
+      "Sun",
+      "19:30",
+      "146.610",
+      "Newton ARC Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.120",
+      "Reno Co. ARA Net, Hutchinson"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "147.330",
+      "McPherson ARES Net"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "147.330",
+      "McPherson ARC Net"
+    ],
+    [
+      "Tue",
+      "18:45",
+      "147.150",
+      "Butler Co. Skywarn Net, El Dorado"
+    ],
+    [
+      "Mon",
+      "20:30",
+      "145.190",
+      "Cowley Co. ARC Net"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "147.150",
+      "Jayhawk ARS Net (W0LB), Wyandotte Co."
+    ],
+    [
+      "Thu",
+      "19:00",
+      "145.290",
+      "JCRAC Wheat Shocker Net, Johnson Co."
+    ]
+  ]
+}

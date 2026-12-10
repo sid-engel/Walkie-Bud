@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {"name": "ARRL Audio News net list", "url": "https://www.arrl.org/arrl-audio-news"},
+    {"name": "RepeaterBook W4CUE Birmingham", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=38&state_id=01"},
+    {"name": "RepeaterBook W4TCL Huntsville", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=234&state_id=01"},
+    {"name": "Huntsville-Madison County RACES nets", "url": "https://hmcraces.org/BB/viewtopic.php?t=3"},
+    {"name": "RepeaterBook W4AP 444.500 Wetumpka", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=247&state_id=01"},
+    {"name": "RepeaterBook W4AP 146.840 Wetumpka", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=243&state_id=01"},
+    {"name": "RepeaterBook W4IAX Spanish Fort", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=225&state_id=01"}
+  ],
+  "nets": [
+    ["Sun", "19:00", "146.880", "ALERT net (W4CUE Birmingham, Shades Mtn)"],
+    ["Tue", "21:00", "146.880", "Birmingham ARC net (W4CUE Shades Mtn)"],
+    ["Wed", "21:00", "146.880", "Rag Chewers net (W4CUE Birmingham)"],
+    ["Sun", "19:30", "147.505", "North Alabama ERC net (W4TCL Huntsville, Monte Sano)"],
+    ["Thu", "19:30", "146.940", "Huntsville-Madison County RACES training net"],
+    ["Thu", "20:00", "147.240", "Huntsville-Madison County SKYWARN net"],
+    ["Mon", "20:00", "444.500", "Central Alabama UHF net (W4AP Wetumpka)"],
+    ["Thu", "19:00", "146.840", "Central Alabama SKYWARN / AEN-G net (W4AP Wetumpka)"],
+    ["Wed", "19:30", "146.820", "Mobile ARC net (W4IAX Spanish Fort)"],
+    ["Sun", "20:30", "145.430", "West Alabama ARC net (KC4UG Lamar)"],
+    ["Tue", "20:00", "443.825", "Radio Plus One net (WB4RL Somerville)"],
+    ["Fri", "20:00", "443.825", "Radio Plus One net (WB4RL Somerville)"]
+  ]
+}

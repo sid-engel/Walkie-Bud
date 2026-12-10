@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {"name": "NJ Traffic Handlers' Resource Page (KB2RTZ)", "url": "https://qsl.net/kb2rtz/"},
+    {"name": "ARRL Southern NJ traffic nets", "url": "https://snj.arrl.org/traffic.cfm"},
+    {"name": "New Providence ARC (W2LI)", "url": "https://nparc.org/"}
+  ],
+  "nets": [
+    ["daily", "20:00", "147.345", "South Jersey Traffic Net"],
+    ["daily", "19:30", "146.910", "Jersey Shore Traffic Net"],
+    ["daily", "20:00", "146.760", "Central Jersey Traffic Net"],
+    ["daily", "19:30", "146.895", "North Jersey VHF Net"],
+    ["Sun", "21:00", "147.255", "New Providence ARC Sunday Night Net, W2LI"],
+    ["Sun", "21:00", "449.975", "New Providence ARC Sunday Night Net, W2LI UHF link"]
+  ]
+}

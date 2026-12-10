@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {"name": "Gallatin Ham Radio Club (Bozeman)", "url": "https://gallatinhamradio.com"},
+    {"name": "Helena ARC (HARCMT)", "url": "https://harcmt.org/"},
+    {"name": "Yellowstone Radio Club K7EFA (Billings)", "url": "https://k7efa.net"},
+    {"name": "RepeaterBook K7EFA 145.410 Bull Mtn", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=20&state_id=30"}
+  ],
+  "nets": [
+    ["Tue", "20:00", "146.880", "Local '88' Repeater Net, Bozeman"],
+    ["Wed", "19:00", "145.390", "HARCMT Hump Day Net, Helena"],
+    ["Sun", "19:30", "147.220", "Trivia Net, Mt. Belmont (Helena)"],
+    ["Sun", "19:30", "145.390", "Trivia Net, HARCMT repeater (Helena/Bozeman)"],
+    ["daily", "08:00", "145.410", "Uncle Don's Early Morning Net, K7EFA Bull Mtn (Billings)"],
+    ["Tue", "19:00", "145.410", "Yellowstone Radio Club 2 Meter Net, K7EFA Bull Mtn (Billings)"],
+    ["Wed", "19:00", "147.000", "Yellowstone Radio Club Tech Net, Billings"]
+  ]
+}

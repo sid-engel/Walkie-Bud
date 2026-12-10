@@ -1,0 +1,13 @@
+{
+  "sources": [
+    {"name": "EARC repeaters and nets", "url": "https://www.qsl.net/earc/repeaters.html"},
+    {"name": "AH6RH Hawaii nets", "url": "https://qsl.net/ah6rh/am-radio/hawaii/nets.html"}
+  ],
+  "nets": [
+    ["daily", "19:30", "146.880", "Emergency Amateur Radio Club Net (Oahu, Diamond Head)"],
+    ["Mon", "19:00", "147.060", "Maui Emergency Net / Hawaii State RACES (147.020 on Maui, 147.040 Big Island/Kauai)"],
+    ["Mon", "20:00", "146.920", "Kauai Amateur Radio Club Net"],
+    ["Tue", "12:00", "147.060", "Hawaii VOAD Net, State RACES repeaters (147.020/147.040/147.060)"],
+    ["Tue", "20:00", "146.880", "EARC Swap and Shop Net (Oahu)"]
+  ]
+}

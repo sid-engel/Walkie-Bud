@@ -1,0 +1,224 @@
+{
+ "sources": [
+  {
+   "name": "ARES Oklahoma nets",
+   "url": "https://aresok.org/nets/"
+  },
+  {
+   "name": "Oklahoma Section net operations (WB5SYT)",
+   "url": "https://www.qsl.net/wb5syt/nets.html"
+  }
+ ],
+ "nets": [
+  [
+   "Tue",
+   "20:00",
+   "147.285",
+   "Ada Net"
+  ],
+  [
+   "Wed",
+   "09:30",
+   "146.970",
+   "Ardmore EOC Net"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "147.060",
+   "Cleveland County ARES Net"
+  ],
+  [
+   "Sat",
+   "19:00",
+   "145.430",
+   "Creek County ARES Net"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.730",
+   "Duncan / Stephens County Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "145.290",
+   "Enid ARC Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.135",
+   "EARS Monday Night Information Net, Edmond (also 443.425)"
+  ],
+  [
+   "daily",
+   "22:30",
+   "147.075",
+   "Oklahoma Insomnia Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.790",
+   "K5DLE Memorial Elmering Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "146.970",
+   "Kay County Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "147.060",
+   "Mayes County ARC Net"
+  ],
+  [
+   "Thu",
+   "20:30",
+   "146.670",
+   "MORI Tech Net (also 146.850, 146.925)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.745",
+   "Muskogee ARC Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "147.120",
+   "N5LEZ Net"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "147.360",
+   "NORA Net, Craig County"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "146.820",
+   "OCAPA Thursday Evening Net, Oklahoma City"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.310",
+   "OIDAR Net, Blackwell"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "147.120",
+   "Okmulgee County ARES Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.270",
+   "PCARA Net, Ada"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.985",
+   "Radio Rose Rocks Net"
+  ],
+  [
+   "Sat",
+   "07:00",
+   "147.135",
+   "Saturday Morning Breakfast Net, Edmond"
+  ],
+  [
+   "Sat",
+   "12:00",
+   "443.700",
+   "SCARS Siren Test Net, Cleveland County"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "145.190",
+   "Shawnee Area Net, Pottawatomie County"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.970",
+   "SOARESS Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "444.650",
+   "Southwest Oklahoma ARES Net"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.910",
+   "Southwest Oklahoma ARES Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.170",
+   "Tulsa Region ARES Net (4th/5th Thursday on 443.850)"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "146.985",
+   "W5HXL Memorial Net (also 146.790, 147.105)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.850",
+   "W5PAA Swap Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.140",
+   "WARS Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.610",
+   "Wheatstraw ARC Net"
+  ],
+  [
+   "Sat",
+   "10:00",
+   "146.820",
+   "Oklahoma City Swap-n-Shop Net"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.110",
+   "Tulsa Amateur Radio Club Thursday Night Net (linked)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.655",
+   "Bartlesville Area Info and Swap Net"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.910",
+   "Broken Arrow ARC Info and Swap Net (not 1st Monday)"
+  ]
+ ]
+}

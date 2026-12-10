@@ -1,0 +1,138 @@
+{
+ "sources": [
+  {
+   "name": "SEMTN (Southeastern Michigan Traffic Net)",
+   "url": "https://sites.google.com/view/semtn/about-semtn"
+  },
+  {
+   "name": "RepeaterBook: W8IRA 147.160 Grand Rapids",
+   "url": "https://www.repeaterbook.com/repeaters/details.php?ID=168&state_id=26"
+  },
+  {
+   "name": "ARRL Audio News rebroadcast list",
+   "url": "https://www.arrl.org/arrl-audio-news"
+  },
+  {
+   "name": "K8NOR Washtenaw County repeaters and nets",
+   "url": "https://localizationpapers.org/ham/"
+  },
+  {
+   "name": "UM Amateur Radio Club scheduled nets",
+   "url": "https://umarc.eecs.umich.edu/?p=1190"
+  },
+  {
+   "name": "Livonia ARC net",
+   "url": "https://livoniaarc.com/?p=55"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "22:15",
+   "146.760",
+   "Southeastern Michigan Traffic Net, Southfield"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "147.160",
+   "Michigan VHF Traffic Net, Grand Rapids"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.160",
+   "Michigan VHF Traffic Net, Grand Rapids"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "147.160",
+   "Michigan VHF Traffic Net, Grand Rapids"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "147.160",
+   "SATERN net, Grand Rapids"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "147.040",
+   "Alcona County ARG (ARRL Audio News), Harrisville"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "145.490",
+   "Alcona County ARG (ARRL Audio News), Harrisville"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "146.620",
+   "Lapeer County ARA (ARRL Audio News)"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.940",
+   "Muskegon Area ARC (ARRL Audio News)"
+  ],
+  [
+   "Sat",
+   "20:30",
+   "446.150",
+   "Southern Michigan Repeater Network (ARRL Audio News), Washtenaw"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "145.150",
+   "Washtenaw County ARES/SkyWarn net"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "145.230",
+   "University of Michigan ARC net, Ann Arbor"
+  ],
+  [
+   "Sat",
+   "15:00",
+   "145.230",
+   "Everything Net (W8UM), Ann Arbor"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "145.230",
+   "East Coast Reflector Net (W8UM), Ann Arbor"
+  ],
+  [
+   "Fri",
+   "20:00",
+   "145.230",
+   "Youth Net (W8UM), Ann Arbor"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.960",
+   "Arrow ARC 2 m net, Ann Arbor"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.980",
+   "Chelsea ARC net, Manchester repeater"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.350",
+   "Livonia ARC 2 m net"
+  ]
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "sources": [
+    {"name": "K9HAM St. Louis area nets (rev. 2016)", "url": "https://www.qsl.net/k9ham/localnets.html"},
+    {"name": "Jefferson County ARC (ARRL group page)", "url": "https://www.arrl.org/Groups/view/jefferson-county-arc-inc"},
+    {"name": "MO-KAN Digi Net (KC ARES VHF nets)", "url": "https://www.qsl.net/kb0emb/"},
+    {"name": "RepeaterBook N0NWS 145.330 Springfield", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=5668&state_id=29"},
+    {"name": "RepeaterBook K0NXA 147.015 Springfield", "url": "https://www.repeaterbook.com/repeaters/details.php?ID=10182&state_id=29"}
+  ],
+  "nets": [
+    ["Sun", "21:00", "147.060", "Boeing Amateur Radio Society Net, St. Louis"],
+    ["Mon", "20:00", "146.850", "Missouri VoIP Net (also Echolink), St. Louis"],
+    ["Mon", "20:30", "145.490", "St. Charles County ARES Net"],
+    ["Tue", "19:00", "145.330", "St. Charles ARC Net"],
+    ["Tue", "19:30", "146.850", "St. Louis Suburban Radio Club Net"],
+    ["Wed", "19:30", "146.850", "St. Louis Metro ARES Net"],
+    ["Sun", "19:30", "147.075", "South Saint Louis ERC Net (Jefferson County ARC)"],
+    ["Mon", "20:00", "147.075", "Monday Night Emergency Practice Net (Jefferson County ARC)"],
+    ["Tue", "10:00", "146.775", "The Brunch Bunch, Buck Knob repeater (Jefferson County)"],
+    ["Tue", "22:05", "147.075", "Old Geezer's Net (Jefferson County ARC)"],
+    ["Thu", "22:05", "147.075", "Old Geezer's Net (Jefferson County ARC)"],
+    ["Sat", "22:05", "147.075", "Old Geezer's Net (Jefferson County ARC)"],
+    ["Wed", "09:00", "147.075", "Come As You Are Net (Jefferson County ARC)"],
+    ["Wed", "20:00", "442.425", "Foodie Net (Jefferson County ARC)"],
+    ["Sun", "20:00", "147.330", "KC Northland ARES voice and digital training net"],
+    ["Wed", "20:30", "146.970", "Jackson County ARES voice and digital training net, Kansas City"],
+    ["Sun", "19:00", "145.330", "Springfield ERC Net (N0NWS)"],
+    ["Tue", "19:00", "145.330", "Southwest Missouri Skywarn Training Net (N0NWS), Springfield"],
+    ["Thu", "19:30", "147.015", "Nixa ARC Net, Southwest Missouri Linked Repeater System"],
+    ["Fri", "19:30", "147.015", "Region D ARES Net, Southwest Missouri Linked Repeater System"]
+  ]
+}

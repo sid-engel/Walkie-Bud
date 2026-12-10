@@ -1,0 +1,182 @@
+{
+ "sources": [
+  {
+   "name": "K4SDC Virginia ARES and traffic nets",
+   "url": "https://www.qsl.net/k4sdc/ares/nets.htm"
+  },
+  {
+   "name": "RATS local nets (Richmond)",
+   "url": "https://www.rats.net/activities/local-nets"
+  }
+ ],
+ "nets": [
+  [
+   "Mon",
+   "20:00",
+   "147.330",
+   "Charlotte County ARES"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.760",
+   "Williamsburg Area ARES"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.370",
+   "Middle Peninsula ARES"
+  ],
+  [
+   "daily",
+   "19:15",
+   "146.820",
+   "Shenandoah Valley Emergency Net (SVEN)"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "147.195",
+   "District 10 ARES/club/traffic net"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.745",
+   "District 13 ARES Net"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "147.180",
+   "Montgomery/Pulaski Counties ARES/RACES"
+  ],
+  [
+   "daily",
+   "19:30",
+   "147.300",
+   "Northern Virginia Traffic Net (NVTN)"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "146.850",
+   "Portsmouth ARES (PARES)"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "147.120",
+   "Central Virginia Emergency Net (CVEN)"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "147.180",
+   "New River Valley ARC"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.760",
+   "Northern Piedmont Emergency Net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "146.985",
+   "Roanoke Valley ARC"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "146.850",
+   "Southeastern Virginia Traffic Net (SVTN)"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.850",
+   "Southeastern Virginia Traffic Net (SVTN)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.850",
+   "Southeastern Virginia Traffic Net (SVTN)"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "146.850",
+   "Southeastern Virginia Traffic Net (SVTN)"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.850",
+   "Southeastern Virginia Traffic Net (SVTN)"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "147.015",
+   "Fredericksburg Area ARES"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Thu",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Sat",
+   "21:00",
+   "146.970",
+   "Hampton Roads Public Service Net"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "146.715",
+   "Virginia Tech ARA Net (VTARA)"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "147.360",
+   "Chesterfield ARES"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "145.430",
+   "Virginia District 1 ARES (KG4MRA)"
+  ]
+ ]
+}

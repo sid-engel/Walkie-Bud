@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {"name": "K3VOA club page", "url": "https://www.qsl.net/k3voa/"},
+    {"name": "ARRL HacDC ARC club page", "url": "https://www.arrl.org/Groups/view/hacdc-amateur-radio-club"}
+  ],
+  "nets": [
+    ["Mon", "11:30", "147.045", "Federal Employee's Net (K3VOA)"],
+    ["Mon", "20:00", "449.975", "HacDC ARC weekly gathering (NERA-DC repeater)"]
+  ]
+}

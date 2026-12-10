@@ -1,7 +1,9 @@
 """Parse EAS SAME headers (NOAA Weather Radio / Emergency Alert System) as decoded by Direwolf's MODEM EAS."""
 import calendar
+import json
 import re
 import time
+from pathlib import Path
 
 ORIGINATORS = {"WXR": "National Weather Service", "EAS": "Broadcast station", "CIV": "Civil authorities",
                "PEP": "Primary Entry Point (national)"}
@@ -28,20 +30,8 @@ EVENTS = {
 }
 TESTS = {"RWT", "RMT", "NPT", "DMO"}
 
-STATES = {"08": "CO", "56": "WY", "31": "NE", "20": "KS", "40": "OK", "35": "NM", "04": "AZ", "49": "UT"}
-CO_COUNTIES = {
-    "001": "Adams", "003": "Alamosa", "005": "Arapahoe", "007": "Archuleta", "009": "Baca", "011": "Bent",
-    "013": "Boulder", "014": "Broomfield", "015": "Chaffee", "017": "Cheyenne", "019": "Clear Creek",
-    "021": "Conejos", "023": "Costilla", "025": "Crowley", "027": "Custer", "029": "Delta", "031": "Denver",
-    "033": "Dolores", "035": "Douglas", "037": "Eagle", "039": "Elbert", "041": "El Paso", "043": "Fremont",
-    "045": "Garfield", "047": "Gilpin", "049": "Grand", "051": "Gunnison", "053": "Hinsdale", "055": "Huerfano",
-    "057": "Jackson", "059": "Jefferson", "061": "Kiowa", "063": "Kit Carson", "065": "Lake", "067": "La Plata",
-    "069": "Larimer", "071": "Las Animas", "073": "Lincoln", "075": "Logan", "077": "Mesa", "079": "Mineral",
-    "081": "Moffat", "083": "Montezuma", "085": "Montrose", "087": "Morgan", "089": "Otero", "091": "Ouray",
-    "093": "Park", "095": "Phillips", "097": "Pitkin", "099": "Prowers", "101": "Pueblo", "103": "Rio Blanco",
-    "105": "Rio Grande", "107": "Routt", "109": "Saguache", "111": "San Juan", "113": "San Miguel",
-    "115": "Sedgwick", "117": "Summit", "119": "Teller", "121": "Washington", "123": "Weld", "125": "Yuma",
-}
+# FIPS state code -> [postal code, {county code: county name}], from the Census national county list
+COUNTIES = json.loads((Path(__file__).resolve().parent / "regions" / "counties.json").read_text(encoding="utf-8"))
 PARTS = {"1": "NW", "2": "N", "3": "NE", "4": "W", "6": "E", "7": "SW", "8": "S", "9": "SE"}
 
 HEADER = re.compile(r"ZCZC-(\w{3})-(\w{3})-((?:\d{6}-?)+)\+(\d{4})-(\d{7})-([^-]{1,8})-?")
@@ -49,11 +39,11 @@ HEADER = re.compile(r"ZCZC-(\w{3})-(\w{3})-((?:\d{6}-?)+)\+(\d{4})-(\d{7})-([^-]
 
 def area(code):
     part, state, county = code[0], code[1:3], code[3:]
-    st = STATES.get(state, f"state {state}")
+    st, counties = COUNTIES.get(state, (f"state {state}", {}))
     if county == "000":
         name = f"all of {st}"
-    elif state == "08" and county in CO_COUNTIES:
-        name = f"{CO_COUNTIES[county]} County"
+    elif county in counties:
+        name = f"{counties[county]}, {st}" if state != "08" else counties[county]
     else:
         name = f"county {county}, {st}"
     return f"{PARTS[part]} {name}" if part in PARTS else name

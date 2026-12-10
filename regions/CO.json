@@ -1,0 +1,907 @@
+{
+ "code": "CO",
+ "name": "Colorado",
+ "curated": true,
+ "tz": "America/Denver",
+ "center": [
+  39.7392,
+  -104.9903
+ ],
+ "nets_source": "the <a href=\"https://eoss.org/drl/net_metrowide_list\" target=\"_blank\">Denver Radio Club net list ↗</a>",
+ "targets": {
+  "noaa": {
+   "group": "Data",
+   "name": "NOAA Weather Radio (Denver)",
+   "freq": "162.550 MHz",
+   "dec": [
+    "direwolf",
+    "voice"
+   ],
+   "what": "Voice forecast plays nonstop (transcribed in the voice log). The decoder catches the digital alert bursts: watches, warnings and the weekly test (usually Wednesday).",
+   "tune": "Wide FM, SQL 0. The signal is strong; turn the volume down if Direwolf reports levels over 90."
+  },
+  "w0cra460": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "W0CRA Eldorado Mtn",
+   "freq": "145.460 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Colorado Repeater Association; their pick for Denver and northeast Colorado coverage. Linked to 147.225 and 145.160.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "colcon": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "Colorado Connection",
+   "freq": "145.310 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Statewide linked repeater system (Denver/Boulder metro site). Central Colorado Traffic Net nightly 7:30 PM; Colorado YL Net Wednesdays 8:00 PM; statewide ARES net Sundays 8:30 AM.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "drl880": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "DRL / District 22 ARES",
+   "freq": "146.880 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Arapahoe County repeater. District 22 ARES net Wednesdays 7:00 PM; Denver Radio League Fun Net Wednesdays 7:30 PM.",
+   "tune": "SQL 1-3 for voice. No tone needed to listen."
+  },
+  "ara150": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "Aurora Repeater Association",
+   "freq": "147.150 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Aurora club repeater (linked to 224.740 and 448.850 for its net). Club net Wednesdays 8:00 PM.",
+   "tune": "SQL 1-3 for voice. No tone needed to listen."
+  },
+  "w0tx": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "W0TX Denver Radio Club",
+   "freq": "147.330 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Denver Radio Club, Green Mountain. Covers the metro area.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "w0cra225": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "W0CRA Westcreek",
+   "freq": "147.225 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "Colorado Repeater Association, southwest of Castle Rock. Southeast metro and Douglas County; same audio as 145.460.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "k0ml": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "K0ML Northglenn",
+   "freq": "147.045 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "North metro repeater.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "w0cra425": {
+   "group": "Repeaters: voice + Morse ID",
+   "name": "W0CRA 70 cm",
+   "freq": "448.425 MHz",
+   "dec": [
+    "voice",
+    "morse",
+    "tones"
+   ],
+   "what": "One of the busiest UHF repeaters in the Denver area (15 to 20 hours a week). Linked to Simla 147.105.",
+   "tune": "SQL 3 for voice. No tone needed to listen."
+  },
+  "updenrd": {
+   "group": "Railroad voice",
+   "name": "UP Denver road",
+   "freq": "161.550 MHz",
+   "dec": "voice",
+   "what": "Union Pacific Denver-area mainlines: crews, dispatchers and automated defect-detector readouts.",
+   "tune": "Narrow FM, SQL 3. Quiet between trains."
+  },
+  "bnsf": {
+   "group": "Railroad voice",
+   "name": "BNSF Front Range",
+   "freq": "160.695 MHz",
+   "dec": "voice",
+   "what": "BNSF Front Range Sub, Denver Union Station to Utah Junction.",
+   "tune": "Narrow FM, SQL 3. Quiet between trains."
+  },
+  "moffat": {
+   "group": "Railroad voice",
+   "name": "UP Moffat Sub / BNSF 66",
+   "freq": "161.100 MHz",
+   "dec": "voice",
+   "what": "Moffat Sub (Denver west to the Moffat Tunnel), shared with BNSF dispatcher 66 on the joint line north of Mineral.",
+   "tune": "Narrow FM, SQL 3. Quiet between trains."
+  },
+  "denatisa": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN arrival ATIS",
+   "freq": "125.600 MHz",
+   "dec": "voice",
+   "what": "Recorded loop: Denver International weather, runways in use, NOTAMs. Always on, so it is the easiest airband test.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denatisd": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN departure ATIS",
+   "freq": "134.025 MHz",
+   "dec": "voice",
+   "what": "Recorded loop for departing traffic at Denver International.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denclr": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN clearance delivery",
+   "freq": "118.750 MHz",
+   "dec": "voice",
+   "what": "IFR clearances read to departing airliners.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dengndE": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN ground (east)",
+   "freq": "121.850 MHz",
+   "dec": "voice",
+   "what": "Taxi instructions, east side of Denver International.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dengndW": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN ground (west)",
+   "freq": "121.350 MHz",
+   "dec": "voice",
+   "what": "Taxi instructions, west side of Denver International.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dentwr1": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN tower 17R/35L",
+   "freq": "124.300 MHz",
+   "dec": "voice",
+   "what": "Takeoff and landing clearances.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dentwr2": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN tower 08/26, 17L/35R",
+   "freq": "132.350 MHz",
+   "dec": "voice",
+   "what": "Takeoff and landing clearances.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dentwr3": {
+   "group": "Aviation (AM airband)",
+   "name": "DEN tower 16/34",
+   "freq": "135.300 MHz",
+   "dec": "voice",
+   "what": "Takeoff and landing clearances.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denappN": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Approach (north)",
+   "freq": "119.300 MHz",
+   "dec": "voice",
+   "what": "Arrivals and departures around Denver International.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denappS": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Approach (south)",
+   "freq": "120.350 MHz",
+   "dec": "voice",
+   "what": "Arrivals and departures around Denver International.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "apatwr": {
+   "group": "Aviation (AM airband)",
+   "name": "Centennial (APA) tower",
+   "freq": "118.900 MHz",
+   "dec": "voice",
+   "what": "Busy general-aviation airport just south of Aurora.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "apaatis": {
+   "group": "Aviation (AM airband)",
+   "name": "Centennial (APA) ATIS",
+   "freq": "120.300 MHz",
+   "dec": "voice",
+   "what": "Recorded loop for Centennial Airport.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "apagnd": {
+   "group": "Aviation (AM airband)",
+   "name": "Centennial (APA) ground",
+   "freq": "121.800 MHz",
+   "dec": "voice",
+   "what": "Taxi instructions at Centennial.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "apaapp": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Approach (Centennial)",
+   "freq": "132.750 MHz",
+   "dec": "voice",
+   "what": "Approach and departure for Centennial traffic.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denfin1": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Final 1",
+   "freq": "123.850 MHz",
+   "dec": "voice",
+   "what": "TRACON final controller FR-1: lines arrivals up on the last 10-20 miles to DEN. In north flow the final approaches pass a few miles east of Aurora, so these are the busiest DEN channels on the east side of the metro. Which of the three finals is staffed depends on the runways in use.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denfin2": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Final 2",
+   "freq": "120.800 MHz",
+   "dec": "voice",
+   "what": "TRACON final controller FR-2: arrivals on the last 10-20 miles to DEN.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denfin3": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Final 3",
+   "freq": "125.750 MHz",
+   "dec": "voice",
+   "what": "TRACON final controller FR-3: arrivals on the last 10-20 miles to DEN.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denappAR3": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Approach AR-3",
+   "freq": "124.950 MHz",
+   "dec": "voice",
+   "what": "TRACON arrival sector AR-3.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denappS2": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Approach south (secondary)",
+   "freq": "126.550 MHz",
+   "dec": "voice",
+   "what": "Secondary south approach sector, used when traffic is heavy.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dendepW": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Departure west",
+   "freq": "126.100 MHz",
+   "dec": "voice",
+   "what": "TRACON sector DR-1: departures climbing out westbound over the mountains.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dendepN": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Departure north",
+   "freq": "127.050 MHz",
+   "dec": "voice",
+   "what": "TRACON sector DR-2: northbound departures.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "dendepE": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Departure east",
+   "freq": "128.250 MHz",
+   "dec": "voice",
+   "what": "TRACON sector DR-5: eastbound departures.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "bkfatis": {
+   "group": "Aviation (AM airband)",
+   "name": "Buckley SFB ATIS",
+   "freq": "119.675 MHz",
+   "dec": "voice",
+   "what": "Recorded loop for Buckley Space Force Base, a few miles from you: weather and runway. Military field (Colorado Air National Guard F-16s).",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "bkftwr": {
+   "group": "Aviation (AM airband)",
+   "name": "Buckley SFB tower",
+   "freq": "121.000 MHz",
+   "dec": "voice",
+   "what": "Takeoff and landing clearances at Buckley. Military jets talk on the UHF twin (291.675), which the radio can't hear, so expect mostly civil and transient traffic. Staffed about 6:30 AM-10:30 PM Tue-Sat and 8 AM-4 PM Sun-Mon in winter (an hour later in summer).",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "bkfgnd": {
+   "group": "Aviation (AM airband)",
+   "name": "Buckley SFB ground",
+   "freq": "121.600 MHz",
+   "dec": "voice",
+   "what": "Taxi instructions at Buckley. Staffed about 6:30 AM-10:30 PM Tue-Sat and 8 AM-4 PM Sun-Mon in winter (an hour later in summer).",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  },
+  "denappB": {
+   "group": "Aviation (AM airband)",
+   "name": "Denver Departure south (and Buckley)",
+   "freq": "128.450 MHz",
+   "dec": "voice",
+   "what": "TRACON sector DR-4: airliners climbing out of DEN to the south, over Aurora when DEN departs south; also Buckley traffic.",
+   "tune": "AM mode (airband 108-136 MHz), radio squelch OFF (it chops weak voices); the Squelch slider here mutes the hiss instead. Aircraft are line-of-sight: you hear the planes far better than the ground."
+  }
+ },
+ "sites": {
+  "w0cra460": {
+   "at": [
+    39.9142,
+    -105.2947
+   ],
+   "where": "Eldorado Mountain"
+  },
+  "w0tx": {
+   "at": [
+    39.701,
+    -105.1778
+   ],
+   "where": "Green Mountain, Lakewood"
+  },
+  "w0cra225": {
+   "at": [
+    39.1525,
+    -105.1636
+   ],
+   "where": "Westcreek (approximate)"
+  },
+  "w0cra425": {
+   "at": [
+    39.1525,
+    -105.1636
+   ],
+   "where": "Westcreek (approximate)"
+  },
+  "k0ml": {
+   "at": [
+    39.9101,
+    -104.9876
+   ],
+   "where": "Northglenn (approximate)"
+  },
+  "colcon": {
+   "at": [
+    39.7027,
+    -104.756
+   ],
+   "where": "Buckley Space Force Base area (approximate; not published)"
+  },
+  "ara150": {
+   "at": [
+    39.7772,
+    -105.3286
+   ],
+   "where": "Guy Hill, west of Golden"
+  },
+  "denatisa": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "denatisd": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "denclr": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "dengndE": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "dengndW": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "dentwr1": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "dentwr2": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "dentwr3": {
+   "at": [
+    39.8624,
+    -104.6737
+   ],
+   "where": "Denver International control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "DEN tower"
+  },
+  "apatwr": {
+   "at": [
+    39.5752,
+    -104.8449
+   ],
+   "where": "Centennial Airport control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "APA tower"
+  },
+  "apaatis": {
+   "at": [
+    39.5752,
+    -104.8449
+   ],
+   "where": "Centennial Airport control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "APA tower"
+  },
+  "apagnd": {
+   "at": [
+    39.5752,
+    -104.8449
+   ],
+   "where": "Centennial Airport control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "APA tower"
+  },
+  "bkfatis": {
+   "at": [
+    39.7018,
+    -104.7588
+   ],
+   "where": "Buckley Space Force Base control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "Buckley tower"
+  },
+  "bkftwr": {
+   "at": [
+    39.7018,
+    -104.7588
+   ],
+   "where": "Buckley Space Force Base control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "Buckley tower"
+  },
+  "bkfgnd": {
+   "at": [
+    39.7018,
+    -104.7588
+   ],
+   "where": "Buckley Space Force Base control tower (antennas on the field, approximate)",
+   "icon": "🗼",
+   "label": "Buckley tower"
+  },
+  "denappN": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denappS": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "apaapp": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denappB": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denfin1": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denfin2": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denfin3": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denappAR3": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "denappS2": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "dendepW": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "dendepN": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  },
+  "dendepE": {
+   "at": [
+    39.8223,
+    -104.6762
+   ],
+   "where": "Denver TRACON: approach controllers work here; their transmitters are at remote sites (not published)",
+   "icon": "🗼",
+   "label": "Denver Approach"
+  }
+ },
+ "digis": [
+  {
+   "call": "W0NED",
+   "at": [
+    40.0352,
+    -105.5405
+   ],
+   "where": "W0NED digipeater and iGate, mountains west of Boulder near Nederland, 9,948 ft"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "06:30",
+   "146.940",
+   "Colorado Weather Net"
+  ],
+  [
+   "daily",
+   "19:30",
+   "145.310",
+   "Central Colorado Traffic Net"
+  ],
+  [
+   "daily",
+   "20:00",
+   "145.115",
+   "Northern Colorado Traffic Net"
+  ],
+  [
+   "daily",
+   "20:00",
+   "146.970",
+   "Southern Colorado Traffic Net"
+  ],
+  [
+   "Sun",
+   "08:30",
+   "145.310",
+   "Statewide ARES Net"
+  ],
+  [
+   "Sun",
+   "08:30",
+   "145.115",
+   "Quarter Century Wireless Assoc. (chapter 143)"
+  ],
+  [
+   "Sun",
+   "09:00",
+   "147.225",
+   "Colorado Repeater Association"
+  ],
+  [
+   "Sun",
+   "09:30",
+   "146.670",
+   "QCWA chapter 58 / Castle Rock Repeater Group"
+  ],
+  [
+   "Sun",
+   "09:30",
+   "146.640",
+   "ACARES Net (Colorado ARES R1-D2)"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "147.225",
+   "APRS Net"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "146.700",
+   "BARC Jr. Hams Net"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "145.280",
+   "Intermountain Repeater Group"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "146.985",
+   "Radops (Shriners)"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "146.640",
+   "OMEGA Net"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "145.490",
+   "District 13 ARES, Denver County"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "147.225",
+   "Rocky Mountain Monitoring Net (scanners and frequencies)"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "145.490",
+   "Denver Radio Club"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "146.970",
+   "Pikes Peak FM Association"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "147.225",
+   "Colorado QRP Club"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.760",
+   "District 11 ARES, Boulder County"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "145.430",
+   "District 27 ARES, Adams County"
+  ],
+  [
+   "Mon",
+   "20:30",
+   "145.310",
+   "Colorado Connection YL Net"
+  ],
+  [
+   "Mon",
+   "20:30",
+   "146.940",
+   "Rocky Mountain Radio League"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.940",
+   "Astronomy Net"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.970",
+   "District 14 ARES, El Paso and Teller"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "146.820",
+   "Mountain Amateur Radio Club"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.820",
+   "Park County Radio Club"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "147.225",
+   "Edge of Space Sciences (high-altitude balloons)"
+  ],
+  [
+   "Tue",
+   "20:00",
+   "146.940",
+   "Colorado Special Events Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.985",
+   "Masonic Net"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "146.880",
+   "District 22 ARES, Arapahoe County"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.880",
+   "Denver Radio League Fun Net"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.895",
+   "Park County Radio Club"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "147.225",
+   "AMSAT (amateur satellites)"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "147.150",
+   "Aurora Repeater Association"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "145.310",
+   "Colorado YL Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.850",
+   "District 10 ARES, Northern Colorado"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "146.670",
+   "District 23 ARES, Jefferson County"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "145.310",
+   "Colorado Connection Net (covers most of Colorado)"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "147.225",
+   "District 24 ARES, Douglas and Elbert"
+  ],
+  [
+   "Thu",
+   "20:30",
+   "145.490",
+   "Salvation Army SATERN Net"
+  ],
+  [
+   "Fri",
+   "20:00",
+   "145.490",
+   "Nostalgia Net, antique radios (fall and winter)"
+  ],
+  [
+   "Sat",
+   "20:00",
+   "145.430",
+   "Colorado YL Inc"
+  ]
+ ]
+}

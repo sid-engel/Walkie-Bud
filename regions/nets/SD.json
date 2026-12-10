@@ -1,0 +1,126 @@
+{
+ "sources": [
+  {
+   "name": "ARRL South Dakota section",
+   "url": "https://www.arrl.org/sections/view/south-dakota"
+  },
+  {
+   "name": "SD Link repeater system",
+   "url": "https://sdlink.org/"
+  },
+  {
+   "name": "KB0ULA area nets",
+   "url": "https://www.qsl.net/kb0ula/nets.htm"
+  }
+ ],
+ "nets": [
+  [
+   "Wed",
+   "21:00",
+   "444.825",
+   "South Dakota Link statewide net (Sioux Falls)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "444.975",
+   "South Dakota Link statewide net (Turkey Ridge)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "443.225",
+   "South Dakota Link statewide net (Colman)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "442.075",
+   "South Dakota Link statewide net (Salem)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.775",
+   "South Dakota Link statewide net (Toronto)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "442.000",
+   "South Dakota Link statewide net (Watertown)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.345",
+   "South Dakota Link statewide net (Wessington Springs)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "444.650",
+   "South Dakota Link statewide net (Wessington Springs)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.790",
+   "South Dakota Link statewide net (Crandall Hill)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.940",
+   "South Dakota Link statewide net (Reliance)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.300",
+   "South Dakota Link statewide net (Murdo)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "443.450",
+   "South Dakota Link statewide net (Murdo)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.730",
+   "South Dakota Link statewide net (Pierre)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.375",
+   "South Dakota Link statewide net (Philip)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "147.030",
+   "South Dakota Link statewide net (Terry Peak)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "443.650",
+   "South Dakota Link statewide net (Terry Peak)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "444.750",
+   "South Dakota Link statewide net (Rapid City)"
+  ],
+  [
+   "Tue",
+   "18:45",
+   "146.895",
+   "Sioux Empire ARC (SEARC) Net, Sioux Falls"
+  ]
+ ]
+}

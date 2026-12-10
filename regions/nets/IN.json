@@ -1,0 +1,746 @@
+{
+  "sources": [
+    {
+      "name": "Indiana Ham Radio Nets",
+      "url": "https://indianahamradio.pages.dev/nets"
+    },
+    {
+      "name": "CAND Chicago Area Net Directory (NW Indiana entries, Central time converted)",
+      "url": "https://docs.google.com/spreadsheets/d/1YdopCuQOizD7iSrC_PO3Tnn62rknWkQM_FJ0ASDg1V8/edit"
+    }
+  ],
+  "nets": [
+    [
+      "Sun",
+      "20:30",
+      "146.910",
+      "\"No-Name\" and Help and Swap Net, Allen Co."
+    ],
+    [
+      "Wed",
+      "20:30",
+      "146.910",
+      "\"No-Name\" and Help and Swap Net, Allen Co."
+    ],
+    [
+      "daily",
+      "18:30",
+      "146.880",
+      "IMO Traffic Net, Allen Co."
+    ],
+    [
+      "Tue",
+      "21:00",
+      "146.940",
+      "Allen County ARES Training Net, Allen Co."
+    ],
+    [
+      "Wed",
+      "20:00",
+      "146.880",
+      "Allen County Skywarn Training Net, Allen Co."
+    ],
+    [
+      "Tue",
+      "20:30",
+      "146.790",
+      "South Central Area Net, Columbus"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "146.790",
+      "Bartholomew County ARES Net"
+    ],
+    [
+      "Wed",
+      "20:30",
+      "146.655",
+      "Blackford ARC Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.300",
+      "Hams Serving Our Community Net, Brown Co."
+    ],
+    [
+      "Thu",
+      "19:30",
+      "147.300",
+      "Brown County ARES Net"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "444.650",
+      "Local net, Flora, Carroll Co."
+    ],
+    [
+      "Thu",
+      "20:30",
+      "147.180",
+      "CCARC ARES Net, Cass Co."
+    ],
+    [
+      "Wed",
+      "21:00",
+      "146.850",
+      "Clark County Amateur Radio Club Net"
+    ],
+    [
+      "Sat",
+      "09:00",
+      "146.850",
+      "Clark County ARES Net"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "145.420",
+      "Clay County ARES Net"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "147.015",
+      "Crawford County ARES Net"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.315",
+      "Daviess County Amateur Radio Club Net"
+    ],
+    [
+      "daily",
+      "06:30",
+      "147.285",
+      "South-East Indiana Wet Net, Dearborn Co."
+    ],
+    [
+      "Mon",
+      "21:00",
+      "147.285",
+      "Dearborn County LVARC RACES/ARES Net"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.955",
+      "Amateur Radio of Decatur County Net"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "147.015",
+      "Tri-State Two Meter Net, DeKalb Co."
+    ],
+    [
+      "Tue",
+      "19:00",
+      "147.015",
+      "Tri-State Two Meter Net, DeKalb Co."
+    ],
+    [
+      "Thu",
+      "19:00",
+      "147.015",
+      "Tri-State Two Meter Net, DeKalb Co."
+    ],
+    [
+      "Fri",
+      "19:00",
+      "147.015",
+      "Tri-State Two Meter Net, DeKalb Co."
+    ],
+    [
+      "Sat",
+      "19:00",
+      "147.015",
+      "Tri-State Two Meter Net, DeKalb Co."
+    ],
+    [
+      "Wed",
+      "19:00",
+      "147.015",
+      "NIARA ARES Training Net, DeKalb Co."
+    ],
+    [
+      "Mon",
+      "06:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Tue",
+      "06:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Wed",
+      "06:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Thu",
+      "06:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Fri",
+      "06:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Sat",
+      "07:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Sun",
+      "07:00",
+      "146.730",
+      "Muncie Area Wet Net"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.730",
+      "MAARC Net, Muncie"
+    ],
+    [
+      "Thu",
+      "21:00",
+      "441.825",
+      "Muncie/Delaware County Skywarn Net"
+    ],
+    [
+      "Mon",
+      "19:30",
+      "147.195",
+      "Patoka Valley Amateur Radio Club Net, Dubois Co."
+    ],
+    [
+      "Wed",
+      "21:00",
+      "146.685",
+      "Connersville 2 Meter Net"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "146.745",
+      "Fayette County Repeater Group Net"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "442.700",
+      "Local net, Rochester, Fulton Co."
+    ],
+    [
+      "Fri",
+      "19:00",
+      "146.805",
+      "Local net, Rochester, Fulton Co."
+    ],
+    [
+      "Wed",
+      "22:00",
+      "145.410",
+      "Gibson Amateur Radio Society Net"
+    ],
+    [
+      "Sun",
+      "20:30",
+      "146.790",
+      "Grant County ARC Net"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "145.390",
+      "Greene/Sullivan County Emergency Services Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "145.170",
+      "Hamilton County ARES / CIARA Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "443.550",
+      "Hamilton County ARES / CIARA Net"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "443.950",
+      "Who Knows What Net, Hamilton Co."
+    ],
+    [
+      "Tue",
+      "19:30",
+      "145.330",
+      "Hancock County Net"
+    ],
+    [
+      "Fri",
+      "21:00",
+      "145.330",
+      "HARC Social Net, Hancock Co."
+    ],
+    [
+      "Mon",
+      "20:30",
+      "146.820",
+      "Harrison County SKYWARN/ARES Net"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "145.130",
+      "Hendricks County ARES Net"
+    ],
+    [
+      "Sat",
+      "09:00",
+      "145.130",
+      "Indy West ERC Net, Hendricks Co."
+    ],
+    [
+      "Sun",
+      "20:30",
+      "147.390",
+      "Henry County ARC Net"
+    ],
+    [
+      "Wed",
+      "20:30",
+      "441.400",
+      "Henry County ARC 70cm Net"
+    ],
+    [
+      "Sat",
+      "20:00",
+      "146.685",
+      "Huntington County Amateur Radio Society Net"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "145.430",
+      "Jackson County Amateur Radio Net"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "145.210",
+      "Jay County Amateur Radio Club Net"
+    ],
+    [
+      "Sat",
+      "11:30",
+      "145.210",
+      "Jay County Emergency Net"
+    ],
+    [
+      "Tue",
+      "19:30",
+      "145.250",
+      "Jennings County Amateur Radio Association Net"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "146.835",
+      "Mid-State Amateur Radio Club Net, Johnson Co."
+    ],
+    [
+      "Mon",
+      "20:30",
+      "146.925",
+      "EARS Wide Area Net, Knox Co."
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.670",
+      "Old Post Amateur Radio Emergency Net, Knox Co."
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.730",
+      "Hoosier Hills Ham Club Sunday Net, Lawrence Co."
+    ],
+    [
+      "Mon",
+      "20:30",
+      "146.730",
+      "Talk Time Gathering, Lawrence Co."
+    ],
+    [
+      "Sun",
+      "21:00",
+      "444.675",
+      "Anderson ARES/RACES Net, Madison Co."
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.820",
+      "Madison County StormNet Exercise"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "145.390",
+      "Madison County Amateur Radio Club Net"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "146.970",
+      "Indianapolis Radio Club Welcome Net"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "146.700",
+      "Marion County ARES Net, Indianapolis"
+    ],
+    [
+      "Thu",
+      "19:30",
+      "146.670",
+      "Marshall County ARES Net"
+    ],
+    [
+      "Thu",
+      "21:15",
+      "147.285",
+      "Martin County ARC Net, Loogootee"
+    ],
+    [
+      "Thu",
+      "21:00",
+      "145.210",
+      "Martin County ARC Net, Shoals"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "147.345",
+      "Miami County ARC Sunday Night Ragchew"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "147.345",
+      "Miami County ARES/RACES Net"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "147.345",
+      "Ladies With a License Net, Miami Co."
+    ],
+    [
+      "Thu",
+      "20:00",
+      "147.345",
+      "Ladies With a License Net, Miami Co."
+    ],
+    [
+      "Mon",
+      "19:30",
+      "146.640",
+      "Monroe County ARES Net, Bloomington"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "146.640",
+      "SIARA Wednesday Net, Bloomington"
+    ],
+    [
+      "Thu",
+      "20:00",
+      "146.640",
+      "Bloomington Amateur Radio Club Thursday Net"
+    ],
+    [
+      "Fri",
+      "20:00",
+      "146.640",
+      "SIARA Friday Net, Bloomington"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "147.060",
+      "Morgan County ARES Net"
+    ],
+    [
+      "Thu",
+      "21:00",
+      "145.330",
+      "ARANCI Club Net, Newton Co."
+    ],
+    [
+      "Tue",
+      "19:30",
+      "147.150",
+      "21 Repeater Group Net, Ligonier"
+    ],
+    [
+      "Tue",
+      "20:30",
+      "147.045",
+      "Orange County Amateur Radio Club Net"
+    ],
+    [
+      "Wed",
+      "19:30",
+      "146.985",
+      "Owen County ARES Net"
+    ],
+    [
+      "Tue",
+      "21:30",
+      "145.450",
+      "Pike County Amateur Radio Club Net"
+    ],
+    [
+      "Mon",
+      "21:00",
+      "146.685",
+      "Indiana District 1 Skywarn Monday Night Training Net, Porter Co."
+    ],
+    [
+      "Mon",
+      "21:00",
+      "444.825",
+      "Indiana District 1 Skywarn Monday Night Training Net, Fowler"
+    ],
+    [
+      "Sun",
+      "19:00",
+      "147.300",
+      "Randolph Amateur Radio Club Net"
+    ],
+    [
+      "Sun",
+      "20:00",
+      "146.805",
+      "Ripley County Repeater Association Net"
+    ],
+    [
+      "Mon",
+      "19:00",
+      "147.000",
+      "Rush County Net"
+    ],
+    [
+      "Tue",
+      "18:30",
+      "147.000",
+      "East Central Indiana Repeater Association Net, Rush Co."
+    ],
+    [
+      "Thu",
+      "21:00",
+      "147.000",
+      "Rushville Indiana Repeater Association Net"
+    ],
+    [
+      "Tue",
+      "19:00",
+      "146.610",
+      "Scott County EMA Net"
+    ],
+    [
+      "Mon",
+      "19:30",
+      "145.480",
+      "BRVARS/ARES Net, Shelby Co."
+    ],
+    [
+      "Tue",
+      "19:00",
+      "147.390",
+      "St. Joseph County RACES Net, South Bend"
+    ],
+    [
+      "Wed",
+      "19:00",
+      "147.330",
+      "Michiana Amateur Radio Club Net, South Bend"
+    ],
+    [
+      "Sat",
+      "21:00",
+      "145.410",
+      "Starke County Amateur Radio Club Net"
+    ],
+    [
+      "Thu",
+      "19:00",
+      "147.210",
+      "Land of Lakes ARC ARES Net, Steuben Co."
+    ],
+    [
+      "Mon",
+      "20:00",
+      "145.370",
+      "Tippecanoe County ARES Monday Night Training Net, Lafayette"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "146.790",
+      "Tri-State Emergency Net, Evansville"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "146.685",
+      "Wabash Valley Amateur Radio Association Net, Terre Haute"
+    ],
+    [
+      "Wed",
+      "20:00",
+      "147.150",
+      "Terre Haute Amateur Radio Club Net"
+    ],
+    [
+      "Mon",
+      "20:00",
+      "147.030",
+      "Wabash County Amateur Radio Net"
+    ],
+    [
+      "Sun",
+      "21:00",
+      "147.075",
+      "Boonville Sunday Net, Warrick Co."
+    ],
+    [
+      "Thu",
+      "20:30",
+      "147.075",
+      "Boonville Thursday Net, Warrick Co."
+    ],
+    [
+      "Mon",
+      "19:30",
+      "146.655",
+      "Salem Net, Washington Co."
+    ],
+    [
+      "Sun",
+      "19:00",
+      "147.180",
+      "Richmond ARA Net, Wayne Co."
+    ],
+    [
+      "Sat",
+      "08:30",
+      "147.060",
+      "Wells County Amateur Radio Club Net"
+    ],
+    [
+      "Mon",
+      "07:00",
+      "146.970",
+      "The Wet Net, LaPorte, IN"
+    ],
+    [
+      "Tue",
+      "07:00",
+      "146.970",
+      "The Wet Net, LaPorte, IN"
+    ],
+    [
+      "Wed",
+      "07:00",
+      "146.970",
+      "The Wet Net, LaPorte, IN"
+    ],
+    [
+      "Thu",
+      "07:00",
+      "146.970",
+      "The Wet Net, LaPorte, IN"
+    ],
+    [
+      "Fri",
+      "07:00",
+      "146.970",
+      "The Wet Net, LaPorte, IN"
+    ],
+    [
+      "Sat",
+      "13:00",
+      "146.775",
+      "Porter Co. ARC General Chatting Net, Valparaiso, IN"
+    ],
+    [
+      "Sat",
+      "20:00",
+      "146.610",
+      "Saturday VHF Net, LaPorte, IN"
+    ],
+    [
+      "Sun",
+      "14:00",
+      "146.775",
+      "Porter Co. ARC Lunch Time Net, Valparaiso, IN"
+    ],
+    [
+      "Tue",
+      "20:00",
+      "146.685",
+      "Indiana ARES District 1 Net, Lake, Porter, Indiana"
+    ],
+    [
+      "Tue",
+      "21:00",
+      "146.970",
+      "LaPort Co. ARES Skywarn, LaPorte, IN"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "146.775",
+      "Porter Co. Ares/Skywarn net, Valparaiso, IN"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "147.000",
+      "LCARC Info Net, Merrillville, IN"
+    ],
+    [
+      "Wed",
+      "21:00",
+      "442.075",
+      "LCARC Info Net, Merrillville, IN"
+    ],
+    [
+      "Thu",
+      "21:00",
+      "146.685",
+      "Info, Valparaiso, In"
+    ]
+  ]
+}

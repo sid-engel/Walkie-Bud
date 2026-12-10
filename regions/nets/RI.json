@@ -1,0 +1,94 @@
+{
+ "sources": [
+  {
+   "name": "Narragansett Bay ARC (NB1RI) nets and repeaters",
+   "url": "https://nb1ri.pages.dev"
+  },
+  {
+   "name": "RI ARES nets",
+   "url": "https://riares.org/nets"
+  },
+  {
+   "name": "RI Swap and Sell Net",
+   "url": "https://www.qsl.net/riswapnet/index.html"
+  },
+  {
+   "name": "Newport County Radio Club repeaters",
+   "url": "https://w1sye.org/?page_id=11"
+  }
+ ],
+ "nets": [
+  [
+   "Tue",
+   "19:00",
+   "145.170",
+   "RI ARES Net (NB1RI linked network)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "145.170",
+   "RI Swap and Sell Net (NB1RI linked network)"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "147.075",
+   "RI ARES Net (NB1RI linked network)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "147.075",
+   "RI Swap and Sell Net (NB1RI linked network)"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "449.325",
+   "RI ARES Net (NB1RI linked network)"
+  ],
+  [
+   "Sat",
+   "09:00",
+   "449.325",
+   "RI Swap and Sell Net (NB1RI linked network)"
+  ],
+  [
+   "Mon",
+   "19:00",
+   "145.450",
+   "Newport County Radio Club evening net, Portsmouth"
+  ],
+  [
+   "Tue",
+   "19:00",
+   "145.450",
+   "Newport County Radio Club evening net, Portsmouth"
+  ],
+  [
+   "Wed",
+   "19:00",
+   "145.450",
+   "Newport County Radio Club evening net, Portsmouth"
+  ],
+  [
+   "Thu",
+   "19:00",
+   "145.450",
+   "Newport County Radio Club evening net, Portsmouth"
+  ],
+  [
+   "Fri",
+   "19:00",
+   "145.450",
+   "Newport County Radio Club evening net, Portsmouth"
+  ],
+  [
+   "Sun",
+   "08:15",
+   "145.450",
+   "Newport County Radio Club Sunday morning net, Portsmouth"
+  ]
+ ]
+}

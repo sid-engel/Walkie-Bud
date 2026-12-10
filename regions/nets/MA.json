@@ -1,0 +1,286 @@
+{
+ "sources": [
+  {
+   "name": "Eastern Mass Area Nets (N1EM)",
+   "url": "https://www.qsl.net/n1em/Area-nets.html"
+  },
+  {
+   "name": "Eastern Mass Two Meter Traffic Net (ARRL EMA)",
+   "url": "https://ema.arrl.org/eastern-mass-two-meter-traffic-net"
+  },
+  {
+   "name": "WMA Ham Nets (ARRL Western MA, 2021)",
+   "url": "https://wma.arrl.org/wp-content/uploads/WMA_Ham_Nets.pdf"
+  },
+  {
+   "name": "Massachusetts Nets (CEMARC, from ARRL)",
+   "url": "https://qsl.net/cemarc/index_files/Massachusetts%20Nets.htm"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "20:00",
+   "145.230",
+   "Eastern Mass 2 Meter Traffic Net, Boston"
+  ],
+  [
+   "daily",
+   "19:30",
+   "147.375",
+   "Cape & Islands Traffic Net, Falmouth"
+  ],
+  [
+   "daily",
+   "21:00",
+   "146.970",
+   "Central Mass 2 Meter Net, Paxton"
+  ],
+  [
+   "daily",
+   "19:30",
+   "146.970",
+   "George's Old Timers Net, Paxton"
+  ],
+  [
+   "daily",
+   "13:00",
+   "146.910",
+   "Western MA Traffic Net cycle 1, Mt Greylock"
+  ],
+  [
+   "daily",
+   "16:30",
+   "146.910",
+   "Western MA Traffic Net cycle 2, Mt Greylock"
+  ],
+  [
+   "daily",
+   "19:00",
+   "147.225",
+   "Whitman AR Emergency Phone Net"
+  ],
+  [
+   "daily",
+   "19:00",
+   "147.240",
+   "New Amateurs Radio Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "145.230",
+   "Boston Amateur Radio Club net"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "146.640",
+   "Waltham Code Net"
+  ],
+  [
+   "Mon",
+   "19:30",
+   "146.910",
+   "Northern Berkshire ARC Roundtable"
+  ],
+  [
+   "Mon",
+   "20:00",
+   "146.595",
+   "Worcester Emergency Simplex Net (FM simplex)"
+  ],
+  [
+   "Tue",
+   "19:30",
+   "146.940",
+   "Hampshire County ARES Net, Mt Tom"
+  ],
+  [
+   "Tue",
+   "20:30",
+   "145.370",
+   "W Mass Emergency ARES Net, Templeton"
+  ],
+  [
+   "Tue",
+   "21:00",
+   "145.230",
+   "Eastern Mass Public Safety Net"
+  ],
+  [
+   "Wed",
+   "09:00",
+   "146.970",
+   "CMARA Breakfast Net, Paxton"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "146.640",
+   "Waltham Code Net"
+  ],
+  [
+   "Wed",
+   "19:30",
+   "147.150",
+   "Framingham ARA ragchew net"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "147.030",
+   "Wellesley ARS net, Newton"
+  ],
+  [
+   "Wed",
+   "20:00",
+   "444.600",
+   "Wellesley ARS net (UHF link)"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "449.075",
+   "Waltham Wranglers Swap Net"
+  ],
+  [
+   "Thu",
+   "19:30",
+   "146.715",
+   "New Ham Net (W1BR repeater)"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.655",
+   "North Country District Emergency net, Clinton"
+  ],
+  [
+   "Thu",
+   "20:00",
+   "146.985",
+   "FCARC Information Net, Leyden"
+  ],
+  [
+   "Thu",
+   "20:30",
+   "146.640",
+   "AMSAT net, Waltham"
+  ],
+  [
+   "Fri",
+   "19:30",
+   "146.640",
+   "Waltham Code Net"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "145.230",
+   "SATERN / Salvation Army Team Emergency Net"
+  ],
+  [
+   "Sat",
+   "20:00",
+   "147.180",
+   "SKYWARN net, Bridgewater"
+  ],
+  [
+   "Sat",
+   "21:00",
+   "145.390",
+   "Scratch and Sniff Net"
+  ],
+  [
+   "Sun",
+   "08:45",
+   "146.940",
+   "Hampden/Hampshire County ARES net, Mt Tom"
+  ],
+  [
+   "Sun",
+   "08:50",
+   "147.210",
+   "SW Worcester ARES net"
+  ],
+  [
+   "Sun",
+   "09:00",
+   "145.450",
+   "Montachusett ARA / ARES net, Fitchburg"
+  ],
+  [
+   "Sun",
+   "09:00",
+   "146.910",
+   "Western Massachusetts ARES Net, Mt Greylock"
+  ],
+  [
+   "Sun",
+   "09:00",
+   "147.345",
+   "W Mass Emergency ARES Net, Webster"
+  ],
+  [
+   "Sun",
+   "09:15",
+   "146.970",
+   "Worcester County ARES Net, Paxton"
+  ],
+  [
+   "Sun",
+   "09:15",
+   "443.200",
+   "Hampden/Hampshire UHF net, Mt Tom"
+  ],
+  [
+   "Sun",
+   "19:00",
+   "446.675",
+   "Algonquin ARC net, Marlboro"
+  ],
+  [
+   "Sun",
+   "19:30",
+   "147.150",
+   "Framingham ARA Sunday Night Net"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "146.895",
+   "Norfolk County SKYWARN Net, Walpole"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "147.030",
+   "Needham Amateur Radio Society Net"
+  ],
+  [
+   "Sun",
+   "20:00",
+   "146.955",
+   "Westford Police Amateur Radio Team"
+  ],
+  [
+   "Sun",
+   "20:30",
+   "145.470",
+   "North Shore Radio Association net, Danvers"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "145.450",
+   "Montachusett ARA net, Fitchburg"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "145.130",
+   "Cape Ann ARA net, Gloucester"
+  ]
+ ]
+}

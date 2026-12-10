@@ -1,0 +1,136 @@
+{
+ "sources": [
+  {
+   "name": "NC Section local NTS nets",
+   "url": "https://www.ncarrl.org/nets/nc_local_nets.html"
+  },
+  {
+   "name": "NC Section other nets",
+   "url": "https://www.ncarrl.org/nets/nc_other_nets.html"
+  },
+  {
+   "name": "Area 11 ARES weekly nets (KD4OZI)",
+   "url": "https://www.qsl.net/kd4ozi/DEC/TESTONE.htm"
+  },
+  {
+   "name": "Research Triangle local nets (2017)",
+   "url": "https://virhistory.com/ham/rtp/hamnet.htm"
+  }
+ ],
+ "nets": [
+  [
+   "daily",
+   "20:30",
+   "146.685",
+   "Eastern North Carolina Traffic Net (ENCTN), Grifton"
+  ],
+  [
+   "daily",
+   "21:00",
+   "146.880",
+   "Piedmont Coastal Traffic Net (PCTN), Raleigh"
+  ],
+  [
+   "daily",
+   "19:00",
+   "145.150",
+   "Central Western Traffic Net (backup 145.430)"
+  ],
+  [
+   "daily",
+   "20:00",
+   "145.350",
+   "Piedmont Emergency Training Net (PETN), Charlotte"
+  ],
+  [
+   "daily",
+   "21:00",
+   "146.940",
+   "Metrolina 2 Meter Emergency Net (M2MEN), Charlotte"
+  ],
+  [
+   "daily",
+   "19:00",
+   "146.910",
+   "Cape Fear Evening Net (CFEN), Fayetteville"
+  ],
+  [
+   "Sun",
+   "21:00",
+   "147.195",
+   "Alexander County ARES Net"
+  ],
+  [
+   "Mon",
+   "20:30",
+   "145.370",
+   "Wilkes County ARES Net"
+  ],
+  [
+   "Mon",
+   "21:00",
+   "146.685",
+   "Iredell County ARES Net"
+  ],
+  [
+   "Tue",
+   "20:30",
+   "145.410",
+   "Rowan County ARES Net"
+  ],
+  [
+   "Tue",
+   "20:45",
+   "146.655",
+   "Cabarrus County ARES Net"
+  ],
+  [
+   "Wed",
+   "21:00",
+   "146.985",
+   "Stanly County ARES/Club Net"
+  ],
+  [
+   "Fri",
+   "21:00",
+   "147.390",
+   "Stanly County Tech Net"
+  ],
+  [
+   "daily",
+   "20:00",
+   "146.640",
+   "RARS 2m Net, Raleigh"
+  ],
+  [
+   "Sat",
+   "20:30",
+   "146.640",
+   "RARS Technical & Traders Net, Raleigh"
+  ],
+  [
+   "daily",
+   "20:30",
+   "147.270",
+   "JARS Nightly Net"
+  ],
+  [
+   "daily",
+   "20:30",
+   "147.105",
+   "CCARS Traffic Net"
+  ],
+  [
+   "Sat",
+   "09:30",
+   "442.150",
+   "OCRA ARES Net, Orange County"
+  ],
+  [
+   "Tue",
+   "20:30",
+   "147.390",
+   "TEARA Net, Clayton (also 147.300, 442.400)"
+  ]
+ ]
+}

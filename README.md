@@ -106,8 +106,13 @@ channel: APRS, ISS, NOAA weather, local ham repeaters (pinned on the map at thei
 and EOT, and airband (ATIS, clearance, ground, tower, approach, departure, guard). Pick "Type a frequency…" for
 anything else.
 
-> **The presets are for the Denver, Colorado area.** Edit `TARGETS`, `SITES`, `DIGIS` and `NETS` in
-> `index.html` to match your own region (see [Adapting to your area](#adapting-to-your-area)).
+> **Pick your state in ⚙ → State.** Colorado's list is hand-made (Denver area, with nets and railroad channels).
+> Every other state is generated from public lists that need no account: towered airports from OurAirports, NOAA
+> Weather Radio transmitters from the NWS, FM repeaters from hearham.com. The dropdown shows the 6 towered airports,
+> 25 repeaters and 3 NOAA transmitters nearest 🏠 Home. Nets for the other states were gathered by hand from
+> ARRL section, ARES and club pages (`regions/nets/XX.json`, each with its sources); generated states have no
+> railroad road channels (no open source for them). Each state remembers its own home position; switching moves the map, the
+> flight overlay and the voice-transcription hints along with it.
 
 ### Other controls
 The header keeps only the essentials in view: the channel picker, **Stop / Start**, **Speaker**, **Listen** and
@@ -226,17 +231,22 @@ The header keeps only the essentials in view: the channel picker, **Stop / Start
 
 ## Adapting to your area
 
-The channel list, map pins and net schedule are plain JavaScript in `index.html`:
+Each state's channels live in a JSON file. `regions/CO.json` is hand-curated and committed; the others are built
+by `regions.py` into `regions/cache/XX.json` the first time any state is picked (one ~40 MB download, then ~3 s
+for all states; rebuilt after 90 days, or run `python regions.py` yourself). To hand-curate a state, put a file
+like `CO.json` at `regions/XX.json`: it then wins over the generated one.
 
-| Constant | What to change |
+| Key | What it holds |
 |---|---|
-| `TARGETS` | Dropdown channels: name, frequency, which decoders apply, description and tuning tip |
-| `SITES` | Map pins for repeater and airport-tower sites |
-| `DIGIS` | APRS digipeaters you hear, pinned on the map |
-| `NETS` | Weekly net schedule (`MT` sets its time zone) |
-| `OPERATORS` / `ALIASES` | Airline codes and the radio callsigns pilots say ("Brickyard" = Republic), used for plane labels and who's-talking matching |
+| `targets` | Dropdown channels: name, frequency, which decoders apply, description and tuning tip |
+| `sites` | Map pins for repeater, NOAA transmitter and airport-tower sites, by target key |
+| `digis` | APRS digipeaters you hear, pinned on the map |
+| `nets` | Weekly net schedule `[day, "HH:MM", "MHz", name]`, in the file's `tz` |
+| `air` / `noaa` / `call_digit` | Voice vocabulary hints for airband, NOAA and ham callsigns (optional; `voice.py` has Denver ones) |
 
-Voice vocabulary hints by frequency live in `voice.py`, and EAS county names in `same.py` (Colorado by default).
+Channels that are the same everywhere (APRS, ISS, packet, EOT, guard) are `NATIONAL` / `GUARD` in `index.html`;
+`OPERATORS` / `ALIASES` there hold airline codes and the radio callsigns pilots say ("Brickyard" = Republic), used
+for plane labels and who's-talking matching. EAS county names come from the Census list in `regions/counties.json`.
 
 ---
 
@@ -267,6 +277,10 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `sstv.py` | SSTV picture decoder (PD, Robot 36, Martin, Scottie) |
 | `same.py` | EAS SAME header parser |
 | `reception.py` | Reception scorecard: listening time and reach per antenna placement |
+| `regions.py` | Per-state channel lists: builds them from OurAirports, NWS and hearham.com |
+| `regions/CO.json` | Colorado's hand-made channels, pins, digipeaters and nets |
+| `regions/nets/XX.json` | Weekly nets for the generated states, with the pages they came from |
+| `regions/counties.json` | US county names by FIPS code, for EAS alerts |
 | `index.html` | Main web UI: map, feed, tabs, controls, channel presets |
 | `voice.html` | Voice log page |
 | `config.example.json` | Example settings |
@@ -274,7 +288,7 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
 `logs/voice/` (the last 300 audio clips), `logs/sstv/` (the last 200 SSTV pictures), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
 listening), `operators.json` (FCC name cache, refreshed every
-30 days; only name, license class and city are kept) and `airports.json` (OurAirports cache).
+30 days; only name, license class and city are kept) `airports.json` (OurAirports cache) and `regions/cache/` (generated state lists and their sources).
 
 ---
 
@@ -286,6 +300,8 @@ listening), `operators.json` (FCC name cache, refreshed every
 - [Leaflet](https://leafletjs.com) and OpenStreetMap for the map.
 - [adsb.fi](https://adsb.fi), [adsb.lol](https://adsb.lol) and [OurAirports](https://ourairports.com) for flight data.
 - [callook.info](https://callook.info) for FCC callsign lookups.
+- [hearham.com](https://hearham.com) repeater list, the NWS [NOAA Weather Radio](https://www.weather.gov/nwr/) station
+  listing and the US Census county gazetteer for the generated state channel lists.
 
 ## Legal
 
