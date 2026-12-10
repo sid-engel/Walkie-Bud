@@ -1,6 +1,7 @@
 """Parse EAS SAME headers (NOAA Weather Radio / Emergency Alert System) as decoded by Direwolf's MODEM EAS."""
 import calendar
 import json
+import math
 import re
 import time
 from pathlib import Path
@@ -32,6 +33,41 @@ TESTS = {"RWT", "RMT", "NPT", "DMO"}
 
 # FIPS state code -> [postal code, {county code: county name}], from the Census national county list
 COUNTIES = json.loads((Path(__file__).resolve().parent / "regions" / "counties.json").read_text(encoding="utf-8"))
+# FIPS state+county -> [lat, lon] of the county's Census internal point (2020 and 2024 gazetteers: Connecticut's 2022
+# planning regions and its old counties both, since alerts may use either)
+CENTROIDS = json.loads((Path(__file__).resolve().parent / "regions" / "centroids.json").read_text(encoding="utf-8"))
+
+
+def county_name(code):
+    """'08005' -> 'Arapahoe County, CO'."""
+    st, counties = COUNTIES.get(code[:2], ("?", {}))
+    return f"{counties.get(code[2:], 'county ' + code[2:])}, {st}"
+
+
+def counties_near(lat, lon, n=12):
+    """The n counties whose centres are nearest a point: [(code, miles)], nearest first. A county's centre isn't its
+    outline, so near a county line the nearest centre can be the neighbour's: hence the override in the web UI."""
+    k = math.cos(math.radians(lat))
+    d = sorted((math.hypot(c[0] - lat, (c[1] - lon) * k) * 69.0, code) for code, c in CENTROIDS.items())
+    return [(code, round(mi, 1)) for mi, code in d[:n]]
+
+
+def home_codes(lat, lon, exact=None):
+    """County codes that mean "here": exact (from the county outlines) or else the nearest centre, plus in
+    Connecticut the nearest of the other generation (alerts may use the old counties or the planning regions)."""
+    near = counties_near(lat, lon, 20)
+    codes = [exact or near[0][0]]
+    if codes[0][:2] == "09":
+        old = codes[0][2] == "0"
+        codes += [c for c, _ in near if c[:2] == "09" and (c[2] == "0") != old][:1]
+    return codes
+
+
+def covers(codes, here):
+    """Does a SAME location list (PSSCCC) include one of here's counties, or all of its state?"""
+    return any(c[1:] in here or c[1:] == h[:2] + "000" for c in codes for h in here)
+
+
 PARTS = {"1": "NW", "2": "N", "3": "NE", "4": "W", "6": "E", "7": "SW", "8": "S", "9": "SE"}
 
 HEADER = re.compile(r"ZCZC-(\w{3})-(\w{3})-((?:\d{6}-?)+)\+(\d{4})-(\d{7})-([^-]{1,8})-?")

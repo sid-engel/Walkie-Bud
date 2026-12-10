@@ -29,7 +29,10 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
   objects, plotted live on a Leaflet map.
 - **ISS digipeater** (145.825 MHz): APRS packets relayed through the International Space Station during passes.
 - **Packet radio / BBS / Winlink** frames.
-- **NOAA Weather Radio EAS alerts**: SAME headers decoded to the event, affected counties and expiry time.
+- **NOAA Weather Radio EAS alerts**: SAME headers decoded to the event, affected counties and expiry time. Alerts
+  that cover your county get a 📍 **Your county** tag, and real ones (not tests) show as a card on the map until they
+  expire. The county is the one 🏠 Home sits in, from Census county outlines (downloaded once, ~3 MB); ⚙ → County
+  picks another.
 - **Railroad end-of-train (EOT) telemetry** (457.9375 MHz): brake-pipe pressure, motion and battery status from
   the box on the last car of passing trains. Frames are BCH-checked, so static never produces fake trains.
 - **Repeater Morse IDs**: the callsign a repeater sends in CW every few minutes, with speed and tone.
@@ -284,6 +287,7 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `regions/CO.json` | Colorado's hand-made channels, pins, digipeaters and nets |
 | `regions/nets/XX.json` | Weekly nets for the generated states, with the pages they came from |
 | `regions/counties.json` | US county names by FIPS code, for EAS alerts |
+| `regions/centroids.json` | County centre points, the fallback for finding home's county offline |
 | `index.html` | Main web UI: map, feed, tabs, controls, channel presets |
 | `voice.html` | Voice log page |
 | `config.example.json` | Example settings |

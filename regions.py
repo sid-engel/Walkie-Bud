@@ -96,6 +96,68 @@ def fetch_sources(log=print):
         path.with_suffix(".part").replace(path)
 
 
+COUNTY_SHAPES = "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip"  # ~3 MB, 1:5M outlines
+_shapes = None
+
+
+def _read_shapes():
+    """[(GEOID, (xmin, ymin, xmax, ymax), [ring, ...])] from the Census cartographic county shapefile."""
+    import struct
+    path = SRC / "counties_5m.zip"
+    if not path.exists():
+        SRC.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(COUNTY_SHAPES, headers={"User-Agent": "Mozilla/5.0 (Walkie-Bud county lookup)"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            path.with_suffix(".part").write_bytes(r.read())
+        path.with_suffix(".part").replace(path)
+    with zipfile.ZipFile(path) as z:
+        shp = z.read(next(n for n in z.namelist() if n.endswith(".shp")))
+        dbf = z.read(next(n for n in z.namelist() if n.endswith(".dbf")))
+    n, hlen, rlen = struct.unpack("<IHH", dbf[4:12])
+    fields, off, pos = [], 1, 32
+    while dbf[pos] != 0x0D:
+        name, size = dbf[pos:pos + 11].split(b"\0")[0].decode(), dbf[pos + 16]
+        fields.append((name, off, size))
+        off, pos = off + size, pos + 32
+    _, goff, gsize = next(f for f in fields if f[0] == "GEOID")
+    ids = [dbf[hlen + i * rlen + goff: hlen + i * rlen + goff + gsize].decode().strip() for i in range(n)]
+    out, pos = [], 100
+    for geoid in ids:
+        clen = struct.unpack(">I", shp[pos + 4:pos + 8])[0] * 2
+        rec = shp[pos + 8:pos + 8 + clen]
+        pos += 8 + clen
+        if struct.unpack("<i", rec[:4])[0] != 5:  # polygon
+            continue
+        bbox = struct.unpack("<4d", rec[4:36])
+        nparts, npts = struct.unpack("<ii", rec[36:44])
+        parts = list(struct.unpack(f"<{nparts}i", rec[44:44 + 4 * nparts])) + [npts]
+        pts = struct.unpack(f"<{2 * npts}d", rec[44 + 4 * nparts:44 + 4 * nparts + 16 * npts])
+        out.append((geoid, bbox, [pts[2 * a:2 * b] for a, b in zip(parts, parts[1:])]))
+    return out
+
+
+def county_at(lat, lon):
+    """FIPS code (state + county) of the county containing a point, from the Census outlines, or None (offline on
+    first use, or offshore). Downloads the outlines once."""
+    global _shapes
+    with _lock:
+        if _shapes is None:
+            _shapes = _read_shapes()
+    for geoid, (x0, y0, x1, y1), rings in _shapes:
+        if not (x0 <= lon <= x1 and y0 <= lat <= y1):
+            continue
+        inside = False
+        for ring in rings:  # even-odd over every ring, so holes count as outside
+            xs, ys = ring[0::2], ring[1::2]
+            for i in range(len(xs)):
+                j = i - 1
+                if (ys[i] > lat) != (ys[j] > lat) and lon < (xs[j] - xs[i]) * (lat - ys[i]) / (ys[j] - ys[i]) + xs[i]:
+                    inside = not inside
+        if inside:
+            return geoid
+    return None
+
+
 def km(lat1, lon1, lat2, lon2):
     r = math.radians
     a = math.sin(r(lat2 - lat1) / 2) ** 2 + math.cos(r(lat1)) * math.cos(r(lat2)) * math.sin(r(lon2 - lon1) / 2) ** 2

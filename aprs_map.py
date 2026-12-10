@@ -971,6 +971,28 @@ def apply_region():
         voice.set_region(region)
 
 
+def home_county(cfg):
+    """{"codes": [...], "name": ..., "auto": bool} for the home position, or None. The web UI can pin the county."""
+    if cfg.get("county") in same.CENTROIDS:
+        return {"codes": [cfg["county"]], "name": same.county_name(cfg["county"]), "auto": False}
+    if not cfg.get("home"):
+        return None
+    key = tuple(cfg["home"])
+    if key not in county_cache:
+        try:
+            exact = regions.county_at(*key)
+        except Exception as e:  # outlines not downloadable: fall back to the nearest county centre
+            print(f"county lookup: {e}")
+            exact = None
+        county_cache.clear()
+        county_cache[key] = {"codes": same.home_codes(*key, exact), "auto": True, "exact": bool(exact)}
+    c = county_cache[key]
+    return {**c, "name": same.county_name(c["codes"][0])}
+
+
+county_cache = {}  # home -> its county; the outline search takes ~0.1 s, so once per home
+
+
 def tuned_freq():
     """What the radio is tuned to: as last set in the web UI, else the --freq label."""
     return load_config().get("freq") or FREQ
@@ -1246,6 +1268,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(503, f"could not build the channel list: {e}")
                 return
             ctype = "application/json"
+        elif url.path == "/api/counties":  # nearest counties to home, for the County override
+            home = load_config().get("home")
+            near = same.counties_near(*home) if home else []
+            body = json.dumps([{"code": c, "name": same.county_name(c), "mi": mi} for c, mi in near]).encode()
+            ctype = "application/json"
         elif url.path == "/api/state":
             since = int(parse_qs(url.query).get("since", ["0"])[0])
             with lock:
@@ -1254,7 +1281,7 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.dumps({"seq": seq, "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
                                    "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
                                    "home": cfg.get("home"), "target": cfg.get("target"),
-                                   "region": cfg.get("region", regions.DEFAULT), "squelch": squelch_state(),
+                                   "region": cfg.get("region", regions.DEFAULT), "county": home_county(cfg), "squelch": squelch_state(),
                                    "decoders": decoders, "stations": sts,
                                    "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
                                    "sstv": sstv_now["sstv"],
@@ -1408,12 +1435,29 @@ class Handler(BaseHTTPRequestHandler):
                         p["home"], p["region"] = cfg["home"], old
                 cfg["home"] = homes.get(code) or region["center"]
                 cfg["region"] = code
+                cfg.pop("county", None)
                 places.append({"name": region["name"], "start": time.time(), "home": cfg["home"], "region": code})
                 cfg["placements"] = places[-100:]
                 card_cache.clear()
                 CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
                 if voice:
                     voice.set_region(region)
+            self.send_response(204)
+            self.end_headers()
+            return
+        if path == "/api/county":  # {"code": "08005"} pins the home county; "" goes back to automatic
+            try:
+                code = str(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["code"])
+                if code and code not in same.CENTROIDS:
+                    raise ValueError(code)
+            except (ValueError, TypeError, KeyError):
+                self.send_error(400)
+                return
+            cfg = load_config()
+            cfg.pop("county", None)
+            if code:
+                cfg["county"] = code
+            CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
             self.send_response(204)
             self.end_headers()
             return
@@ -1432,6 +1476,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400)
             return
         cfg = load_config()
+        if "home" in update:
+            cfg.pop("county", None)  # a pinned county belonged to the old home
         if "home" in update and cfg.get("placements"):  # a corrected home pin applies to the current placement
             last = max(cfg["placements"], key=lambda p: p["start"])
             if last.get("home"):

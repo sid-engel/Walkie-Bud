@@ -25,6 +25,8 @@
   .netsoon { max-width:280px; border-color:var(--accent); } .netsoon:hover { transform:none; }
   .netsoon .nshead { display:flex; justify-content:space-between; align-items:center; font-weight:600; }
   .netsoon .x { border:0; background:none; padding:0 2px; color:var(--muted); }
+  .netsoon.alertsoon { border-color:var(--danger); } .alertsoon .nshead { color:var(--danger); }
+  .localchip { font-size:11px; font-weight:600; color:var(--danger); border:1px solid var(--danger); border-radius:9px; padding:0 6px; }
   .nsrow { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:4px; }
   .nsrow b { font-size:12px; } .nsrow button { padding:1px 8px; font-size:12px; }
   aside { display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--panel); min-height:0; }
@@ -196,6 +198,7 @@
     <div id="menu" class="hrow menu" hidden>
       <button id="alarm" title="Alarm on the laptop speaker when the radio seems disconnected (zero input from the jack): loud beeps after 5 seconds, then a continuous siren at full volume from 10 seconds until the input is back">🚨 Alarm</button>
       <label class="sqlbox" title="State you're operating in: its airband, NOAA Weather Radio, repeaters and nets fill the channel list and map. Each state remembers its own home position"><span>State</span><select id="region"><option>…</option></select></label>
+      <label class="sqlbox" title="Your county, for flagging NOAA / EAS alerts that cover it. Automatic = the county 🏠 Home is in (from Census county outlines); pick another if that's wrong. Moving Home or switching state goes back to automatic"><span>County</span><select id="county"><option value="">Automatic</option></select></label>
       <button id="home" title="Set home location for distances">🏠 Home</button>
       <label class="sqlbox" title="Only show what was heard in the last this many days, on the map, feed and lists. Blank = everything logged"><span>Days</span><input type="number" id="days" min="0" step="1" placeholder="all"></label>
       <button id="clear" title="Delete all collected packets, stations, trails, the voice log and the reception scorecard">🗑 Clear</button>
@@ -472,6 +475,12 @@ function eotText(e) {
 const FRAME_TYPES = { I:'data', SABM:'connect request', SABME:'connect request', UA:'acknowledged', DISC:'disconnect', DM:'busy / refused',
   RR:'ready (ack)', RNR:'not ready', REJ:'asked for a resend', SREJ:'asked for a resend', FRMR:'protocol error', UI:'broadcast', XID:'capability exchange', TEST:'test' };
 const isWarning = p => p.cat === 'eas' && p.eas?.warning && !p.eas?.test;
+// The server works out home's county (Census outlines, or the ⚙ County pick); an alert covers it when one of its
+// SAME codes (PSSCCC) names the county or all of its state (county 000)
+let homeCounty = null;
+const isLocal = p => p.cat === 'eas' && !p.eas?.end && !!homeCounty &&
+  (p.eas?.codes || []).some(c => homeCounty.codes.some(h => c.slice(1) === h || c.slice(1) === h.slice(0, 2) + '000'));
+const localChip = p => isLocal(p) ? `<span class="localchip" title="This alert covers ${esc(homeCounty.name)}">📍 Your county</span>` : '';
 
 // ---------- one sentence per event ----------
 function summarize(p) {
@@ -612,6 +621,30 @@ function paintNetSoon() {
       ${tuned(n.freq) ? '<span class="meta">✓ tuned</span>' : keyOf[n.freq] ? `<button data-tune="${keyOf[n.freq]}">Tune</button>` : `<button data-tunefreq="${esc(n.freq)}">Tune</button>`}</div>`).join('');
 }
 setInterval(paintNetSoon, 15000);
+// ---------- alert card: NOAA / EAS alerts for home's county, on the map until they expire or are dismissed ----------
+const alertSoon = L.control({ position:'topright' });
+alertSoon.onAdd = () => {
+  const d = L.DomUtil.create('div', 'lastheard netsoon alertsoon');
+  L.DomEvent.disableClickPropagation(d);
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-adismiss]'); if (!b) return;
+    store.set('aprs.alertsdone', [...store.get('aprs.alertsdone', []), ...b.dataset.adismiss.split(' ').map(Number)].slice(-100));
+    paintAlertSoon();
+  });
+  return d;
+};
+alertSoon.addTo(map);
+function paintAlertSoon() {
+  const el = alertSoon.getContainer(), now = Date.now() / 1000, done = new Set(store.get('aprs.alertsdone', []));
+  const seen = new Set(), live = allFeed.filter(p => isLocal(p) && !p.eas.test && p.eas.expires > now && !done.has(p.id))
+    .reverse().filter(p => { const k = `${p.eas.event}|${p.eas.issued}`; return !seen.has(k) && seen.add(k); });  // Direwolf hears each header 3 times
+  el.hidden = !live.length;
+  if (!live.length) return;
+  const until = t => new Date(t * 1000).toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' });
+  el.innerHTML = `<div class="nshead"><span>📣 Alert for ${esc(homeCounty.name)}</span><button class="x" data-adismiss="${live.map(p => p.id).join(' ')}" title="Hide these alerts">✕</button></div>` +
+    live.map(p => `<div class="nsrow"><div><b>${esc(p.eas.event_name)}</b><div class="meta">${esc(p.eas.org_name)}${p.freq ? ' · ' + esc(p.freq) : ''} · until ${esc(until(p.eas.expires))}</div></div></div>`).join('');
+}
+setInterval(paintAlertSoon, 15000);
 
 map.on('baselayerchange', e => store.set('aprs.base', e.name));
 map.on('overlayadd overlayremove', e => e.layer === HILLS && store.set('aprs.hills', e.type === 'overlayadd'));
@@ -1149,7 +1182,7 @@ function chipsHtml(counts) {
 function feedRow(p) {
   const c = CATS[p.cat] || CATS.other;
   return `<div class="row${p.dup ? ' dup' : ''}${p.cat === 'emergency' || isWarning(p) ? ' emergency' : ''}${opened.has(p.id) ? ' open' : ''}" data-id="${p.id}" data-name="${esc(p.name)}" style="--c:${c.c}">
-    <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${p.dup ? '<span class="meta">repeat</span>' : ''}${planeHits[p.id] ? hitButtons(planeHits[p.id]) : ''}
+    <div class="top"><span>${icon(p)}</span><span class="call">${esc(p.name)}</span>${opName(stationMap[p.name]) ? `<span class="meta">${esc(opName(stationMap[p.name]))}</span>` : ''}<span class="badge">${c.label}</span>${localChip(p)}${p.dup ? '<span class="meta">repeat</span>' : ''}${planeHits[p.id] ? hitButtons(planeHits[p.id]) : ''}
       <span class="time" title="${new Date(p.ts*1000).toLocaleString()}">${clock(p.ts)}</span></div>
     <div class="sum">${esc(summarize(p))}</div>
     ${p.sstv?.image ? `<a href="/sstv/${encodeURIComponent(p.sstv.image)}" target="_blank" class="sstvpic"><img src="/sstv/${encodeURIComponent(p.sstv.image)}" alt="SSTV picture" loading="lazy"></a>` : ''}
@@ -1406,7 +1439,7 @@ function renderPanes() {
       const ok = p.msgno && acked.has(`${p.from}|${p.addressee}|${p.msgno}`);
       return `<div class="row${p.cat === 'emergency' || isWarning(p) ? ' emergency' : ''}" data-name="${esc(p.name)}" style="--c:${c.c}">
         <div class="top"><span>${c.icon}</span><span class="call">${esc(p.from)}</span>${p.addressee ? `<span class="meta">→ ${esc(p.addressee)}</span>` : ''}
-          <span class="badge">${c.label}</span><span class="time">${clock(p.ts)}</span></div>
+          <span class="badge">${c.label}</span>${localChip(p)}<span class="time">${clock(p.ts)}</span></div>
         <div class="sum">${esc(p.cat === 'eas' ? summarize(p) : p.message || summarize(p))}</div>
         <div class="meta">${p.cat === 'eas' ? esc(`issued ${new Date(p.eas.issued*1000).toLocaleString()} · ${p.eas.codes.join(' ')}`) : ''}${p.msgno ? `#${esc(p.msgno)} · ${ok ? '✔ acknowledged' : 'no ack heard'}` : ''}</div></div>`;
     }).join('') || '<div class="empty">No messages, bulletins or alerts heard yet. Hams send these less often than positions; NOAA alerts land here too.</div>';
@@ -1439,11 +1472,12 @@ async function tick() {
     home = d.home; store.set('aprs.home', home); drawHome();
     if (first || recenter || d.region !== REGION?.code) { map.setView(home, first ? 10 : 9); fitted = true; recenter = false; }
   }
+  if (JSON.stringify(d.county) !== JSON.stringify(homeCounty)) { homeCounty = d.county; paintCounty(); }
   if (REGION && d.region && d.region !== REGION.code) loadRegion(d.region);  // switched in another browser
   else homeMoved();
   allStations = d.stations;
   allFeed.push(...d.packets); allFeed = allFeed.slice(-50000);
-  paintLastHeard();
+  paintLastHeard(); paintAlertSoon();
   applyRange();
   first = false; lastSeq = d.seq;
   paintStatus();
@@ -1668,6 +1702,22 @@ $('clear').onclick = async () => {
   for (const k in planeHits) delete planeHits[k];
   rx = null; rxShown.clear(); store.set('aprs.rxmap', []); drawRx();
   await tick();
+};
+let countyNear = [], countyFor = null;  // the County menu: nearest counties to home, fetched when home changes
+async function paintCounty() {
+  const key = JSON.stringify(home);
+  if (countyFor !== key) {
+    countyFor = key;
+    try { countyNear = await (await fetch('/api/counties')).json(); } catch { countyNear = []; }
+  }
+  const auto = homeCounty?.auto !== false;
+  $('county').innerHTML = `<option value="">${auto && homeCounty ? `Auto · ${esc(homeCounty.name)}` : 'Automatic'}</option>` +
+    countyNear.map(c => `<option value="${c.code}">${esc(c.name)} · ${c.mi} mi</option>`).join('');
+  $('county').value = auto ? '' : homeCounty.codes[0];
+}
+$('county').onchange = async () => {
+  try { await fetch('/api/county', { method:'POST', body: JSON.stringify({ code: $('county').value }) }); } catch {}
+  $('county').blur(); tick();
 };
 $('region').onchange = async () => {
   const code = $('region').value;
