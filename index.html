@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walkie-Bud</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet and the map images come through the server, which keeps a copy of each, so the page works offline -->
+<link rel="stylesheet" href="/lib/leaflet.css">
+<script src="/lib/leaflet.js"></script>
 <style>
   :root { --bg:#f6f7f9; --panel:#fff; --panel2:#f0f2f5; --fg:#1b1f24; --muted:#636c76; --line:#dfe3e8; --accent:#0a66c2; --fresh:#1a7f37; --stale:#9a6700; --danger:#cf222e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --accent:#58a6ff; --fresh:#3fb950; --stale:#d29922; --danger:#f85149; } }
@@ -549,13 +550,12 @@ const opened = new Set();
 const map = L.map('map').setView(home || [39.74, -104.99], 9);
 // Base maps plus a hillshade overlay, so the mountains between here and the repeaters show. Choice is remembered.
 const BASES = {
-  'Street': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }),
-  'Topo (contours, peak heights)': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+  'Street': L.tileLayer('/tiles/osm/{z}/{x}/{y}', { maxZoom:19, attribution:'© OpenStreetMap' }),
+  'Topo (contours, peak heights)': L.tileLayer('/tiles/topo/{z}/{x}/{y}',
     { maxZoom:17, attribution:'© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)' }),
-  'Terrain (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom:19, attribution:'Tiles © Esri' }),
+  'Terrain (Esri)': L.tileLayer('/tiles/esri/{z}/{x}/{y}', { maxZoom:19, attribution:'Tiles © Esri' }),
 };
-const HILLS = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+const HILLS = L.tileLayer('/tiles/hills/{z}/{x}/{y}',
   { maxZoom:19, maxNativeZoom:16, opacity:.45, className:'hillshade', attribution:'Hillshade © Esri' });
 const OVERLAYS = { 'Hillshade': HILLS };
 (BASES[store.get('aprs.base', 'Street')] || BASES.Street).addTo(map);

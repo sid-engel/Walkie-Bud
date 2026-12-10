@@ -138,6 +138,11 @@ The header keeps only the essentials in view: the channel picker, **Stop / Start
 
 ## What you need
 
+Everything runs on the laptop. The internet is only needed for live planes, new FCC name lookups, and the first time a
+state's channel list, the county outlines, the map library or a map area is needed: each is saved on first use and
+works offline after that.
+
+
 ### Hardware
 - **A handheld radio** with a speaker/headphone output. Developed on a **Baofeng MINI-5**; a UV-5R or any other
   scanner-capable radio works the same way. For airband you need one that receives AM on 108-136 MHz.
@@ -295,7 +300,8 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
 `logs/voice/` (the last 300 audio clips), `logs/sstv/` (the last 200 SSTV pictures), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
 listening), `operators.json` (FCC name cache, refreshed every
-30 days; only name, license class and city are kept) `airports.json` (OurAirports cache) and `regions/cache/` (generated state lists and their sources).
+30 days; only name, license class and city are kept) `airports.json` (OurAirports cache), `regions/cache/` (generated state lists and their sources) and `cache/` (the map
+library and every map image viewed, so the page works offline; capped at 2 GB, oldest images dropped first).
 
 ---
 

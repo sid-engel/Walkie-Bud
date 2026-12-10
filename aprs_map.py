@@ -3,6 +3,7 @@
 railroad end-of-train telemetry and Morse code IDs from the same audio, served as a Leaflet web map.
 Voice transmissions are transcribed (Omarchy's voxtype / Whisper) into a separate chat-log page at /voice."""
 import argparse
+import contextlib
 import csv
 import gzip
 import io
@@ -971,6 +972,59 @@ def apply_region():
         voice.set_region(region)
 
 
+# Offline: the map library and map images are fetched the first time they're needed, kept under cache/, and served
+# from there after that, so the page works with no internet wherever the map has been looked at before.
+CACHE_DIR = HERE / "cache"
+LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist/"
+TILES = {  # layer -> (upstream URL, parallel downloads allowed: OpenStreetMap's tile policy asks for at most 2)
+    "osm": ("https://tile.openstreetmap.org/{z}/{x}/{y}.png", 2),
+    "topo": ("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", 2),
+    "esri": ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", 4),
+    "hills": ("https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}", 4),
+}
+TILE_REFRESH = 30 * 86400   # a saved map image older than this is fetched again when online (kept if that fails)
+TILE_CACHE_MB = 2048        # past this the least recently saved images are deleted
+tile_slots = {k: threading.BoundedSemaphore(n) for k, (_, n) in TILES.items()}
+tile_writes = [0]
+
+
+def fetch_cached(path, url, refresh=None, slot=None):
+    """Bytes for url, from path if saved (and not due a refresh), else downloaded and saved. None if neither."""
+    if path.exists() and (refresh is None or time.time() - path.stat().st_mtime < refresh):
+        return path.read_bytes()
+    try:
+        with slot or contextlib.nullcontext():
+            req = urllib.request.Request(url, headers={"User-Agent": "Walkie-Bud/1.0 (local map cache for a radio receiver)"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = r.read()
+    except Exception:  # offline or refused: an old copy beats none
+        return path.read_bytes() if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".{threading.get_ident()}.part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return data
+
+
+def prune_tiles():
+    files = [(f.stat().st_mtime, f.stat().st_size, f) for f in (CACHE_DIR / "tiles").rglob("*") if f.is_file()]
+    total, cap = sum(s for _, s, _ in files), TILE_CACHE_MB * 2 ** 20
+    for _, size, f in sorted(files):
+        if total <= cap * 0.9:
+            break
+        f.unlink(missing_ok=True)
+        total -= size
+
+
+def map_tile(layer, z, x, y):
+    url = TILES[layer][0].format(s="abc"[(x + y) % 3], z=z, x=x, y=y)
+    data = fetch_cached(CACHE_DIR / "tiles" / layer / str(z) / str(x) / str(y), url, TILE_REFRESH, tile_slots[layer])
+    tile_writes[0] += 1
+    if tile_writes[0] % 1000 == 0:
+        threading.Thread(target=prune_tiles, daemon=True).start()
+    return data
+
+
 def home_county(cfg):
     """{"codes": [...], "name": ..., "auto": bool} for the home position, or None. The web UI can pin the county."""
     if cfg.get("county") in same.CENTROIDS:
@@ -1237,6 +1291,18 @@ class Handler(BaseHTTPRequestHandler):
             body, ctype = (CLIPS / url.path[7:]).read_bytes(), "audio/wav"
         elif re.fullmatch(r"/sstv/\d{8}-\d{6}-\w+\.png", url.path) and (SSTV_DIR / url.path[6:]).exists():
             body, ctype = (SSTV_DIR / url.path[6:]).read_bytes(), "image/png"
+        elif m := re.fullmatch(r"/lib/(leaflet\.(?:js|css)|images/[\w-]+\.png)", url.path):
+            body = fetch_cached(CACHE_DIR / "leaflet" / m[1], LEAFLET + m[1])
+            if body is None:
+                self.send_error(504, "map library not downloaded yet and no internet")
+                return
+            ctype = {"js": "text/javascript", "css": "text/css"}.get(m[1].rsplit(".", 1)[1], "image/png")
+        elif m := re.fullmatch(r"/tiles/(osm|topo|esri|hills)/(\d{1,2})/(\d{1,7})/(\d{1,7})", url.path):
+            body = map_tile(m[1], int(m[2]), int(m[3]), int(m[4]))
+            if body is None:
+                self.send_error(504, "map image not saved yet and no internet")
+                return
+            ctype = "image/jpeg" if body[:2] == b"\xff\xd8" else "image/png"
         elif url.path == "/api/squelch":
             body, ctype = json.dumps(squelch_state()).encode(), "application/json"
         elif url.path == "/api/listen":
@@ -1293,6 +1359,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.send_header("Content-Type", ctype)
+        if url.path.startswith(("/tiles/", "/lib/")):
+            self.send_header("Cache-Control", "max-age=86400")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
