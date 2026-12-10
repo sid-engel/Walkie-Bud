@@ -1,6 +1,7 @@
 """Reception scorecard: how well each antenna placement hears, so setups can be compared side by side.
 
 A placement is a name and the time it started (config.json "placements"); it lasts until the next one starts.
+It also keeps where home was ("home", "region"): switching state in the web UI starts a new placement there.
 For each placement, on one frequency, this counts what was decoded and for how long the radio was listening.
 
 Listening time comes from Direwolf's own log (start.sh tees it to logs/direwolf.log). Direwolf runs with -a 5, so it
@@ -143,8 +144,11 @@ def heard_from(p, ev):
 
 
 def placements_of(cfg):
+    """Placements in start order. Each may carry "home" ([lat, lon] the radio was at) and "region" (state code), so
+    distances and the map's reach lines are measured from where that placement was, not from today's home."""
     pl = cfg.get("placements") or DEFAULT_PLACEMENTS
-    return sorted(({"name": str(x["name"]), "start": float(x["start"])} for x in pl), key=lambda x: x["start"])
+    return sorted(({"name": str(x["name"]), "start": float(x["start"]),
+                    **{k: x[k] for k in ("home", "region") if x.get(k)}} for x in pl), key=lambda x: x["start"])
 
 
 def scorecard(records, log, minutes_path, cfg, freq, now):

@@ -92,6 +92,9 @@ placement:
 - Direwolf's median **audio and tone levels**.
 - A **map overlay** of the transmitters each setup reached, with an outline of how far it hears in each direction.
 
+Each placement remembers where 🏠 Home was, and distances and map lines are measured from there. Switching state
+(⚙ → State) starts a new placement named after the state; moving the Home pin corrects the current placement's.
+
 History counts too: listening time is worked out from Direwolf's own log, and from then on the server keeps an exact
 minute-by-minute record (`logs/listening.jsonl`).
 

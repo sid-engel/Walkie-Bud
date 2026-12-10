@@ -1366,7 +1366,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/placements":  # [{"name": text, "start": unix time}, ...]
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-                places = [{"name": str(p["name"]).strip()[:80] or "Unnamed", "start": float(p["start"])} for p in body]
+                places = [{"name": str(p["name"]).strip()[:80] or "Unnamed", "start": float(p["start"]),
+                           **({"home": [round(float(p["home"][0]), 5), round(float(p["home"][1]), 5)]}
+                              if p.get("home") else {}),
+                           **({"region": p["region"]} if p.get("region") in regions.STATES else {})} for p in body]
                 if not places or len(places) > 100:
                     raise ValueError("1 to 100 placements")
             except (ValueError, TypeError, KeyError):
@@ -1397,8 +1400,17 @@ class Handler(BaseHTTPRequestHandler):
                 homes = cfg.setdefault("homes", {})
                 if cfg.get("home"):
                     homes[old] = cfg["home"]
+                # the scorecard measures each placement from its own home: stamp the ones that ran here, then start
+                # a new placement in the new state (lines from Texas to Colorado repeaters would be nonsense)
+                places = cfg.get("placements") or [dict(p) for p in reception.DEFAULT_PLACEMENTS]
+                for p in places:
+                    if not p.get("home") and cfg.get("home"):
+                        p["home"], p["region"] = cfg["home"], old
                 cfg["home"] = homes.get(code) or region["center"]
                 cfg["region"] = code
+                places.append({"name": region["name"], "start": time.time(), "home": cfg["home"], "region": code})
+                cfg["placements"] = places[-100:]
+                card_cache.clear()
                 CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
                 if voice:
                     voice.set_region(region)
@@ -1420,6 +1432,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400)
             return
         cfg = load_config()
+        if "home" in update and cfg.get("placements"):  # a corrected home pin applies to the current placement
+            last = max(cfg["placements"], key=lambda p: p["start"])
+            if last.get("home"):
+                last["home"] = update["home"]
+                card_cache.clear()
         if speaker and "freq" in update and update["freq"] != cfg.get("freq"):
             speaker.gate.relearn()  # another channel, another hiss level
         cfg.update(update)

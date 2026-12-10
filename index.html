@@ -290,12 +290,12 @@ const fmtF = c => `${Math.round(c * 9/5 + 32)}°F`;
 const msToMph = ms => Math.round(ms * 2.237);
 
 let home = store.get('aprs.home', null);
-function distTo(lat, lon) {
-  if (!home || lat == null) return null;
-  const R = 3958.8, r = Math.PI/180, dLat = (lat - home[0])*r, dLon = (lon - home[1])*r;
-  const a = Math.sin(dLat/2)**2 + Math.cos(home[0]*r)*Math.cos(lat*r)*Math.sin(dLon/2)**2;
+function distTo(lat, lon, from = home) {  // from: another origin, e.g. where a reception placement was
+  if (!from || lat == null) return null;
+  const R = 3958.8, r = Math.PI/180, dLat = (lat - from[0])*r, dLon = (lon - from[1])*r;
+  const a = Math.sin(dLat/2)**2 + Math.cos(from[0]*r)*Math.cos(lat*r)*Math.sin(dLon/2)**2;
   const mi = 2*R*Math.asin(Math.sqrt(a));
-  const y = Math.sin(dLon)*Math.cos(lat*r), x = Math.cos(home[0]*r)*Math.sin(lat*r) - Math.sin(home[0]*r)*Math.cos(lat*r)*Math.cos(dLon);
+  const y = Math.sin(dLon)*Math.cos(lat*r), x = Math.cos(from[0]*r)*Math.sin(lat*r) - Math.sin(from[0]*r)*Math.cos(lat*r)*Math.cos(dLon);
   return { mi, brg: (Math.atan2(y, x)/r + 360) % 360 };
 }
 const distText = (p, short) => { const d = distTo(p.lat, p.lon); if (!d) return ''; const m = d.mi < 10 ? d.mi.toFixed(1) : Math.round(d.mi);
@@ -1213,7 +1213,7 @@ function rxWhere(s, known) {  // a transmitter's position: where it was when hea
 }
 function rxStats(p, known) {
   const h = p.secs / 3600, srcs = p.sources.map(s => {
-    const at = rxWhere(s, known), d = at && distTo(at[0], at[1]);
+    const at = rxWhere(s, known), d = at && distTo(at[0], at[1], p.home || home);
     return { ...s, at, d };
   });
   const far = srcs.filter(s => s.d).sort((a, b) => b.d.mi - a.d.mi)[0];
@@ -1260,7 +1260,7 @@ function paintReception() {
     <div class="rxsrc"><span class="meta">Call</span><span class="meta">Packets</span><span class="meta">Level</span><span class="meta">Distance</span>
     ${p.srcs.slice(0, 40).map(s => `<span>${esc(s.call)}${s.direct ? '' : ' <span class="meta">digi</span>'}</span><span>${s.n.toLocaleString()}</span><span>${s.level ?? '–'}</span><span>${s.d ? `${fmt1(s.d.mi)} mi ${dir(s.d.brg, true)}` : '–'}</span>`).join('')}</div></details>`).join('');
   html += `<h3 class="infoh">Placements</h3><div class="infohead meta">Add one whenever you move the radio or change the antenna. Each runs from its start until the next one’s; edit a name or start time and it saves.</div>
-    ${P.map((p, i) => `<div class="rxplace"><span class="rxsw" style="background:${p.color}"></span><input data-rxname="${i}" value="${esc(p.name)}">
+    ${P.map((p, i) => `<div class="rxplace"><span class="rxsw" style="background:${p.color}"></span><input data-rxname="${i}" value="${esc(p.name)}" title="${p.home ? `Measured from home at ${p.home.map(x => x.toFixed(3)).join(', ')}${p.region ? ` (${esc(p.region)})` : ''}` : 'Measured from the current home'}">
       <input type="datetime-local" data-rxstart="${i}" value="${rxInput(p.start)}" title="Blank = from the very start">
       <button data-rxdel="${i}"${P.length > 1 ? '' : ' disabled'} title="Remove this placement (its time joins the one before)">✕</button></div>`).join('')}
     <form class="rxplace" id="rxadd"><span></span><input id="rxnew" placeholder="New placement, e.g. Roof mast, 5 ft whip" required><span class="meta">starting now</span><button>Add</button></form>`;
@@ -1270,7 +1270,7 @@ async function saveRx(list) {
   try { await fetch('/api/placements', { method:'POST', body: JSON.stringify(list) }); } catch {}
   document.activeElement?.blur?.(); loadReception(true);
 }
-const rxList = () => rx.placements.map(p => ({ name: p.name, start: p.start }));
+const rxList = () => rx.placements.map(({ name, start, home, region }) => ({ name, start, home, region }));
 $('reception').addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'rxfreq') { rxFreq = t.value; store.set('aprs.rxfreq', rxFreq); t.blur(); loadReception(true); }
@@ -1288,17 +1288,18 @@ $('reception').addEventListener('click', e => {
 });
 $('reception').addEventListener('submit', e => {
   e.preventDefault();
-  saveRx([...rxList(), { name: $('rxnew').value.trim(), start: Date.now() / 1000 }]);
+  saveRx([...rxList(), { name: $('rxnew').value.trim(), start: Date.now() / 1000, home, region: REGION?.code }]);
 });
-function drawRx() {  // lines from home to every transmitter received, and the outline of the farthest in each direction
+function drawRx() {  // lines from each placement's home to every transmitter it received, and the outline of the farthest in each direction
   rxLayer.clearLayers();
-  if (!rx?.placements || !home || !rxShown.size) { rxLayer.remove(); return; }
+  if (!rx?.placements || !rxShown.size) { rxLayer.remove(); return; }
   const known = Object.fromEntries(allStations.map(s => [s.call, s]));
   rx.placements.forEach((p, i) => {
-    if (!rxShown.has(p.start)) return;
+    const from = p.home || home;  // where the radio was during this placement
+    if (!rxShown.has(p.start) || !from) return;
     const c = RX_COLORS[i % RX_COLORS.length], { srcs } = rxStats(p, known), sectors = {};
     for (const s of srcs) if (s.at) {
-      L.polyline([home, s.at], { color:c, weight: 1.5 + Math.log10(s.n), opacity:.7, interactive:true })
+      L.polyline([from, s.at], { color:c, weight: 1.5 + Math.log10(s.n), opacity:.7, interactive:true })
         .bindTooltip(`${esc(p.name)}: <b>${esc(s.call)}</b> · ${s.n} packet${s.n === 1 ? '' : 's'}${s.level != null ? ` · level ${s.level}` : ''} · ${s.d.mi.toFixed(1)} mi ${dir(s.d.brg, true)}`, { sticky:true })
         .addTo(rxLayer);
       L.circleMarker(s.at, { radius:4, color:c, weight:2, fillColor:'#fff', fillOpacity:1 }).addTo(rxLayer);
