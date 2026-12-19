@@ -19,7 +19,7 @@ import subprocess
 import threading
 import time
 import urllib.request
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from operator import itemgetter
 from pathlib import Path
@@ -85,6 +85,9 @@ DW_SHARE = Path("/usr/share/direwolf")
 FEND, FESC, TFEND, TFESC = 0xC0, 0xDB, 0xDC, 0xDD
 MOBILE_SYMBOLS = set(">kuvjUb<[RafPO^'Xs Y=e")
 DUP_WINDOW = 30  # seconds; same source + info heard again (e.g. via a digipeater)
+PACKET_LIMIT = 50_000
+RECENT_PACKETS = 500
+HISTORY_PAGE = 2_000
 
 stations = {}  # callsign or object name -> station dict
 station_packets = {}  # station name -> last packet ID that changed its station record
@@ -496,7 +499,7 @@ def ingest(rec):
         seq += 1
         rec["id"] = seq
         packets.append(rec)
-        del packets[:-50000]
+        del packets[:-PACKET_LIMIT]
         # end-of-alert markers aren't a station, nor is speech that names no callsign
         if dup or (rec.get("eas") or {}).get("end") or (cat == "voice" and name == "Voice") or cat in ("dtmf", "tone", "sstv"):
             return rec
@@ -1421,15 +1424,41 @@ class Handler(BaseHTTPRequestHandler):
             near = same.counties_near(*home) if home else []
             body = json.dumps([{"code": c, "name": same.county_name(c), "mi": mi} for c, mi in near]).encode()
             ctype = "application/json"
+        elif url.path == "/api/packets":
+            q = parse_qs(url.query)
+            try:
+                before = int(q["before"][0])
+                requested_epoch = q["epoch"][0]
+                if before < 1:
+                    raise ValueError
+            except (KeyError, ValueError):
+                self.send_error(400)
+                return
+            with lock:
+                epoch = str(state_epoch)
+                if requested_epoch == epoch:
+                    end = bisect_left(packets, before, key=itemgetter("id"))
+                    start = max(0, end - HISTORY_PAGE)
+                    page = packets[start:end]
+                else:
+                    start, page = 0, []
+            body = json.dumps({"epoch": epoch, "packets": page,
+                               "before": page[0]["id"] if start else None}, default=str).encode()
+            ctype = "application/json"
         elif url.path == "/api/state":
             q = parse_qs(url.query)
             since = int(q.get("since", ["0"])[0])
+            paged = q.get("paged") == ["1"]
             with lock:
                 cfg = load_config()
                 epoch = str(state_epoch)
                 history_changed = q.get("epoch", [epoch])[0] != epoch
                 if history_changed:
                     since = 0
+                start = bisect_right(packets, since, key=itemgetter("id"))
+                recent_only = paged and (history_changed or "epoch" not in q or len(packets) - start > RECENT_PACKETS)
+                if recent_only:
+                    start = max(0, len(packets) - RECENT_PACKETS)
                 state = {
                     "seq": seq, "epoch": epoch,
                     "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
@@ -1439,8 +1468,12 @@ class Handler(BaseHTTPRequestHandler):
                     "squelch": squelch_state(), "decoders": decoders,
                     "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
                     "sstv": sstv_now["sstv"],
-                    "packets": packets[bisect_right(packets, since, key=itemgetter("id")):],
+                    "packets": packets[start:],
                 }
+                if paged:
+                    state["oldestPacket"] = packets[0]["id"] if packets else None
+                    if recent_only:
+                        state["historyBefore"] = packets[start]["id"] if start else None
                 state.update(station_state(q, epoch, history_changed))
                 body = json.dumps(state, default=str).encode()
             ctype = "application/json"

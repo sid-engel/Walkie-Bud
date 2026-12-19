@@ -527,18 +527,23 @@ function summarize(p) {
 const TABS = ['feed', 'stations', 'messages', 'weather', 'nets', 'reception'];
 let feed = [], stationMap = {}, lastSeq = 0, first = true;
 let stateEpoch = '', stationVersion = '', eventsInRange = 0;
+let historyBefore = null, historyRequest = null, historyGeneration = 0, packetFloor = 0, clearing = false;
 // everything the server sent; feed and stationMap are the part inside the Days range
 let allFeed = [], allStations = new Map();
 let days = store.get('aprs.days', 0);  // 0 = everything logged
 const since = () => days ? Date.now()/1000 - days*86400 : 0;
 function paintStatus() {
   const last = allFeed.length ? allFeed[allFeed.length - 1].ts : null;
-  $('status').textContent = (running ? '' : '⏸ Stopped · ') + (alarmOn ? '' : '🔕 alarm off · ') + `${Object.keys(stationMap).length} stations · ${eventsInRange} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
+  $('status').textContent = (running ? '' : '⏸ Stopped · ') + (alarmOn ? '' : '🔕 alarm off · ') + `${Object.keys(stationMap).length} stations · ${eventsInRange} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}${historyBefore !== null ? ' · Loading older history…' : ''}`;
 }
-function applyRange() {
+function applyFeedRange() {
   const t0 = since();
   feed = allFeed.filter(p => p.ts >= t0);
   eventsInRange = feed.reduce((n, p) => n + Number(!p.dup), 0);
+}
+function applyRange() {
+  const t0 = since();
+  applyFeedRange();
   stationMap = Object.fromEntries([...allStations.values()].filter(s => s.last >= t0)
     .map(s => [s.call, t0 ? { ...s, trail: s.trail.filter(p => p[2] >= t0) } : s]));
 }
@@ -1425,7 +1430,7 @@ function render() {
 function renderPanes() {
   const q = $('q').value.trim().toLowerCase(), showDups = $('dups').checked;
   // Rebuild only when something shown changed (or every 30 s, for the "x min ago" times)
-  const key = JSON.stringify([tab, lastSeq, feed.length, q, showDups, $('sort').value, $('fsort').value, feedFreq, filters,
+  const key = JSON.stringify([tab, lastSeq, feed.length, historyBefore !== null, q, showDups, $('sort').value, $('fsort').value, feedFreq, filters,
     liveVoice.map(t => t.text), [...opened], selected, days, home, target, serverFreq, running, decoders,
     Object.values(stationMap).filter(s => s.op).length, Object.keys(planeHits).length, !!planeLayer._map, Math.floor(Date.now() / 30000)]);
   if (key === rendered) return;
@@ -1447,7 +1452,8 @@ function renderPanes() {
     $('chips').innerHTML = chipsHtml(counts);
     const rows = feedRows(pool, q);
     const live = filters.voice === false ? [] : liveVoice.filter(t => (!feedFreq || (t.freq || '-') === feedFreq) && matches(`${t.freq} ${t.text}`, q));
-    $('feed').innerHTML = live.map(liveRow).join('') + rows.map(feedRow).join('') || '<div class="empty">No events yet. They appear here as the decoders hear them.</div>';
+    $('feed').innerHTML = live.map(liveRow).join('') + rows.map(feedRow).join('') ||
+      `<div class="empty">${historyBefore !== null ? 'Loading older history…' : q ? 'No matches.' : 'No events yet. They appear here as the decoders hear them.'}</div>`;
   } else if (tab === 'stations') {
     const stations = Object.values(stationMap);
     const counts = {}; stations.forEach(s => counts[s.cat] = (counts[s.cat] || 0) + 1);
@@ -1481,6 +1487,45 @@ function renderPanes() {
 }
 
 // ---------- polling ----------
+function resetPacketHistory(before = null) {
+  historyGeneration++;
+  historyRequest?.abort();
+  historyRequest = null;
+  historyBefore = before;
+  allFeed = [];
+  rendered = null;
+}
+async function loadPacketHistory() {
+  if (historyBefore === null || historyRequest || clearing) return;
+  const request = historyRequest = new AbortController();
+  try {
+    while (historyBefore !== null) {
+      const query = new URLSearchParams({ before: historyBefore, epoch: stateEpoch });
+      const response = await fetch('/api/packets?' + query, { signal: request.signal, cache:'no-store' });
+      if (!response.ok) return;  // retry this page on the next state poll
+      const page = await response.json();
+      if (request !== historyRequest || clearing) return;
+      if (page.epoch !== stateEpoch) {
+        historyBefore = null;
+        tick();
+        return;
+      }
+      // Pages run backward from the snapshot while live packets append at the other end.
+      const older = page.packets.filter(p => p.id >= packetFloor);
+      allFeed = older.concat(allFeed);
+      historyBefore = page.before > packetFloor ? page.before : null;
+      applyFeedRange();
+      paintStatus();
+      paintAlertSoon();
+      render();
+      listenForPlanes();
+    }
+  } catch {
+    // A reset aborts the old request. A network error leaves its cursor available for retry.
+  } finally {
+    if (historyRequest === request) historyRequest = null;
+  }
+}
 let pollPending = false, pollAgain = false;
 async function tick() {
   if (pollPending) { pollAgain = true; return; }
@@ -1490,13 +1535,21 @@ async function tick() {
   } finally { pollPending = false; }
 }
 async function pollState() {
+  if (clearing) return;
+  const generation = historyGeneration;
   let d;
-  const query = new URLSearchParams({ since: lastSeq, epoch: stateEpoch, stationVersion, stationDelta: '1' });
-  try { d = await (await fetch('/api/state?' + query)).json(); }
-  catch { $('status').textContent = '⚠ map server offline: start aprs_map.py'; return; }
+  const query = new URLSearchParams({ since: lastSeq, epoch: stateEpoch, stationVersion, stationDelta: '1', paged: '1' });
+  try { d = await (await fetch('/api/state?' + query, { cache:'no-store' })).json(); }
+  catch {
+    if (generation === historyGeneration && !clearing) $('status').textContent = '⚠ map server offline: start aprs_map.py';
+    return;
+  }
+  if (generation !== historyGeneration || clearing) return;
   const historyChanged = stateEpoch && d.epoch !== stateEpoch;
+  const packetReset = historyChanged || Object.hasOwn(d, 'historyBefore');
+  if (packetReset) resetPacketHistory(d.historyBefore);
   if (historyChanged) {
-    allFeed = []; opened.clear(); selected = null; rendered = null; first = true;
+    opened.clear(); selected = null; first = true;
     for (const k in planeHits) delete planeHits[k];
   }
   stateEpoch = d.epoch;
@@ -1520,12 +1573,14 @@ async function pollState() {
   else homeMoved();
   if (d.stations) allStations = new Map(d.stations.map(s => [s.call, s]));
   for (const s of d.stationUpdates || []) allStations.set(s.call, s);
+  packetFloor = d.oldestPacket ?? 0;
   if (d.packets.length) {
     allFeed.push(...d.packets);
     if (allFeed.length > 50000) allFeed = allFeed.slice(-50000);
   }
+  if (allFeed.length && allFeed[0].id < packetFloor) allFeed = allFeed.filter(p => p.id >= packetFloor);
   paintLastHeard(); paintAlertSoon();
-  if (days || d.stations || d.stationUpdates || d.packets.length) applyRange();
+  if (days || packetReset || d.stations || d.stationUpdates || d.packets.length) applyRange();
   if ((d.stations || d.stationUpdates) && !d.packets.length) rendered = null;
   first = false; lastSeq = d.seq;
   paintStatus();
@@ -1533,6 +1588,7 @@ async function pollState() {
   render();
   listenForPlanes();
   if (rxShown.size || tab === 'reception') loadReception();  // at most once a minute
+  loadPacketHistory();
 }
 
 // ---------- radio watchdog ----------
@@ -1742,11 +1798,18 @@ document.querySelector('aside').addEventListener('click', e => {
   focus(r.dataset.name);
 });
 $('clear').onclick = async () => {
+  if (clearing) return;
   if (!confirm('Delete everything collected so far: all packets, stations, trails, the voice log, cached operator names and the reception scorecard (listening history and antenna placements)? This cannot be undone.')) return;
-  try { await fetch('/api/clear', { method:'POST' }); } catch { return; }
+  clearing = true;
+  try {
+    const response = await fetch('/api/clear', { method:'POST' });
+    if (!response.ok) return;
+    resetPacketHistory();
+  } catch { return; }
+  finally { clearing = false; }
   for (const l of Object.values(layers)) { l.m.remove(); l.t.remove(); l.dots.remove(); }
   for (const k in layers) delete layers[k];
-  feed = []; stationMap = {}; allFeed = []; allStations.clear(); opened.clear(); selected = null;
+  feed = []; stationMap = {}; allStations.clear(); opened.clear(); selected = null;
   for (const k in planeHits) delete planeHits[k];
   rx = null; rxShown.clear(); store.set('aprs.rxmap', []); drawRx();
   await tick();

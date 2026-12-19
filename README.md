@@ -46,7 +46,8 @@ It is **receive-only**. Nothing is ever transmitted, so no amateur radio license
   Martin and Scottie modes. Each picture appears in the feed; the map card shows progress while one is coming in.
 - **Feed** of everything decoded, sortable by time, frequency, type or name and filterable to one frequency.
   Side tabs for **Stations**, **Messages**, **Weather**, a **Nets** schedule and the **Reception** scorecard.
-  **Days** (in the ⚙ menu) limits the view to recent history; by default everything ever logged is shown.
+  **Days** (in the ⚙ menu) limits the view to recent history. The map opens with recent packets and loads the rest
+  of the retained history in the background. Leave **Days** blank to see all retained packets.
 
 ### 💬 Voice to text
 - Every voice transmission on any channel (ham repeaters, airband, railroad, weather radio) is cut out as one
