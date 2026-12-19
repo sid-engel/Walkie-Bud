@@ -325,3 +325,7 @@ library and every map image viewed, so the page works offline; capped at 2 GB, o
 Walkie-Bud only receives. Listening to amateur, weather, railroad and aviation radio is legal in the US, but laws
 differ elsewhere, and some places restrict sharing or recording what you hear. Check your local rules. Transmitting
 on amateur frequencies requires a license.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
