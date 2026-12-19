@@ -1376,12 +1376,38 @@ function renderNets() {
   }
   $('nets').innerHTML = html;
 }
+const newest = (a, b) => b.ts - a.ts || b.id - a.id;
 function feedOrder() {
-  const newest = (a, b) => b.ts - a.ts || b.id - a.id, mhz = p => parseFloat(p.freq) || Infinity;  // unrecorded last
+  const mhz = p => parseFloat(p.freq) || Infinity;  // unrecorded last
   return { newest, oldest: (a, b) => -newest(a, b),
     freq: (a, b) => mhz(a) - mhz(b) || newest(a, b),
     cat: (a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat) || newest(a, b),
     name: (a, b) => String(a.name).localeCompare(String(b.name)) || newest(a, b) }[$('fsort').value] || newest;
+}
+function feedRows(pool, q) {
+  const limit = 300, order = feedOrder();
+  const show = p => filters[p.cat] !== false &&
+    (!q || matches(`${p.name} ${p.from} ${opName(stationMap[p.name])} ${summarize(p)} ${p.raw}`, q));
+  if (order !== newest) return pool.filter(show).sort(order).slice(0, limit);
+
+  // Walk backward through arrival order, keeping only the best 300 by timestamp and ID.
+  // Late records can still land anywhere in that window.
+  const rows = [];
+  for (let i = pool.length - 1; i >= 0; i--) {
+    const p = pool[i];
+    if (rows.length === limit && newest(p, rows[limit - 1]) >= 0) continue;
+    if (!show(p)) continue;
+
+    let lo = 0, hi = rows.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (newest(p, rows[mid]) < 0) hi = mid;
+      else lo = mid + 1;
+    }
+    rows.splice(lo, 0, p);
+    if (rows.length > limit) rows.pop();
+  }
+  return rows;
 }
 let rendered = null;
 // On phones the lists scroll with the page, and iPhone browsers don't keep your place when rows are added above it
@@ -1404,9 +1430,6 @@ function renderPanes() {
     Object.values(stationMap).filter(s => s.op).length, Object.keys(planeHits).length, !!planeLayer._map, Math.floor(Date.now() / 30000)]);
   if (key === rendered) return;
   rendered = key;
-  const stations = Object.values(stationMap);
-  const msgs = feed.filter(p => (['message','bulletin','alert','emergency'].includes(p.cat) || (p.cat === 'eas' && !p.eas?.end)) && !p.dup);
-  const wx = stations.filter(s => s.weather);
   $('tools').hidden = tab === 'weather' || tab === 'messages' || tab === 'nets' || tab === 'reception';
   $('sort').hidden = tab !== 'stations';
   $('fsort').hidden = $('ffreq').hidden = tab !== 'feed';
@@ -1422,10 +1445,11 @@ function renderPanes() {
     const pool = heard.filter(p => !feedFreq || (p.freq || '-') === feedFreq);
     const counts = {}; pool.forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
     $('chips').innerHTML = chipsHtml(counts);
-    const rows = pool.filter(p => filters[p.cat] !== false && matches(`${p.name} ${p.from} ${opName(stationMap[p.name])} ${summarize(p)} ${p.raw}`, q)).sort(feedOrder()).slice(0, 300);
+    const rows = feedRows(pool, q);
     const live = filters.voice === false ? [] : liveVoice.filter(t => (!feedFreq || (t.freq || '-') === feedFreq) && matches(`${t.freq} ${t.text}`, q));
     $('feed').innerHTML = live.map(liveRow).join('') + rows.map(feedRow).join('') || '<div class="empty">No events yet. They appear here as the decoders hear them.</div>';
   } else if (tab === 'stations') {
+    const stations = Object.values(stationMap);
     const counts = {}; stations.forEach(s => counts[s.cat] = (counts[s.cat] || 0) + 1);
     $('chips').innerHTML = chipsHtml(counts);
     const key = $('sort').value;
@@ -1435,6 +1459,7 @@ function renderPanes() {
     const rows = stations.filter(s => filters[s.cat] !== false && matches(`${s.call} ${opName(s)} ${s.op?.city || ''} ${s.comment || ''} ${s.symbol_name || ''} ${s.device || ''}`, q)).sort(cmp);
     $('stations').innerHTML = rows.map(stationRow).join('') || '<div class="empty">No stations heard yet.</div>';
   } else if (tab === 'messages') {
+    const msgs = feed.filter(p => (['message','bulletin','alert','emergency'].includes(p.cat) || (p.cat === 'eas' && !p.eas?.end)) && !p.dup);
     const acked = new Set(feed.filter(p => p.cat === 'ack' && p.response === 'ack').map(p => `${p.addressee}|${p.from}|${p.msgno}`));
     $('messages').innerHTML = msgs.slice().reverse().map(p => {
       const c = CATS[p.cat];
@@ -1446,6 +1471,7 @@ function renderPanes() {
         <div class="meta">${p.cat === 'eas' ? esc(`issued ${new Date(p.eas.issued*1000).toLocaleString()} · ${p.eas.codes.join(' ')}`) : ''}${p.msgno ? `#${esc(p.msgno)} · ${ok ? '✔ acknowledged' : 'no ack heard'}` : ''}</div></div>`;
     }).join('') || '<div class="empty">No messages, bulletins or alerts heard yet. Hams send these less often than positions; NOAA alerts land here too.</div>';
   } else if (tab === 'weather') {
+    const wx = Object.values(stationMap).filter(s => s.weather);
     $('weather').innerHTML = wx.sort((a, b) => b.wx_ts - a.wx_ts).map(s => `<div class="row" data-name="${esc(s.call)}" style="--c:${CATS.weather.c}">
       <div class="top"><span>🌦️</span><span class="call">${esc(s.call)}</span><span class="meta">${esc(distText(s, true))}</span>
         <span class="time ${Date.now()/1000 - s.wx_ts < 1800 ? 'fresh' : 'stale'}">${ago(s.wx_ts)}</span></div>
