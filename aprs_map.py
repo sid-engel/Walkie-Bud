@@ -19,7 +19,9 @@ import subprocess
 import threading
 import time
 import urllib.request
+from bisect import bisect_right
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from operator import itemgetter
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -86,6 +88,8 @@ DUP_WINDOW = 30  # seconds; same source + info heard again (e.g. via a digipeate
 stations = {}  # callsign or object name -> station dict
 packets = []   # packet log, newest last
 seq = 0        # increments per packet so clients can fetch only new ones
+state_epoch = time.time_ns()  # changes when packet history is cleared or the process restarts
+ops_revision = 0
 lock = threading.Lock()
 FREQ = "144.390 MHz"
 # running state shown in the UI; None = unavailable
@@ -216,6 +220,7 @@ def lookup_operator(call):
 
 
 def ops_loop():
+    global ops_revision
     while True:
         with ops_cv:
             while not ops_pending:
@@ -229,6 +234,7 @@ def ops_loop():
             continue
         with ops_cv:
             ops[call] = info
+            ops_revision += 1
             ops_pending.discard(call)
             OPS_FILE.write_text(json.dumps(ops, indent=1))
         time.sleep(1.5)  # be polite to the free service
@@ -1241,9 +1247,11 @@ def flight_route(hexid, call, lat, lon, track, alt=None, rate=None, kind=None):
 def clear_all():
     """Forget everything heard: packets, stations, trails, voice log, operator cache, Direwolf's log and the reception
     scorecard (listening log and antenna placements, down to one unnamed setup). Other settings stay."""
+    global ops_revision, state_epoch, cleared_at
     with lock:
         packets.clear()
         stations.clear()
+        state_epoch = time.time_ns()
         LOG.write_text("")
         transcripts.clear()
         live_voice.clear()
@@ -1256,6 +1264,7 @@ def clear_all():
     recent_tones.clear()
     with ops_cv:
         ops.clear()
+        ops_revision += 1
         ops_pending.clear()
         OPS_FILE.unlink(missing_ok=True)
     for f in (DW_LOG, LISTEN_LOG):
@@ -1267,7 +1276,6 @@ def clear_all():
     with card_lock:
         card_cache.clear()
         dw_log.reset()
-    global cleared_at
     cleared_at = time.time()
     print("cleared all collected data")
 
@@ -1340,19 +1348,30 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps([{"code": c, "name": same.county_name(c), "mi": mi} for c, mi in near]).encode()
             ctype = "application/json"
         elif url.path == "/api/state":
-            since = int(parse_qs(url.query).get("since", ["0"])[0])
+            q = parse_qs(url.query)
+            since = int(q.get("since", ["0"])[0])
             with lock:
                 cfg = load_config()
-                sts = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))} for st in stations.values()]
-                body = json.dumps({"seq": seq, "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
-                                   "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
-                                   "home": cfg.get("home"), "target": cfg.get("target"),
-                                   "region": cfg.get("region", regions.DEFAULT), "county": home_county(cfg), "squelch": squelch_state(),
-                                   "decoders": decoders, "stations": sts,
-                                   "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
-                                   "sstv": sstv_now["sstv"],
-                                   "packets": [p for p in packets if p["id"] > since]},
-                                  default=str).encode()
+                epoch = str(state_epoch)
+                history_changed = q.get("epoch", [epoch])[0] != epoch
+                if history_changed:
+                    since = 0
+                station_version = f"{epoch}:{seq}:{ops_revision}"
+                state = {
+                    "seq": seq, "epoch": epoch, "stationVersion": station_version,
+                    "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
+                    "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
+                    "home": cfg.get("home"), "target": cfg.get("target"),
+                    "region": cfg.get("region", regions.DEFAULT), "county": home_county(cfg),
+                    "squelch": squelch_state(), "decoders": decoders,
+                    "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
+                    "sstv": sstv_now["sstv"],
+                    "packets": packets[bisect_right(packets, since, key=itemgetter("id")):],
+                }
+                if history_changed or q.get("stationVersion", [""])[0] != station_version:
+                    state["stations"] = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))}
+                                         for st in stations.values()]
+                body = json.dumps(state, default=str).encode()
             ctype = "application/json"
         else:
             self.send_error(404)

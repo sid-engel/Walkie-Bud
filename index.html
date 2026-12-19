@@ -526,17 +526,19 @@ function summarize(p) {
 // ---------- state ----------
 const TABS = ['feed', 'stations', 'messages', 'weather', 'nets', 'reception'];
 let feed = [], stationMap = {}, lastSeq = 0, first = true;
+let stateEpoch = '', stationVersion = '', eventsInRange = 0;
 // everything the server sent; feed and stationMap are the part inside the Days range
 let allFeed = [], allStations = [];
 let days = store.get('aprs.days', 0);  // 0 = everything logged
 const since = () => days ? Date.now()/1000 - days*86400 : 0;
 function paintStatus() {
   const last = allFeed.length ? allFeed[allFeed.length - 1].ts : null;
-  $('status').textContent = (running ? '' : '⏸ Stopped · ') + (alarmOn ? '' : '🔕 alarm off · ') + `${Object.keys(stationMap).length} stations · ${feed.filter(p => !p.dup).length} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
+  $('status').textContent = (running ? '' : '⏸ Stopped · ') + (alarmOn ? '' : '🔕 alarm off · ') + `${Object.keys(stationMap).length} stations · ${eventsInRange} events${days ? ` in the last ${days} day${days === 1 ? '' : 's'}` : ''}${last ? ` · last packet ${ago(last)}` : ''}`;
 }
 function applyRange() {
   const t0 = since();
   feed = allFeed.filter(p => p.ts >= t0);
+  eventsInRange = feed.reduce((n, p) => n + Number(!p.dup), 0);
   stationMap = Object.fromEntries(allStations.filter(s => s.last >= t0)
     .map(s => [s.call, t0 ? { ...s, trail: s.trail.filter(p => p[2] >= t0) } : s]));
 }
@@ -1453,11 +1455,26 @@ function renderPanes() {
 }
 
 // ---------- polling ----------
+let pollPending = false, pollAgain = false;
 async function tick() {
+  if (pollPending) { pollAgain = true; return; }
+  pollPending = true;
+  try {
+    do { pollAgain = false; await pollState(); } while (pollAgain);
+  } finally { pollPending = false; }
+}
+async function pollState() {
   let d;
-  try { d = await (await fetch(`/api/state?since=${lastSeq}`)).json(); }
+  const query = new URLSearchParams({ since: lastSeq, epoch: stateEpoch, stationVersion });
+  try { d = await (await fetch('/api/state?' + query)).json(); }
   catch { $('status').textContent = '⚠ map server offline: start aprs_map.py'; return; }
-  if (d.seq < lastSeq) { allFeed = []; lastSeq = 0; first = true; for (const k in planeHits) delete planeHits[k]; return tick(); }  // server restarted
+  const historyChanged = stateEpoch && d.epoch !== stateEpoch;
+  if (historyChanged) {
+    allFeed = []; opened.clear(); selected = null; rendered = null; first = true;
+    for (const k in planeHits) delete planeHits[k];
+  }
+  stateEpoch = d.epoch;
+  stationVersion = d.stationVersion;
   serverFreq = d.freq; target = d.target in TARGETS || d.target === 'custom' ? d.target : null; decoders = d.decoders || {};
   running = d.listening !== false; paintRun(); paintTarget();
   liveVoice = d.live || [];
@@ -1475,10 +1492,13 @@ async function tick() {
   if (JSON.stringify(d.county) !== JSON.stringify(homeCounty)) { homeCounty = d.county; paintCounty(); }
   if (REGION && d.region && d.region !== REGION.code) loadRegion(d.region);  // switched in another browser
   else homeMoved();
-  allStations = d.stations;
-  allFeed.push(...d.packets); allFeed = allFeed.slice(-50000);
+  if (d.stations) allStations = d.stations;
+  if (d.packets.length) {
+    allFeed.push(...d.packets);
+    if (allFeed.length > 50000) allFeed = allFeed.slice(-50000);
+  }
   paintLastHeard(); paintAlertSoon();
-  applyRange();
+  if (days || d.stations || d.packets.length) applyRange();
   first = false; lastSeq = d.seq;
   paintStatus();
   updateMap(Object.values(stationMap));
