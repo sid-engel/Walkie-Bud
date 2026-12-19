@@ -372,17 +372,34 @@ let REGION = null, TARGETS = { ...NATIONAL, ...GUARD }, SITES = {}, DIGIS = [], 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function regionTargets(r) {
   if (r.curated || !home) return r.targets;
-  const km = k => { const at = r.sites[k]?.at || r.sites[Object.keys(r.sites).find(x => r.targets[x]?.airport === r.targets[k].airport)]?.at;
-    return at ? Math.hypot(at[0] - home[0], (at[1] - home[1]) * Math.cos(home[0] * Math.PI / 180)) : Infinity; };
+  const airportSites = new Map();
+  for (const [key, site] of Object.entries(r.sites)) {
+    const airport = r.targets[key]?.airport;
+    if (airport && !airportSites.has(airport)) airportSites.set(airport, site.at);
+  }
+  const longitudeScale = Math.cos(home[0] * Math.PI / 180);
   const byGroup = {}, out = {};
-  for (const k of Object.keys(r.targets)) (byGroup[r.targets[k].group] ||= []).push(k);
-  for (const [g, keys] of Object.entries(byGroup)) {
-    if (g.startsWith('Aviation')) {  // nearest towered airports, with all their frequencies, nearest first
-      const ports = [...new Set(keys.map(k => r.targets[k].airport))], d = {};
-      for (const k of keys) d[r.targets[k].airport] = Math.min(d[r.targets[k].airport] ?? Infinity, km(k));
-      const near = ports.sort((a, b) => d[a] - d[b]).slice(0, NEAR_AIRPORTS);
-      for (const a of near) for (const k of keys) if (r.targets[k].airport === a) out[k] = r.targets[k];
-    } else for (const k of keys.sort((a, b) => km(a) - km(b)).slice(0, NEAR[g] ?? Infinity)) out[k] = r.targets[k];
+  for (const [key, target] of Object.entries(r.targets)) {
+    const at = r.sites[key]?.at || airportSites.get(target.airport);
+    const distance = at ? Math.hypot(at[0] - home[0], (at[1] - home[1]) * longitudeScale) : Infinity;
+    (byGroup[target.group] ||= []).push({ key, target, distance });
+  }
+  const closestFirst = (a, b) => a.distance - b.distance;
+  for (const [group, channels] of Object.entries(byGroup)) {
+    if (group.startsWith('Aviation')) {  // keep all frequencies for each selected airport
+      const airports = new Map();
+      for (const channel of channels) {
+        const ident = channel.target.airport;
+        if (!airports.has(ident)) airports.set(ident, { channels: [], distance: Infinity });
+        const airport = airports.get(ident);
+        airport.channels.push(channel);
+        airport.distance = Math.min(airport.distance, channel.distance);
+      }
+      for (const airport of [...airports.values()].sort(closestFirst).slice(0, NEAR_AIRPORTS))
+        for (const { key, target } of airport.channels) out[key] = target;
+    } else {
+      for (const { key, target } of channels.sort(closestFirst).slice(0, NEAR[group] ?? Infinity)) out[key] = target;
+    }
   }
   return out;
 }
