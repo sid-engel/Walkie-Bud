@@ -245,8 +245,10 @@ works offline after that.
 
 Each state's channels live in a JSON file. `regions/CO.json` is hand-curated and committed; the others are built
 by `regions.py` into `regions/cache/XX.json` the first time any state is picked (one ~40 MB download, then ~3 s
-for all states; rebuilt after 90 days, or run `python regions.py` yourself). To hand-curate a state, put a file
-like `CO.json` at `regions/XX.json`: it then wins over the generated one.
+for all states). After 90 days the app opens the saved list while it refreshes in the background. The next
+load uses the refreshed list, and the saved list is available offline. Run `python regions.py` to rebuild
+manually. To hand-curate a state, put a file like `CO.json` at `regions/XX.json`: it then wins over
+the generated one.
 
 | Key | What it holds |
 |---|---|

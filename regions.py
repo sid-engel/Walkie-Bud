@@ -14,6 +14,7 @@ import html
 import io
 import json
 import math
+import os
 import re
 import sys
 import threading
@@ -27,6 +28,7 @@ DIR = HERE / "regions"
 CACHE = DIR / "cache"
 SRC = CACHE / "src"
 MAX_AGE = 90 * 86400  # rebuild from fresh downloads after this long
+REFRESH_RETRY = 300  # wait after an offline refresh fails
 
 SOURCES = {
     "airports.csv": "https://davidmegginson.github.io/ourairports-data/airports.csv",
@@ -80,6 +82,9 @@ FWHAT = {"ATIS": "Recorded loop: weather, runways in use, NOTAMs. Always on, so 
          "departure": "Departures climbing out.", "approach/departure": "Arrivals and departures around the airport."}
 
 _lock = threading.Lock()
+_refresh_lock = threading.Lock()
+_refresh_thread = None
+_refresh_retry_at = 0
 
 
 def fetch_sources(log=print):
@@ -349,21 +354,52 @@ def build_all(log=print):
                   "built": int(time.time()), **prompts(top, apps, offices, digit),
                   "sources": "OurAirports (airband), NWS NOAA Weather Radio listing, hearham.com (repeaters)",
                   "targets": {**n_t, **r_t, **a_t}, "sites": {**n_s, **r_s, **a_s}, "digis": [], "nets": []}
-        (CACHE / f"{code}.json").write_text(json.dumps(region, separators=(",", ":"), ensure_ascii=False))
+        path = CACHE / f"{code}.json"
+        draft = CACHE / f"{code}.{os.getpid()}.part"
+        draft.write_text(json.dumps(region, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        draft.replace(path)
     log(f"regions: built {len(STATES)} states")
 
 
+def refresh_worker(path):
+    global _refresh_retry_at
+    try:
+        with _lock:
+            if not path.exists() or time.time() - path.stat().st_mtime > MAX_AGE:
+                build_all()
+    except Exception as exc:  # keep the last complete lists when offline
+        with _refresh_lock:
+            _refresh_retry_at = time.monotonic() + REFRESH_RETRY
+        print(f"regions: refresh failed; using saved lists: {exc}")
+
+
+def refresh_in_background(path):
+    global _refresh_thread
+    with _refresh_lock:
+        if time.monotonic() < _refresh_retry_at or (_refresh_thread and _refresh_thread.is_alive()):
+            return
+        _refresh_thread = threading.Thread(target=refresh_worker, args=(path,), daemon=True)
+        _refresh_thread.start()
+
+
 def load(code):
-    """The region's JSON as a dict. Builds the generated ones on first use (blocking, see build_all)."""
+    """Load a curated or generated list. Only a missing cache waits for the build."""
     code = code if code in STATES else DEFAULT
     curated = DIR / f"{code}.json"
     if curated.exists():
         return json.loads(curated.read_text(encoding="utf-8"))
     path = CACHE / f"{code}.json"
-    with _lock:
-        if not path.exists() or time.time() - path.stat().st_mtime > MAX_AGE:
-            build_all()
-    region = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        age = time.time() - path.stat().st_mtime
+        region = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        with _lock:
+            if not path.exists():
+                build_all()
+            region = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        if age > MAX_AGE:
+            refresh_in_background(path)
     nets = DIR / "nets" / f"{code}.json"  # hand-researched nets for a generated state, committed
     if nets.exists():
         extra = json.loads(nets.read_text(encoding="utf-8"))
