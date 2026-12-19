@@ -905,13 +905,14 @@ def voice_loop(source):
 def loopback(on=None):
     """Whether the radio audio plays on the speaker; with on=True/False, turn it on or off first. Through the
     software squelch when it's available, else a plain PipeWire loopback."""
+    if speaker and on is None:
+        return speaker.running
     mods = subprocess.run(["pactl", "list", "short", "modules"], capture_output=True, text=True).stdout
     ids = [ln.split()[0] for ln in mods.splitlines() if "module-loopback" in ln and f"source={AUDIO_SOURCE}" in ln]
     if speaker:
         for i in ids:  # never both: the radio would play twice
             subprocess.run(["pactl", "unload-module", i], capture_output=True)
-        if on is not None:
-            speaker.start() if on else speaker.stop()
+        speaker.start() if on else speaker.stop()
         return speaker.running
     if on is False:
         for i in ids:
@@ -1083,19 +1084,21 @@ def home_county(cfg):
     if not cfg.get("home"):
         return None
     key = tuple(cfg["home"])
-    if key not in county_cache:
-        try:
-            exact = regions.county_at(*key)
-        except Exception as e:  # outlines not downloadable: fall back to the nearest county centre
-            print(f"county lookup: {e}")
-            exact = None
-        county_cache.clear()
-        county_cache[key] = {"codes": same.home_codes(*key, exact), "auto": True, "exact": bool(exact)}
-    c = county_cache[key]
+    with county_lock:
+        if key not in county_cache:
+            try:
+                exact = regions.county_at(*key)
+            except Exception as e:  # outlines not downloadable: fall back to the nearest county centre
+                print(f"county lookup: {e}")
+                exact = None
+            county_cache.clear()
+            county_cache[key] = {"codes": same.home_codes(*key, exact), "auto": True, "exact": bool(exact)}
+        c = county_cache[key]
     return {**c, "name": same.county_name(c["codes"][0])}
 
 
 county_cache = {}  # home -> its county; the outline search takes ~0.1 s, so once per home
+county_lock = threading.Lock()
 
 
 def tuned_freq():
@@ -1331,6 +1334,10 @@ def clear_all():
 
 def station_state(q, epoch, history_changed):
     """Use full station snapshots unless a delta client supplies a known revision."""
+    def snapshot(st, call):
+        # The ingest thread appends to the trail in place after the snapshot is released.
+        return {**st, "trail": st["trail"].copy(), "op": ops.get(call)}
+
     previous = q.get("stationVersion", [""])[0]
     with ops_cv:
         version = f"{epoch}:{seq}:{ops_revision}"
@@ -1348,11 +1355,11 @@ def station_state(q, epoch, history_changed):
                 for name, st in stations.items():
                     call = base_call(st.get("owner") or st["call"])
                     if station_packets[name] > packet_id or operator_revisions.get(call, 0) > operator_id:
-                        updates.append({**st, "op": ops.get(call)})
+                        updates.append(snapshot(st, call))
                 if updates:
                     state["stationUpdates"] = updates
                 return state
-        state["stations"] = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))}
+        state["stations"] = [snapshot(st, base_call(st.get("owner") or st["call"]))
                              for st in stations.values()]
         return state
 
@@ -1449,8 +1456,11 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(url.query)
             since = int(q.get("since", ["0"])[0])
             paged = q.get("paged") == ["1"]
+            cfg = load_config()
+            loopback_on = loopback()
+            county = home_county(cfg)
+            squelch_status = squelch_state()
             with lock:
-                cfg = load_config()
                 epoch = str(state_epoch)
                 history_changed = q.get("epoch", [epoch])[0] != epoch
                 if history_changed:
@@ -1462,10 +1472,10 @@ class Handler(BaseHTTPRequestHandler):
                 state = {
                     "seq": seq, "epoch": epoch,
                     "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
-                    "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
+                    "loopback": loopback_on, "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
                     "home": cfg.get("home"), "target": cfg.get("target"),
-                    "region": cfg.get("region", regions.DEFAULT), "county": home_county(cfg),
-                    "squelch": squelch_state(), "decoders": decoders,
+                    "region": cfg.get("region", regions.DEFAULT), "county": county,
+                    "squelch": squelch_status, "decoders": decoders.copy(),
                     "radio": {"rms": radio["rms"], "dead": radio_dead(), "alarm": ALARM},
                     "sstv": sstv_now["sstv"],
                     "packets": packets[start:],
@@ -1475,7 +1485,7 @@ class Handler(BaseHTTPRequestHandler):
                     if recent_only:
                         state["historyBefore"] = packets[start]["id"] if start else None
                 state.update(station_state(q, epoch, history_changed))
-                body = json.dumps(state, default=str).encode()
+            body = json.dumps(state, default=str).encode()
             ctype = "application/json"
         else:
             self.send_error(404)
