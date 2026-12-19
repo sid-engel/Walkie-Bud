@@ -4,6 +4,7 @@ config.json
 # Everything heard: packets, transcripts, audio clips, FCC lookups
 packets.jsonl
 transcripts.jsonl
+transcript-refinements.jsonl
 operators.json
 logs/
 

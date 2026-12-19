@@ -297,7 +297,8 @@ aprs_map.py [--port 8073] [--bind 127.0.0.1] [--freq LABEL] [--source PIPEWIRE_S
 | `voice.html` | Voice log page |
 | `config.example.json` | Example settings |
 
-Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`,
+Created at runtime and ignored by git: `config.json`, `packets.jsonl` (everything heard), `transcripts.jsonl`
+and `transcript-refinements.jsonl` (Whisper corrections applied to that voice log at startup),
 `logs/voice/` (the last 300 audio clips), `logs/sstv/` (the last 200 SSTV pictures), `logs/direwolf.log`, `logs/listening.jsonl` (a line a minute while
 listening), `operators.json` (FCC name cache, refreshed every
 30 days; only name, license class and city are kept) `airports.json` (OurAirports cache), `regions/cache/` (generated state lists and their sources) and `cache/` (the map

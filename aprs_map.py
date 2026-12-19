@@ -72,6 +72,7 @@ except ImportError as e:  # then the speaker falls back to a plain PipeWire loop
 HERE = Path(__file__).parent
 LOG = HERE / "packets.jsonl"
 TRANSCRIPTS = HERE / "transcripts.jsonl"  # voice log, one transcribed transmission per line
+TRANSCRIPT_REFINEMENTS = HERE / "transcript-refinements.jsonl"  # append-only corrections to that log
 CLIPS = HERE / "logs" / "voice"            # the audio of each transcribed transmission
 SSTV_DIR = HERE / "logs" / "sstv"          # decoded SSTV pictures
 KEEP_PICTURES = 200
@@ -785,13 +786,44 @@ def next_rev():
     return max((t["rev"] for t in transcripts), default=0) + 1
 
 
-def add_transcript(entry):
+def add_transcript(entry, persist=False):
     with lock:
+        if persist:
+            if not listening.is_set() or entry["ts"] < cleared_at:
+                if entry["clip"]:
+                    (CLIPS / entry["clip"]).unlink(missing_ok=True)
+                return None
+            with TRANSCRIPTS.open("a") as f:
+                f.write(json.dumps(entry) + "\n")
+            entry["refining"] = True
         entry["id"] = (transcripts[-1]["id"] if transcripts else 0) + 1
         entry["rev"] = next_rev()
         transcripts.append(entry)
         del transcripts[:-1000]
     return entry["id"]
+
+
+def load_transcripts():
+    """Replay corrections over the voice log, including logs saved by older versions."""
+    corrections = {}
+    if TRANSCRIPT_REFINEMENTS.exists():
+        with TRANSCRIPT_REFINEMENTS.open("r+b") as f:
+            offset = 0
+            for line in f:
+                if not line.endswith(b"\n"):  # an interrupted append; future writes must start on a new record
+                    f.truncate(offset)
+                    break
+                correction = json.loads(line)
+                corrections[correction.pop("clip"), correction.pop("ts")] = correction
+                offset += len(line)
+    if TRANSCRIPTS.exists():
+        with TRANSCRIPTS.open() as f:
+            for line in f:
+                entry = json.loads(line)
+                entry.update(corrections.get((entry.get("clip"), entry["ts"]), {}))
+                add_transcript(entry)
+                if voice:  # keep recently heard looping broadcasts out of the new session's log
+                    voice.recent.remember(entry.get("freq"), entry["text"], entry["ts"])
 
 
 def refined(key, text):
@@ -806,28 +838,33 @@ def refined(key, text):
         t["rev"] = next_rev()
         if text is None:
             return
+        update = {k: t[k] for k in ("text", "draft", "call", "to") if k in t}
         if text != t["text"]:
-            t.update(draft=t["text"], text=text)
-            t["call"], t["to"] = speakers(text)
-        t["model"] = voice.BEST
-        lines = TRANSCRIPTS.read_text().splitlines() if TRANSCRIPTS.exists() else []
-        for i, line in enumerate(lines):
-            e = json.loads(line)
-            if e.get("clip") == t["clip"] and e["ts"] == t["ts"]:
-                e.update({k: t[k] for k in ("text", "draft", "model", "call", "to") if k in t})
-                lines[i] = json.dumps(e)
-                tmp = TRANSCRIPTS.with_suffix(".tmp")
-                tmp.write_text("".join(ln + "\n" for ln in lines))
-                tmp.replace(TRANSCRIPTS)
-                break
+            call, to = speakers(text)
+            update.update(draft=t["text"], text=text, call=call, to=to)
+        update["model"] = voice.BEST
+        record = (json.dumps({"clip": t["clip"], "ts": t["ts"], **update}) + "\n").encode()
+        try:
+            with TRANSCRIPT_REFINEMENTS.open("ab", buffering=0) as f:
+                offset = f.tell()
+                try:
+                    if f.write(record) != len(record):
+                        raise OSError("short write")
+                except OSError:
+                    f.truncate(offset)
+                    raise
+        except OSError as e:
+            print(f"voice: could not save refined transcript: {e}")
+            return
+        t.update(update)
     for call in filter(None, (t["call"], t["to"])):
         want_operator(call)
 
 
 def voice_loop(source):
     def partial(key, text, secs, ts, freq):
-        if listening.is_set() and ts >= cleared_at:
-            with lock:
+        with lock:
+            if listening.is_set() and ts >= cleared_at:
                 live_voice[key] = {"key": key, "ts": ts, "text": text, "freq": freq, "secs": secs,
                                    "call": speakers(text)[0]}
 
@@ -844,9 +881,9 @@ def voice_loop(source):
         entry["call"], entry["to"] = speakers(text)
         for call in filter(None, (entry["call"], entry["to"])):
             want_operator(call)
-        with lock, TRANSCRIPTS.open("a") as f:
-            f.write(json.dumps(entry) + "\n")
-        tid = add_transcript(dict(entry, refining=True))
+        tid = add_transcript(dict(entry), persist=True)
+        if tid is None:
+            return
         log_and_ingest({**entry, "kind": "voice"})  # also in the main feed
         if not refine((tid, clip), clip, freq):
             refined((tid, clip), None)
@@ -1256,8 +1293,10 @@ def clear_all():
         transcripts.clear()
         live_voice.clear()
         TRANSCRIPTS.write_text("")
-    for clip in CLIPS.glob("*.wav"):
-        clip.unlink()
+        TRANSCRIPT_REFINEMENTS.unlink(missing_ok=True)
+        for clip in CLIPS.glob("*.wav"):
+            clip.unlink(missing_ok=True)
+        cleared_at = time.time()
     for pic in SSTV_DIR.glob("*.png"):
         pic.unlink()
     tone_logged.clear()
@@ -1276,7 +1315,6 @@ def clear_all():
     with card_lock:
         card_cache.clear()
         dw_log.reset()
-    cleared_at = time.time()
     print("cleared all collected data")
 
 
@@ -1620,12 +1658,7 @@ def main():
             if r["ts"] >= cutoff:
                 ingest(from_log(r))
         print(f"reloaded {len(stations)} stations from log")
-    if TRANSCRIPTS.exists():
-        for line in TRANSCRIPTS.read_text().splitlines():
-            t = json.loads(line)
-            add_transcript(t)
-            if voice:  # so a looping broadcast heard before a restart isn't logged again
-                voice.recent.remember(t.get("freq"), t["text"], t["ts"])
+    load_transcripts()
 
     threading.Thread(target=ops_loop, daemon=True).start()
     threading.Thread(target=load_airports, daemon=True).start()
