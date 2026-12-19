@@ -87,10 +87,13 @@ MOBILE_SYMBOLS = set(">kuvjUb<[RafPO^'Xs Y=e")
 DUP_WINDOW = 30  # seconds; same source + info heard again (e.g. via a digipeater)
 
 stations = {}  # callsign or object name -> station dict
+station_packets = {}  # station name -> last packet ID that changed its station record
 packets = []   # packet log, newest last
 seq = 0        # increments per packet so clients can fetch only new ones
 state_epoch = time.time_ns()  # changes when packet history is cleared or the process restarts
 ops_revision = 0
+operator_revisions = {}  # base callsign -> last operator cache revision
+operator_reset_revision = 0
 lock = threading.Lock()
 FREQ = "144.390 MHz"
 # running state shown in the UI; None = unavailable
@@ -236,6 +239,7 @@ def ops_loop():
         with ops_cv:
             ops[call] = info
             ops_revision += 1
+            operator_revisions[call] = ops_revision
             ops_pending.discard(call)
             OPS_FILE.write_text(json.dumps(ops, indent=1))
         time.sleep(1.5)  # be polite to the free service
@@ -497,6 +501,7 @@ def ingest(rec):
         if dup or (rec.get("eas") or {}).get("end") or (cat == "voice" and name == "Voice") or cat in ("dtmf", "tone", "sstv"):
             return rec
         st = stations.setdefault(name, {"call": name, "trail": [], "count": 0, "cat": cat})
+        station_packets[name] = seq
         # messages, status and telemetry come from a station but don't say what kind it is
         if cat not in ("message", "ack", "bulletin", "alert", "telemetry", "status", "other", "voice", "morse"):
             st["cat"] = cat
@@ -1284,10 +1289,11 @@ def flight_route(hexid, call, lat, lon, track, alt=None, rate=None, kind=None):
 def clear_all():
     """Forget everything heard: packets, stations, trails, voice log, operator cache, Direwolf's log and the reception
     scorecard (listening log and antenna placements, down to one unnamed setup). Other settings stay."""
-    global ops_revision, state_epoch, cleared_at
+    global ops_revision, operator_reset_revision, state_epoch, cleared_at
     with lock:
         packets.clear()
         stations.clear()
+        station_packets.clear()
         state_epoch = time.time_ns()
         LOG.write_text("")
         transcripts.clear()
@@ -1304,6 +1310,8 @@ def clear_all():
     with ops_cv:
         ops.clear()
         ops_revision += 1
+        operator_reset_revision = ops_revision
+        operator_revisions.clear()
         ops_pending.clear()
         OPS_FILE.unlink(missing_ok=True)
     for f in (DW_LOG, LISTEN_LOG):
@@ -1316,6 +1324,34 @@ def clear_all():
         card_cache.clear()
         dw_log.reset()
     print("cleared all collected data")
+
+
+def station_state(q, epoch, history_changed):
+    """Use full station snapshots unless a delta client supplies a known revision."""
+    previous = q.get("stationVersion", [""])[0]
+    with ops_cv:
+        version = f"{epoch}:{seq}:{ops_revision}"
+        state = {"stationVersion": version}
+        if not history_changed and previous == version:
+            return state
+        if not history_changed and q.get("stationDelta") == ["1"]:
+            try:
+                previous_epoch, packet_id, operator_id = previous.split(":")
+                packet_id, operator_id = int(packet_id), int(operator_id)
+            except ValueError:
+                previous_epoch, packet_id, operator_id = "", -1, -1
+            if previous_epoch == epoch and 0 <= packet_id <= seq and operator_reset_revision <= operator_id <= ops_revision:
+                updates = []
+                for name, st in stations.items():
+                    call = base_call(st.get("owner") or st["call"])
+                    if station_packets[name] > packet_id or operator_revisions.get(call, 0) > operator_id:
+                        updates.append({**st, "op": ops.get(call)})
+                if updates:
+                    state["stationUpdates"] = updates
+                return state
+        state["stations"] = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))}
+                             for st in stations.values()]
+        return state
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1394,9 +1430,8 @@ class Handler(BaseHTTPRequestHandler):
                 history_changed = q.get("epoch", [epoch])[0] != epoch
                 if history_changed:
                     since = 0
-                station_version = f"{epoch}:{seq}:{ops_revision}"
                 state = {
-                    "seq": seq, "epoch": epoch, "stationVersion": station_version,
+                    "seq": seq, "epoch": epoch,
                     "freq": cfg.get("freq") or FREQ, "listening": listening.is_set(),
                     "loopback": loopback(), "live": sorted(live_voice.values(), key=lambda t: t["ts"]),
                     "home": cfg.get("home"), "target": cfg.get("target"),
@@ -1406,9 +1441,7 @@ class Handler(BaseHTTPRequestHandler):
                     "sstv": sstv_now["sstv"],
                     "packets": packets[bisect_right(packets, since, key=itemgetter("id")):],
                 }
-                if history_changed or q.get("stationVersion", [""])[0] != station_version:
-                    state["stations"] = [{**st, "op": ops.get(base_call(st.get("owner") or st["call"]))}
-                                         for st in stations.values()]
+                state.update(station_state(q, epoch, history_changed))
                 body = json.dumps(state, default=str).encode()
             ctype = "application/json"
         else:

@@ -528,7 +528,7 @@ const TABS = ['feed', 'stations', 'messages', 'weather', 'nets', 'reception'];
 let feed = [], stationMap = {}, lastSeq = 0, first = true;
 let stateEpoch = '', stationVersion = '', eventsInRange = 0;
 // everything the server sent; feed and stationMap are the part inside the Days range
-let allFeed = [], allStations = [];
+let allFeed = [], allStations = new Map();
 let days = store.get('aprs.days', 0);  // 0 = everything logged
 const since = () => days ? Date.now()/1000 - days*86400 : 0;
 function paintStatus() {
@@ -539,7 +539,7 @@ function applyRange() {
   const t0 = since();
   feed = allFeed.filter(p => p.ts >= t0);
   eventsInRange = feed.reduce((n, p) => n + Number(!p.dup), 0);
-  stationMap = Object.fromEntries(allStations.filter(s => s.last >= t0)
+  stationMap = Object.fromEntries([...allStations.values()].filter(s => s.last >= t0)
     .map(s => [s.call, t0 ? { ...s, trail: s.trail.filter(p => p[2] >= t0) } : s]));
 }
 const [hashTab] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -1107,8 +1107,9 @@ function updateMap(stations) {
              .bindTooltip(mapLabel(s), { permanent:true, direction:'right', offset:[10,0], className:'lbl' }).bindPopup('')
              .on('popupopen', e => e.target.setPopupContent(popupHtml(l.s))).on('click', () => select(s.call)).addTo(map),
         t: L.polyline([], { color: CATS[s.cat]?.c || '#2f81f7', weight:2, opacity:.6 }).addTo(map),
-        dots: L.layerGroup().addTo(map), ndots: -1, html };
+        dots: L.layerGroup().addTo(map), ndots: -1, html, s };
     }
+    if (l.s.op !== s.op && mapLabel(l.s) !== mapLabel(s)) l.m.setTooltipContent(mapLabel(s));
     l.s = s;
     if (l.m.isPopupOpen()) l.m.setPopupContent(popupHtml(s));  // otherwise built when it opens
     if (l.html !== html) { l.m.setIcon(L.divIcon({ html, className:'', iconSize:[22,22], iconAnchor:[11,11] })); l.html = html; }
@@ -1116,7 +1117,6 @@ function updateMap(stations) {
     if (l.seen === seen) continue;
     l.seen = seen;
     l.m.setLatLng([s.lat, s.lon]);
-    l.m.setTooltipContent(mapLabel(s));
     l.t.setLatLngs(s.trail.map(p => [p[0], p[1]]));
     if (l.ndots !== s.trail.length) drawDots(l, s);
   }
@@ -1261,7 +1261,7 @@ function paintReception() {
   const el = $('reception');
   if (tab !== 'reception' || el.contains(document.activeElement) && document.activeElement.matches('input, select')) return;
   if (!rx || rx.error) { el.innerHTML = `<div class="empty">${rx ? 'Couldn’t load the scorecard. Is the map server running?' : 'Working out the scorecard…'}</div>`; return; }
-  const known = Object.fromEntries(allStations.map(s => [s.call, s]));
+  const known = Object.fromEntries(allStations);
   const P = rx.placements.map((p, i) => ({ ...p, color: RX_COLORS[i % RX_COLORS.length], ...rxStats(p, known) }));
   const freqs = Object.entries(rx.freqs).sort((a, b) => b[1] - a[1]);
   if (!rx.freqs[rxFreq]) freqs.unshift([rxFreq, 0]);
@@ -1328,7 +1328,7 @@ $('reception').addEventListener('submit', e => {
 function drawRx() {  // lines from each placement's home to every transmitter it received, and the outline of the farthest in each direction
   rxLayer.clearLayers();
   if (!rx?.placements || !rxShown.size) { rxLayer.remove(); return; }
-  const known = Object.fromEntries(allStations.map(s => [s.call, s]));
+  const known = Object.fromEntries(allStations);
   rx.placements.forEach((p, i) => {
     const from = p.home || home;  // where the radio was during this placement
     if (!rxShown.has(p.start) || !from) return;
@@ -1465,7 +1465,7 @@ async function tick() {
 }
 async function pollState() {
   let d;
-  const query = new URLSearchParams({ since: lastSeq, epoch: stateEpoch, stationVersion });
+  const query = new URLSearchParams({ since: lastSeq, epoch: stateEpoch, stationVersion, stationDelta: '1' });
   try { d = await (await fetch('/api/state?' + query)).json(); }
   catch { $('status').textContent = '⚠ map server offline: start aprs_map.py'; return; }
   const historyChanged = stateEpoch && d.epoch !== stateEpoch;
@@ -1492,13 +1492,15 @@ async function pollState() {
   if (JSON.stringify(d.county) !== JSON.stringify(homeCounty)) { homeCounty = d.county; paintCounty(); }
   if (REGION && d.region && d.region !== REGION.code) loadRegion(d.region);  // switched in another browser
   else homeMoved();
-  if (d.stations) allStations = d.stations;
+  if (d.stations) allStations = new Map(d.stations.map(s => [s.call, s]));
+  for (const s of d.stationUpdates || []) allStations.set(s.call, s);
   if (d.packets.length) {
     allFeed.push(...d.packets);
     if (allFeed.length > 50000) allFeed = allFeed.slice(-50000);
   }
   paintLastHeard(); paintAlertSoon();
-  if (days || d.stations || d.packets.length) applyRange();
+  if (days || d.stations || d.stationUpdates || d.packets.length) applyRange();
+  if ((d.stations || d.stationUpdates) && !d.packets.length) rendered = null;
   first = false; lastSeq = d.seq;
   paintStatus();
   updateMap(Object.values(stationMap));
@@ -1718,7 +1720,7 @@ $('clear').onclick = async () => {
   try { await fetch('/api/clear', { method:'POST' }); } catch { return; }
   for (const l of Object.values(layers)) { l.m.remove(); l.t.remove(); l.dots.remove(); }
   for (const k in layers) delete layers[k];
-  feed = []; stationMap = {}; allFeed = []; allStations = []; opened.clear(); selected = null;
+  feed = []; stationMap = {}; allFeed = []; allStations.clear(); opened.clear(); selected = null;
   for (const k in planeHits) delete planeHits[k];
   rx = null; rxShown.clear(); store.set('aprs.rxmap', []); drawRx();
   await tick();
