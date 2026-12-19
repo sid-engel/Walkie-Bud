@@ -41,7 +41,7 @@
     "morse",
     "tones"
    ],
-   "what": "Statewide linked repeater system (Denver/Boulder metro site). Central Colorado Traffic Net nightly 7:30 PM; Colorado YL Net Wednesdays 8:00 PM; statewide ARES net Sundays 8:30 AM.",
+   "what": "Statewide linked repeater system (Denver/Boulder metro site). Central Colorado Traffic Net nightly 7:00 PM; Colorado YL Net Wednesdays 8:00 PM; statewide ARES net Sundays 8:30 AM.",
    "tune": "SQL 3 for voice. No tone needed to listen."
   },
   "drl880": {
@@ -653,7 +653,7 @@
   ],
   [
    "daily",
-   "19:30",
+   "19:00",
    "145.310",
    "Central Colorado Traffic Net"
   ],
